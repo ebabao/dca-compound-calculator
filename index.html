@@ -106,6 +106,10 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .heat-gauge .g-unit{font-family:var(--sans);font-size:15px;fill:var(--paper-3)}
 .heat-gauge .g-level{font-family:var(--sans);font-size:13px;letter-spacing:.1em}
 .heat-gauge .g-scale{font-family:var(--sans);font-size:11px;fill:var(--paper-3)}
+.heat-gauge .g-band{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.06em;fill:var(--paper-3)}
+.heat-tabs{display:flex;gap:8px;margin:0 0 4px;padding:3px;background:var(--ink-900);border:1px solid var(--line)}
+.heat-tabs button{flex:1;min-height:36px;font-size:14px;color:var(--paper-3);letter-spacing:.02em}
+.heat-tabs button.on{color:var(--ink-900);font-weight:600;background:var(--gold)}
 .heat-read{margin-top:6px;font-size:13px;line-height:1.7;color:var(--paper-2);text-align:center}
 .heat-read b{color:var(--gold);font-weight:600}
 .heat-rules{margin-top:16px;padding:12px 14px;background:var(--ink-900);border:1px solid var(--line)}
@@ -814,6 +818,15 @@ function fetchHeatLive(){
   }).catch(function(){ renderHeat(); });  /* 失败走缓存/待配置 */
 }
 
+/* 温度 → 截图档位名（谨慎 / 中性偏谨慎 / 中性 / 中性偏乐观 / 乐观） */
+function heatBandName(temp){
+  if(temp < 20) return "谨慎";
+  if(temp < 40) return "中性偏谨慎";
+  if(temp < 60) return "中性";
+  if(temp < 80) return "中性偏乐观";
+  return "乐观";
+}
+
 /* 半圆仪表盘 SVG：0→100 映射 180°→0°，五档弧形 + 指针 + 当前温度 */
 function heatGaugeSVG(d){
   var temp = d.temp, color = d.color;
@@ -828,20 +841,21 @@ function heatGaugeSVG(d){
     return "M " + a[0].toFixed(2) + " " + a[1].toFixed(2) +
            " A " + r + " " + r + " 0 " + large + " 1 " + b[0].toFixed(2) + " " + b[1].toFixed(2);
   }
-  var segs = [[0,20,"#3E6FB0"],[20,40,"#5C7C93"],[40,60,"#C8A45C"],[60,80,"#D98A5A"],[80,100,"#D4553F"]];
-  var svg = '<svg viewBox="0 0 300 170" role="img" aria-label="市场热度 ' + temp + ' 度 ' + esc(d.level) + '">';
+  var segs = [[0,20,"谨慎","#3E6FB0"],[20,40,"中性偏谨慎","#5C7C93"],[40,60,"中性","#C8A45C"],[60,80,"中性偏乐观","#D98A5A"],[80,100,"乐观","#D4553F"]];
+  var svg = '<svg viewBox="0 0 300 182" role="img" aria-label="温度计 ' + temp + ' 度 ' + esc(d.level) + '">';
   /* 底弧 */
   svg += '<path d="' + arc(0,100,R) + '" fill="none" stroke="var(--line)" stroke-width="' + (w+2) + '" stroke-linecap="round"/>';
   /* 五档弧 */
   for(var i=0;i<segs.length;i++){
-    svg += '<path d="' + arc(segs[i][0],segs[i][1],R) + '" fill="none" stroke="' + segs[i][2] +
-           '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (segs[i][2]===color ? "1" : ".38") + '"/>';
+    svg += '<path d="' + arc(segs[i][0],segs[i][1],R) + '" fill="none" stroke="' + segs[i][3] +
+           '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (segs[i][3]===color ? "1" : ".38") + '"/>';
   }
-  /* 刻度文字 */
-  var marks = [[0,"0"],[20,"20"],[40,"40"],[60,"60"],[80,"80"],[100,"100"]];
-  for(var m=0;m<marks.length;m++){
-    var p = pt(marks[m][0], R + 20);
-    svg += '<text class="g-scale" x="' + p[0].toFixed(1) + '" y="' + (p[1]+4).toFixed(1) + '" text-anchor="middle">' + marks[m][1] + '</text>';
+  /* 档位含义文字：每段弧中点，径向略外侧，当前档高亮 */
+  for(var b=0;b<segs.length;b++){
+    var mid = (segs[b][0] + segs[b][1]) / 2;
+    var bp = pt(mid, R + 20);
+    svg += '<text class="g-band" x="' + bp[0].toFixed(1) + '" y="' + (bp[1]+4).toFixed(1) +
+           '" text-anchor="middle"' + (segs[b][3]===color ? ' fill="' + color + '"' : '') + '>' + segs[b][2] + '</text>';
   }
   /* 指针 */
   var np = pt(temp, R - 4), base = pt(temp, 26);
@@ -852,7 +866,7 @@ function heatGaugeSVG(d){
   /* 中心数值 */
   svg += '<text class="g-temp" x="' + cx + '" y="' + (cy-30) + '" text-anchor="middle" font-size="52">' + temp + '</text>';
   svg += '<text class="g-unit" x="' + cx + '" y="' + (cy-12) + '" text-anchor="middle">°C</text>';
-  svg += '<text class="g-level" x="' + cx + '" y="' + (cy+30) + '" text-anchor="middle" fill="' + color + '">' + esc(d.level) + '</text>';
+  svg += '<text class="g-level" x="' + cx + '" y="' + (cy+30) + '" text-anchor="middle" fill="' + color + '">' + heatBandName(temp) + '</text>';
   svg += '</svg>';
   return svg;
 }
@@ -896,47 +910,48 @@ function heatCurveSVG(d){
   return svg;
 }
 
+/* 清洗解读文案：去「关注热度状态异动」措辞，「市场热度」统一为「温度」 */
+function heatReadText(note){
+  var s = String(note == null ? "" : note)
+    .replace(/，?\s*关注热度状态异动/g, "")
+    .replace(/市场热度/g, "温度");
+  s = s.replace(/，。/g, "。").replace(/。。/g, "。");
+  return s;
+}
+
 function renderHeat(){
   var el = document.getElementById("heatBlock");
   if(!el) return;
   var d = (heatLive && heatLive.data && heatLive.data[heatKey]) || null;
-  var head = '<div class="heat-card"><div class="heat-hd"><span class="t">市场热度 · <em>' +
-             (heatKey === "nasdaq" ? "纳指100" : "标普500") + '</em></span>' +
+  var onN = heatKey === "nasdaq";
+  var tabs = '<div class="heat-tabs" role="tablist">' +
+    '<button type="button" class="' + (onN?"on":"") + '" data-heat="nasdaq" role="tab" aria-selected="' + onN + '">纳指100</button>' +
+    '<button type="button" class="' + (onN?"":"on") + '" data-heat="sp" role="tab" aria-selected="' + (!onN) + '">标普500</button>' +
+    '</div>';
+  var head = '<div class="heat-card">' + tabs +
+             '<div class="heat-hd"><span class="t">温度计 · <em>' +
+             (onN ? "纳指100" : "标普500") + '</em></span>' +
              '<span class="heat-date num">' + esc(d ? d.date : "") + '</span></div>';
   if(!d){
-    el.innerHTML = head + '<div class="heat-todo">热度数据待连接 · 连接数据源后自动显示</div></div>';
+    el.innerHTML = head + '<div class="heat-todo">温度数据待连接 · 连接数据源后自动显示</div></div>';
     return;
   }
   var html = head;
   html += '<div class="heat-gauge">' + heatGaugeSVG(d) + '</div>';
-  html += '<p class="heat-read">解读：' + esc(d.note) + '</p>';
+  html += '<p class="heat-read">' + esc(heatReadText(d.note)) + '</p>';
   html += '<div class="heat-rules">' +
-          '<p>市场热度过热或过冷时，大盘大概率将出现<b>反转</b></p>' +
-          '<p>市场热度值 <b>&lt;20°C 过冷</b>，<b>&gt;80°C 过热</b></p></div>';
-  html += '<div class="heat-chart-hd"><span class="t">历史市场热度曲线</span>' +
-          '<span class="rng num">' + esc((d.curveRange||[]).join(" — ")) + '</span></div>';
-  html += '<div class="heat-chart">' + heatCurveSVG(d) + '</div>';
-  html += '<div class="heat-legend"><span><i class="dot-hot" style="background:var(--up)"></i>过热</span>' +
-          '<span><i style="background:#5C7C93"></i>过冷</span><span><i style="background:var(--gold)"></i>热度走势</span></div>';
-  html += '<div class="heat-stat"><div class="st-main"><span class="num st-date">' + esc(d.startDate) +
-          '</span> 至今共出现 <b class="num">' + d.eventCount + '</b> 次过冷/过热点</div>' +
-          '<div class="st-sub">统计口径：信号分≤2或≥8的区间跃迁 · 天天基金指数热度</div></div>';
-  var ev = d.latestEvent;
-  if(ev){
-    var evColor = ev.temp >= 80 ? "var(--up)" : "#5C7C93";
-    html += '<div class="heat-ev"><div class="ev-hd"><span class="ev-date num">' + esc(ev.date) +
-            '</span><span class="ev-temp num" style="color:' + evColor + '">' + ev.temp + '°C</span></div>' +
-            '<div class="ev-note">' + esc(ev.note) + '</div>';
-    if(ev.maxDrop40 !== null && ev.maxDrop40 !== undefined)
-      html += '<div class="ev-drop">其后 40 个交易日最大跌幅 <span class="num">' + ev.maxDrop40.toFixed(2) + '%</span></div>';
-    html += '</div>';
-  }
+          '<p>温度过高或过低时，大盘大概率将出现<b>反转</b></p>' +
+          '<p>温度值 <b>&lt;20°C 谨慎</b>，<b>&gt;80°C 乐观</b></p></div>';
   html += '</div>';
   el.innerHTML = html;
 }
 
-/* 首页 Tab 切换时同步温度计 */
-function setHeatKey(k){ heatKey = k; renderHeat(); }
+/* 温度计独立 Tab 切换（不影响首页额度 Tab） */
+function setHeatKey(k){ heatKey = (k === "sp" ? "sp" : "nasdaq"); renderHeat(); }
+document.getElementById("heatBlock").addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-heat]") : null;
+  if(b) setHeatKey(b.getAttribute("data-heat"));
+});
 
 function cellHTML(val, note){
   var v = String(val == null ? "" : val).trim();
@@ -1102,7 +1117,7 @@ function setIdx(i, animate){
     bs[k].classList.toggle("on", on);
     bs[k].setAttribute("aria-selected", on ? "true" : "false");
   }
-  if(typeof setHeatKey === "function") setHeatKey(idxCur===0 ? "nasdaq" : "sp");
+  /* 温度计独立 Tab，不再跟随首页额度 Tab */
 }
 function idxDown(x,y){ idxDrag=true; idxMoved=false; idxSX=x; idxSY=y; idxDX=0; idxW=document.getElementById("idxCar").clientWidth||1; }
 function idxMove(x,y){
