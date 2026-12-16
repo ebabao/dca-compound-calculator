@@ -41,12 +41,11 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .mast .date{font-size:12px;letter-spacing:.06em;color:var(--paper-3)}
 .mast h1{margin-top:22px;font-family:var(--serif);font-size:30px;line-height:1.2;font-weight:700;letter-spacing:.01em}
 .mast .sub{margin-top:10px;font-size:13px;color:var(--paper-2);line-height:1.6}
+/* 首页报头：置于温度计下方，去掉顶部安全区留白，收紧字号层级 */
+.mast-home{padding-top:0;margin-top:24px}
+.mast-home h1{margin-top:0;font-size:22px;line-height:1.3}
+.mast-home .sub{margin-top:6px;font-size:12px;color:var(--paper-3)}
 
-/* ---------- 提示条 ---------- */
-.tip{margin:22px var(--pad) 0;position:relative;padding:2px 0 2px 16px;font-size:13px;line-height:1.75;color:var(--paper-2)}
-.tip::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--up)}
-.tip b{color:var(--paper);font-weight:600}
-.tip .k{color:var(--gold);font-weight:600}
 
 /* ---------- 区块 ---------- */
 .sec{margin:34px var(--pad) 0}
@@ -348,6 +347,7 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 @media (max-width:359px){
   :root{--pad:16px}
   .mast h1{font-size:27px}
+  .mast-home h1{font-size:21px}
   .tbl td,.tbl .v{font-size:12.5px}
   .field label{width:92px}
 }
@@ -358,14 +358,12 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 
   <!-- ================= 首页 ================= -->
   <section class="view on" id="v-home">
-    <header class="mast">
+    <div class="heat" id="heatBlock"></div>
+
+    <header class="mast mast-home">
       <h1>纳指 / 标普 额度速览</h1>
       <p class="sub">场外基金单日限购明细 · 数据日期 <span class="num" id="hDate2">—</span></p>
     </header>
-
-    <div class="heat" id="heatBlock"></div>
-
-    <p class="tip" id="hTip">—</p>
 
     <div class="idx-tabs">
       <div class="seg idx-seg" id="idxSeg" role="tablist">
@@ -384,15 +382,6 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 
   <!-- ================= 计算器 ================= -->
   <section class="view" id="v-calc">
-    <header class="mast">
-      <div class="top">
-        <div class="tags"><span class="tag on">工具</span></div>
-        <span class="date num" id="cDate">—</span>
-      </div>
-      <h1>计算器</h1>
-      <p class="sub">复利计息与定投测算，结果仅供测算参考。</p>
-    </header>
-
     <div class="seg" id="calcSeg" role="tablist">
       <button type="button" class="on" data-sub="a" role="tab" aria-selected="true">复利计息器</button>
       <button type="button" data-sub="b" role="tab" aria-selected="false">定投计算器</button>
@@ -864,7 +853,7 @@ function renderHeat(){
   var head = '<div class="heat-card">' + tabs +
              '<div class="heat-hd"><span class="t">温度计 · <em>' +
              (onN ? "纳指100" : "标普500") + '</em></span>' +
-             '<span class="heat-date num">' + esc(d ? d.date : "") + '</span></div>';
+             '<span class="heat-date num">' + (d ? "数据截至 " + esc(d.date) : "") + '</span></div>';
   if(!d){
     el.innerHTML = head + '<div class="heat-todo">温度数据待连接 · 连接数据源后自动显示</div></div>';
     return;
@@ -996,16 +985,7 @@ function renderSent(){
 function renderHome(){
   var d = today();
   document.getElementById("hDate2").textContent = d;
-  document.getElementById("cDate").textContent = d;
   document.getElementById("kDate").textContent = d;
-
-  var tn = totals(quota.nasdaq), ts = totals(quota.sp);
-  document.getElementById("hTip").innerHTML =
-    '今日场外合计：纳指单日可投 <span class="k num">' + fmtInt(tn.total) + '</span> 元' +
-    '（直销 <span class="num">' + fmtInt(tn.direct) + '</span> / 代销 <span class="num">' + fmtInt(tn.agent) + '</span>），' +
-    '标普单日可投 <span class="k num">' + fmtInt(ts.total) + '</span> 元' +
-    '（直销 <span class="num">' + fmtInt(ts.direct) + '</span> / 代销 <span class="num">' + fmtInt(ts.agent) + '</span>）。' +
-    '额度稀缺，分散多只、按日积累是关键。';
 
   var html = "";
   var groups = [["01",quota.nasdaq],["02",quota.sp]];

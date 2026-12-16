@@ -121,11 +121,31 @@ setGroup('基础');
   ok('T02', '首页默认数据与汇总', pass, `区块=${await blocks.count()} 行=${rows} 纳指=${v1} 标普=${v2}`);
 }
 
-/* ============ T03 提示条与汇总一致 ============ */
+/* ============ T03 首页报头移位 / 提示条移除 / 计算器报头移除 ============ */
 {
-  const tip = await page.locator('#hTip').innerText();
-  const pass = /845/.test(tip) && /630/.test(tip) && /215/.test(tip) && /120/.test(tip) && /额度稀缺/.test(tip);
-  ok('T03', '提示条文案与汇总一致', pass, tip.slice(0, 40) + '…');
+  const tipCnt = await page.locator('#hTip').count();
+  const homeMast = page.locator('#v-home .mast-home');
+  const h1 = (await homeMast.locator('h1').innerText()).trim();
+  const sub = (await homeMast.locator('.sub').innerText()).replace(/\s+/g, ' ').trim();
+  // DOM 顺序：heatBlock < mast-home < idx-tabs
+  const order = await page.evaluate(() => {
+    const heat = document.querySelector('#heatBlock');
+    const mast = document.querySelector('#v-home .mast-home');
+    const tabs = document.querySelector('.idx-tabs');
+    return !!(heat && mast && tabs) &&
+      !!(heat.compareDocumentPosition(mast) & Node.DOCUMENT_POSITION_FOLLOWING) &&
+      !!(mast.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+  // 字号优化：主标题 < 30px，副标题 < 13px
+  const h1Size = parseFloat(await homeMast.locator('h1').evaluate(el => getComputedStyle(el).fontSize));
+  const subSize = parseFloat(await homeMast.locator('.sub').evaluate(el => getComputedStyle(el).fontSize));
+  // 计算器报头已移除，子 Tab 仍存在
+  const calcMast = await page.locator('#v-calc .mast').count();
+  const calcSeg = await page.locator('#calcSeg').isVisible().catch(() => false);
+  const pass = tipCnt === 0 && /额度速览/.test(h1) && /限购明细/.test(sub) && /数据日期/.test(sub) &&
+    order && h1Size < 30 && subSize < 13 && calcMast === 0;
+  ok('T03', '首页报头移位+提示条移除+计算器报头移除+字号优化', pass,
+    `提示条=${tipCnt} 报头顺序=${order} 标题="${h1}"(h1=${h1Size}px) 副标题字号=${subSize}px 计算器报头=${calcMast} 子Tab=${calcSeg}`);
 }
 
 /* ============ T04 日期 ============ */
@@ -369,8 +389,7 @@ setGroup('首页配置');
   await firstTotal.fill('320');
   await page.waitForTimeout(120);
   const sumAfter = await page.locator('#idxTrack .sum').first().innerText();
-  const tipAfter = await page.locator('#hTip').innerText();
-  const recalc = /945/.test(sumAfter) && /945/.test(tipAfter);
+  const recalc = /945/.test(sumAfter);
   await page.click('#sDone');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
@@ -775,7 +794,7 @@ setGroup('整体');
   const fontSelectors = ['.tbl th', '.tbl td', '.tbl .n', '.tbl .todo',
     '.sum .l', '.field label', '.field .unit', '.err', '.res .cell .k', '.res .cell .u', '.chart .lg span',
     '.chart .cap', '.detail th', '.detail td', '.ck .n .k', '.btn-o', '.btn-t', '.src', '.tab button .n',
-    '.card-head .date', '.card-head .today', '.tip', '.sec-h .n', '.sec-h .act', '#kIdx',
+    '.card-head .date', '.card-head .today', '.sec-h .n', '.sec-h .act', '#kIdx',
     '.s-card .s-sub', '.s-card .s-cur .k', '.s-card .s-judge .k', '.s-card .s-judge .m',
     '.s-card .s-cur .chg', '.s-band .s-labels span', '.s-pct-sub', '.s-src', '.s-status'];
   const fonts = await page.evaluate(sel => {
