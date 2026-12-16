@@ -1,0 +1,14 @@
+# 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 图片源文件与测试截图（体积大，不入库；成品卡片已内联到 index.html）
+*.png
+
+# 项目内部数据
+.codebuddy/
+
+# 系统文件
+.DS_Store
+Thumbs.db

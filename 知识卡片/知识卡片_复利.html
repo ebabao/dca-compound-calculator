@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识卡片 · 复利</title>
+<style>
+  :root{
+    --bg1:#0a0e24; --bg2:#141a3f;
+    --ink:#eef1fb; --ink-2:#aab2d4; --ink-3:#7c85ad;
+    --line:rgba(255,255,255,.08); --glass:rgba(255,255,255,.045);
+    --cyan:#2dd4bf; --blue:#5b9dff; --gold:#f6c453; --rose:#ff7a8a; --violet:#a78bfa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#05060f}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:48px 0}
+  .card{
+    width:1080px;
+    background:
+      radial-gradient(1200px 600px at 12% -8%, rgba(91,157,255,.20), transparent 60%),
+      radial-gradient(900px 520px at 92% 6%, rgba(45,212,191,.18), transparent 58%),
+      radial-gradient(800px 700px at 50% 118%, rgba(167,139,250,.16), transparent 60%),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    border:1px solid var(--line);border-radius:40px;padding:72px 80px 64px;color:var(--ink);position:relative;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.55);
+  }
+  .card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 30%);pointer-events:none}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:22px;letter-spacing:2px;color:var(--cyan);font-weight:600;padding:10px 22px;border:1px solid rgba(45,212,191,.35);border-radius:999px;background:rgba(45,212,191,.07)}
+  .kicker .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+  h1{margin-top:34px;font-size:90px;line-height:1.06;font-weight:800;letter-spacing:1px;background:linear-gradient(100deg,#ffffff 10%,#9fd3ff 45%,#7af0dd 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:22px;font-size:30px;color:var(--ink-2);line-height:1.6;font-weight:500}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:48px 0}
+  .lead{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:38px 40px 38px 46px;font-size:33px;line-height:1.75;color:var(--ink)}
+  .lead::before{content:"";position:absolute;left:0;top:30px;bottom:30px;width:6px;border-radius:6px;background:linear-gradient(180deg,var(--blue),var(--cyan));box-shadow:0 0 22px rgba(91,157,255,.6)}
+  .lead b{color:#fff;font-weight:700} .lead .hl{color:var(--gold);font-weight:700}
+  .sec-title{display:flex;align-items:baseline;gap:16px;margin:8px 0 30px;font-size:30px;font-weight:700;color:#fff}
+  .sec-title .num{font-size:24px;color:var(--bg1);font-weight:800;background:linear-gradient(120deg,var(--gold),#ffd97a);width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .panel{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:32px 30px}
+  .panel h3{font-size:27px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+  .panel p{font-size:24px;line-height:1.6;color:var(--ink-2)}
+  .panel.good h3{color:var(--cyan)} .panel.bad h3{color:var(--rose)}
+  .panel .badge{font-size:19px;padding:5px 14px;border-radius:999px;margin-left:auto;font-weight:600}
+  .panel.good .badge{color:var(--cyan);border:1px solid rgba(45,212,191,.4);background:rgba(45,212,191,.08)}
+  .panel.bad .badge{color:var(--rose);border:1px solid rgba(255,122,138,.4);background:rgba(255,122,138,.08)}
+  .turn{display:flex;align-items:stretch;gap:0;margin-top:6px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:34px 30px}
+  .turn .step{flex:1;text-align:center;padding:6px 16px}
+  .turn .step .t{font-size:26px;font-weight:700;color:#fff;margin-bottom:10px}
+  .turn .step .d{font-size:22px;color:var(--ink-2);line-height:1.55}
+  .turn .arrow{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:40px;font-weight:800;padding:0 6px}
+  .quote{margin:6px 0;background:linear-gradient(120deg,rgba(91,157,255,.16),rgba(45,212,191,.14));border:1px solid rgba(120,180,255,.3);border-radius:30px;padding:50px 48px;text-align:center;position:relative}
+  .quote .mark{font-size:70px;color:rgba(255,255,255,.25);line-height:.6;font-family:Georgia,serif}
+  .quote .big{font-size:46px;line-height:1.6;font-weight:800;margin-top:8px;background:linear-gradient(100deg,#fff,#cfe6ff 60%,#9af0e2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .quote .big em{font-style:normal;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+  .rise{background:linear-gradient(180deg,rgba(45,212,191,.12),rgba(45,212,191,.03));border:1px solid var(--line);border-radius:26px;padding:34px 32px}
+  .rise .head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .rise .head .ar{font-size:36px;font-weight:800;color:var(--cyan)}
+  .rise .head .tt{font-size:27px;font-weight:700;color:var(--cyan)}
+  .rise .head .en{font-size:19px;color:var(--ink-3)}
+  .rise ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}
+  .rise li{font-size:24px;line-height:1.45;color:var(--ink);padding:10px 0 10px 30px;position:relative}
+  .rise li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:10px;border-radius:3px;background:var(--cyan)}
+  .rise li b{color:#fff;font-weight:700}
+  .note{margin-top:30px;font-size:23px;line-height:1.7;color:var(--ink-2);background:rgba(255,255,255,.03);border-left:4px solid var(--violet);border-radius:0 18px 18px 0;padding:24px 30px}
+  .note b{color:#fff}
+  .foot{margin-top:46px;display:flex;align-items:center;justify-content:space-between;padding-top:30px;border-top:1px solid var(--line)}
+  .foot .brand{font-size:26px;font-weight:800;color:#fff}
+  .foot .brand span{background:linear-gradient(100deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .foot .meta{font-size:20px;color:var(--ink-3);text-align:right;line-height:1.5}
+</style>
+</head>
+<body>
+  <div class="card">
+    <span class="kicker"><span class="dot"></span>远足复利组合 · 复利思维</span>
+    <h1>复利，世界第八大奇迹</h1>
+    <p class="sub">人生就像滚雪球，重要的是找到够湿的雪，和够长的坡。</p>
+
+    <div class="rule"></div>
+
+    <div class="lead">
+      复利就是<span class="hl">利滚利</span>：把赚到的收益重新投入本金，让下一期收益建立在上一期的成果之上。时间越久，增长越陡。
+    </div>
+
+    <div class="sec-title"><span class="num">01</span>两种增长 · 差别在指数</div>
+    <div class="duo">
+      <div class="panel bad">
+        <h3>单利 <span class="badge">线性</span></h3>
+        <p>只对本金计息，每年增加同样的量。收益是一条平缓直线，可以一眼望到头。</p>
+      </div>
+      <div class="panel good">
+        <h3>复利 <span class="badge">指数</span></h3>
+        <p>收益也加入本金一起生息，越滚越大。曲线前期平缓，后期呈抛物线式爆发。</p>
+      </div>
+    </div>
+
+    <div class="sec-title"><span class="num">02</span>关键一跃 · 跨过时间的临界点</div>
+    <div class="turn">
+      <div class="step"><div class="t">前 3–5 年</div><div class="d">增长缓慢<br>几乎感觉不到威力</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">10 年以后</div><div class="d">指数加速<br>收益如雪球滚大</div></div>
+    </div>
+    <p class="sub" style="margin-top:24px;text-align:center;color:var(--ink-2)">复利的曲线，<b style="color:#fff">前期骗人，后期惊人</b>——多数人输在雪球变大之前就离场。</p>
+
+    <div class="sec-title"><span class="num">03</span>一句话，记住复利</div>
+    <div class="quote">
+      <div class="mark">"</div>
+      <div class="big">复利的威力，<em>需要时间</em>来展现。<br>如果你不打算持有十年，<br>十分钟的波动就<em>不该让你焦虑</em>。</div>
+    </div>
+
+    <div class="sec-title"><span class="num">04</span>两大因子 · 缺一不可</div>
+    <div class="rise">
+      <div class="head"><span class="ar">▲</span><div><div class="tt">让复利真正生效</div><div class="en">THE TWO ENGINES</div></div></div>
+      <ul>
+        <li><b>稳健回报</b>：优质资产，合理收益</li>
+        <li><b>足够长的时间</b>：不中断的持有</li>
+        <li><b>股息再投入</b>：收益滚回本金</li>
+        <li><b>不频繁卖出</b>：别掐断雪球</li>
+      </ul>
+    </div>
+
+    <div class="note">
+      复利最大的敌人，是人性中的<b>急躁</b>与<b>恐惧</b>。市场一次修正就慌张卖出，雪球便被迫停下。找到<b>够长的坡</b>，然后耐心让它慢慢滚。
+    </div>
+
+    <div class="foot">
+      <div class="brand">远足<span>复利组合实盘</span></div>
+      <div class="meta">知识卡片 · 欢迎转发分享<br>投资有风险 · 入市需谨慎</div>
+    </div>
+  </div>
+</body>
+</html>

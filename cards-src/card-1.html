@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>每日金句 · 01</title>
+<style>
+:root{
+  --ink-950:#0C0D0B;
+  --line:rgba(236,232,220,.10); --line-2:rgba(236,232,220,.24);
+  --paper:#ECE8DC; --paper-2:#A9A597; --paper-3:#6E6B60;
+  --gold:#C8A45C;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#050605}
+body{font-family:"Noto Sans CJK SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:40px 0}
+.serif{font-family:"Noto Serif CJK SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif}
+.card{width:1080px;height:1160px;background:var(--ink-950);color:var(--paper);
+  border:1px solid var(--line-2);display:flex;flex-direction:column}
+.inner{flex:1;display:flex;flex-direction:column;padding:82px 88px 70px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:26px;border-bottom:1px solid var(--line-2)}
+.mast .brand{font-size:26px;letter-spacing:.2em;color:var(--paper-3);font-weight:500}
+.mast .no{font-size:26px;letter-spacing:.14em;color:var(--gold);font-weight:600}
+
+.body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.kicker{font-size:34px;letter-spacing:.22em;color:var(--gold);font-weight:600;margin-bottom:56px}
+.quote{font-size:104px;line-height:1.34;font-weight:700;letter-spacing:.01em;color:var(--paper)}
+.quote em{font-style:normal;color:var(--gold)}
+.mark{font-size:150px;line-height:.6;color:var(--gold);font-family:Georgia,serif;opacity:.9;margin-bottom:22px}
+
+.note{position:relative;margin-top:64px;padding:8px 0 8px 34px;font-size:42px;line-height:1.6;color:var(--paper-2)}
+.note::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;background:var(--gold)}
+.note b{color:var(--paper);font-weight:700}
+
+.foot{display:flex;justify-content:space-between;align-items:flex-end;padding-top:30px;border-top:1px solid var(--line-2)}
+.foot .brand{font-size:36px;font-weight:700;color:var(--paper);letter-spacing:.02em}
+.foot .brand span{color:var(--gold)}
+.foot .meta{font-size:25px;line-height:1.6;color:var(--paper-3);text-align:right}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="inner">
+      <div class="mast">
+        <span class="brand">远足复利组合实盘</span>
+        <span class="no">第 壹 期</span>
+      </div>
+      <div class="body">
+        <div class="kicker">定投 · 纪律</div>
+        <div class="mark serif">&ldquo;</div>
+        <div class="quote serif">定投的本质，<br>是用<em>纪律</em><br>对抗人性。</div>
+        <div class="note">不必择时，只需战胜<em>想逃跑的自己</em>。</div>
+      </div>
+      <div class="foot">
+        <div class="brand serif">远足<span>复利组合实盘</span></div>
+        <div class="meta">每日一句 · 欢迎转发分享<br>投资有风险 · 观点仅供参考</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

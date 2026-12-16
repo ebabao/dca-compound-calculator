@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识卡片 · 价值投资语录</title>
+<style>
+  :root{
+    --bg1:#0a0e24; --bg2:#141a3f;
+    --ink:#eef1fb; --ink-2:#aab2d4; --ink-3:#7c85ad;
+    --line:rgba(255,255,255,.08); --glass:rgba(255,255,255,.045);
+    --cyan:#2dd4bf; --blue:#5b9dff; --gold:#f6c453; --rose:#ff7a8a; --violet:#a78bfa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#05060f}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:48px 0}
+  .card{
+    width:1080px;
+    background:
+      radial-gradient(1200px 600px at 12% -8%, rgba(91,157,255,.20), transparent 60%),
+      radial-gradient(900px 520px at 92% 6%, rgba(45,212,191,.18), transparent 58%),
+      radial-gradient(800px 700px at 50% 118%, rgba(167,139,250,.16), transparent 60%),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    border:1px solid var(--line);border-radius:40px;padding:72px 80px 64px;color:var(--ink);position:relative;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.55);
+  }
+  .card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 30%);pointer-events:none}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:22px;letter-spacing:2px;color:var(--cyan);font-weight:600;padding:10px 22px;border:1px solid rgba(45,212,191,.35);border-radius:999px;background:rgba(45,212,191,.07)}
+  .kicker .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+  h1{margin-top:34px;font-size:90px;line-height:1.06;font-weight:800;letter-spacing:1px;background:linear-gradient(100deg,#ffffff 10%,#9fd3ff 45%,#7af0dd 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:22px;font-size:30px;color:var(--ink-2);line-height:1.6;font-weight:500}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:48px 0}
+  .lead{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:38px 40px 38px 46px;font-size:33px;line-height:1.75;color:var(--ink)}
+  .lead::before{content:"";position:absolute;left:0;top:30px;bottom:30px;width:6px;border-radius:6px;background:linear-gradient(180deg,var(--blue),var(--cyan));box-shadow:0 0 22px rgba(91,157,255,.6)}
+  .lead b{color:#fff;font-weight:700} .lead .hl{color:var(--gold);font-weight:700}
+  .sec-title{display:flex;align-items:baseline;gap:16px;margin:8px 0 30px;font-size:30px;font-weight:700;color:#fff}
+  .sec-title .num{font-size:24px;color:var(--bg1);font-weight:800;background:linear-gradient(120deg,var(--gold),#ffd97a);width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .panel{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:32px 30px}
+  .panel h3{font-size:27px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+  .panel p{font-size:24px;line-height:1.6;color:var(--ink-2)}
+  .panel.good h3{color:var(--cyan)} .panel.bad h3{color:var(--rose)}
+  .panel .badge{font-size:19px;padding:5px 14px;border-radius:999px;margin-left:auto;font-weight:600}
+  .panel.good .badge{color:var(--cyan);border:1px solid rgba(45,212,191,.4);background:rgba(45,212,191,.08)}
+  .panel.bad .badge{color:var(--rose);border:1px solid rgba(255,122,138,.4);background:rgba(255,122,138,.08)}
+  .turn{display:flex;align-items:stretch;gap:0;margin-top:6px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:34px 30px}
+  .turn .step{flex:1;text-align:center;padding:6px 16px}
+  .turn .step .t{font-size:26px;font-weight:700;color:#fff;margin-bottom:10px}
+  .turn .step .d{font-size:22px;color:var(--ink-2);line-height:1.55}
+  .turn .arrow{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:40px;font-weight:800;padding:0 6px}
+  .quote{margin:6px 0;background:linear-gradient(120deg,rgba(91,157,255,.16),rgba(45,212,191,.14));border:1px solid rgba(120,180,255,.3);border-radius:30px;padding:50px 48px;text-align:center;position:relative}
+  .quote .mark{font-size:70px;color:rgba(255,255,255,.25);line-height:.6;font-family:Georgia,serif}
+  .quote .big{font-size:46px;line-height:1.6;font-weight:800;margin-top:8px;background:linear-gradient(100deg,#fff,#cfe6ff 60%,#9af0e2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .quote .big em{font-style:normal;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+  .rise{background:linear-gradient(180deg,rgba(45,212,191,.12),rgba(45,212,191,.03));border:1px solid var(--line);border-radius:26px;padding:34px 32px}
+  .rise .head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .rise .head .ar{font-size:36px;font-weight:800;color:var(--cyan)}
+  .rise .head .tt{font-size:27px;font-weight:700;color:var(--cyan)}
+  .rise .head .en{font-size:19px;color:var(--ink-3)}
+  .rise ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}
+  .rise li{font-size:24px;line-height:1.45;color:var(--ink);padding:10px 0 10px 30px;position:relative}
+  .rise li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:10px;border-radius:3px;background:var(--cyan)}
+  .rise li b{color:#fff;font-weight:700}
+  .note{margin-top:30px;font-size:23px;line-height:1.7;color:var(--ink-2);background:rgba(255,255,255,.03);border-left:4px solid var(--violet);border-radius:0 18px 18px 0;padding:24px 30px}
+  .note b{color:#fff}
+  .foot{margin-top:46px;display:flex;align-items:center;justify-content:space-between;padding-top:30px;border-top:1px solid var(--line)}
+  .foot .brand{font-size:26px;font-weight:800;color:#fff}
+  .foot .brand span{background:linear-gradient(100deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .foot .meta{font-size:20px;color:var(--ink-3);text-align:right;line-height:1.5}
+</style>
+</head>
+<body>
+  <div class="card">
+    <span class="kicker"><span class="dot"></span>远足复利组合 · 价值真言</span>
+    <h1>价值投资的四句真言</h1>
+    <p class="sub">市场短期是投票机，长期是称重机。认知，才是最终的复利。</p>
+
+    <div class="rule"></div>
+
+    <div class="lead">
+      投资最大的成本，往往不是钱，而是<span class="hl">认知</span>。凭运气赚到的，终会凭实力亏回去——持续学习，才是最好的风控。
+    </div>
+
+    <div class="sec-title"><span class="num">01</span>两种身份 · 你在哪一边</div>
+    <div class="duo">
+      <div class="panel bad">
+        <h3>投机者 <span class="badge">博弈</span></h3>
+        <p>追热点、猜涨跌、赌短线。盯着价格的每一次跳动，把市场当成赌场。</p>
+      </div>
+      <div class="panel good">
+        <h3>投资者 <span class="badge">使能</span></h3>
+        <p>买的是企业的未来现金流。与好公司为伴，忽略噪音，让时间发酵价值。</p>
+      </div>
+    </div>
+
+    <div class="sec-title"><span class="num">02</span>逆向的勇气 · 反人性操作</div>
+    <div class="turn">
+      <div class="step"><div class="t">别人贪婪</div><div class="d">我恐惧<br>不追高，留安全边际</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">别人恐惧</div><div class="d">我贪婪<br>在恐慌中弯腰捡筹码</div></div>
+    </div>
+    <p class="sub" style="margin-top:24px;text-align:center;color:var(--ink-2)">这句话人人会说，<b style="color:#fff">真正做到的从来是少数</b>——区别只在于你是否真懂自己在买什么。</p>
+
+    <div class="sec-title"><span class="num">03</span>四句真言 · 值得抄在纸上</div>
+    <div class="quote">
+      <div class="mark">"</div>
+      <div class="big">分散不是不自信，而是<em>不傲慢</em>。<br>安全边际是护城河，<br>买得便宜，才能<em>睡得安稳</em>。</div>
+    </div>
+
+    <div class="sec-title"><span class="num">04</span>长期主义 · 价值投资者的信条</div>
+    <div class="rise">
+      <div class="head"><span class="ar">▲</span><div><div class="tt">被时间验证的原则</div><div class="en">TIME-TESTED PRINCIPLES</div></div></div>
+      <ul>
+        <li><b>能力圈</b>：只买真正看懂的</li>
+        <li><b>安全边际</b>：价格低于价值</li>
+        <li><b>长期持有</b>：好企业不轻易卖</li>
+        <li><b>理性冷静</b>：市场波动心如止水</li>
+      </ul>
+    </div>
+
+    <div class="note">
+      真正的财务自由，不是账户里有花不完的钱，而是拥有了<b>与钱无关的选择权</b>。查理·芒格说：要得到你想要的，最可靠的方法是<b>让自己配得上它</b>。
+    </div>
+
+    <div class="foot">
+      <div class="brand">远足<span>复利组合实盘</span></div>
+      <div class="meta">知识卡片 · 欢迎转发分享<br>投资有风险 · 观点仅供参考</div>
+    </div>
+  </div>
+</body>
+</html>

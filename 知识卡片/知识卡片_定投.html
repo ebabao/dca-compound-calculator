@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识卡片 · 定投</title>
+<style>
+  :root{
+    --bg1:#0a0e24; --bg2:#141a3f;
+    --ink:#eef1fb; --ink-2:#aab2d4; --ink-3:#7c85ad;
+    --line:rgba(255,255,255,.08); --glass:rgba(255,255,255,.045);
+    --cyan:#2dd4bf; --blue:#5b9dff; --gold:#f6c453; --rose:#ff7a8a; --violet:#a78bfa;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#05060f}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;display:flex;justify-content:center;padding:48px 0}
+  .card{
+    width:1080px;
+    background:
+      radial-gradient(1200px 600px at 12% -8%, rgba(91,157,255,.20), transparent 60%),
+      radial-gradient(900px 520px at 92% 6%, rgba(45,212,191,.18), transparent 58%),
+      radial-gradient(800px 700px at 50% 118%, rgba(167,139,250,.16), transparent 60%),
+      linear-gradient(180deg,var(--bg1),var(--bg2));
+    border:1px solid var(--line);border-radius:40px;padding:72px 80px 64px;color:var(--ink);position:relative;overflow:hidden;box-shadow:0 40px 120px rgba(0,0,0,.55);
+  }
+  .card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 30%);pointer-events:none}
+  .kicker{display:inline-flex;align-items:center;gap:10px;font-size:22px;letter-spacing:2px;color:var(--cyan);font-weight:600;padding:10px 22px;border:1px solid rgba(45,212,191,.35);border-radius:999px;background:rgba(45,212,191,.07)}
+  .kicker .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+  h1{margin-top:34px;font-size:90px;line-height:1.06;font-weight:800;letter-spacing:1px;background:linear-gradient(100deg,#ffffff 10%,#9fd3ff 45%,#7af0dd 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{margin-top:22px;font-size:30px;color:var(--ink-2);line-height:1.6;font-weight:500}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:48px 0}
+  .lead{position:relative;background:var(--glass);border:1px solid var(--line);border-radius:26px;padding:38px 40px 38px 46px;font-size:33px;line-height:1.75;color:var(--ink)}
+  .lead::before{content:"";position:absolute;left:0;top:30px;bottom:30px;width:6px;border-radius:6px;background:linear-gradient(180deg,var(--blue),var(--cyan));box-shadow:0 0 22px rgba(91,157,255,.6)}
+  .lead b{color:#fff;font-weight:700} .lead .hl{color:var(--gold);font-weight:700}
+  .sec-title{display:flex;align-items:baseline;gap:16px;margin:8px 0 30px;font-size:30px;font-weight:700;color:#fff}
+  .sec-title .num{font-size:24px;color:var(--bg1);font-weight:800;background:linear-gradient(120deg,var(--gold),#ffd97a);width:46px;height:46px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .panel{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:32px 30px}
+  .panel h3{font-size:27px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+  .panel p{font-size:24px;line-height:1.6;color:var(--ink-2)}
+  .panel.good h3{color:var(--cyan)} .panel.bad h3{color:var(--rose)}
+  .panel .badge{font-size:19px;padding:5px 14px;border-radius:999px;margin-left:auto;font-weight:600}
+  .panel.good .badge{color:var(--cyan);border:1px solid rgba(45,212,191,.4);background:rgba(45,212,191,.08)}
+  .panel.bad .badge{color:var(--rose);border:1px solid rgba(255,122,138,.4);background:rgba(255,122,138,.08)}
+  .turn{display:flex;align-items:stretch;gap:0;margin-top:6px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:26px;padding:34px 30px}
+  .turn .step{flex:1;text-align:center;padding:6px 16px}
+  .turn .step .t{font-size:26px;font-weight:700;color:#fff;margin-bottom:10px}
+  .turn .step .d{font-size:22px;color:var(--ink-2);line-height:1.55}
+  .turn .arrow{display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:40px;font-weight:800;padding:0 6px}
+  .quote{margin:6px 0;background:linear-gradient(120deg,rgba(91,157,255,.16),rgba(45,212,191,.14));border:1px solid rgba(120,180,255,.3);border-radius:30px;padding:50px 48px;text-align:center;position:relative}
+  .quote .mark{font-size:70px;color:rgba(255,255,255,.25);line-height:.6;font-family:Georgia,serif}
+  .quote .big{font-size:46px;line-height:1.6;font-weight:800;margin-top:8px;background:linear-gradient(100deg,#fff,#cfe6ff 60%,#9af0e2);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .quote .big em{font-style:normal;color:var(--gold);-webkit-text-fill-color:var(--gold)}
+  .rise{background:linear-gradient(180deg,rgba(45,212,191,.12),rgba(45,212,191,.03));border:1px solid var(--line);border-radius:26px;padding:34px 32px}
+  .rise .head{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .rise .head .ar{font-size:36px;font-weight:800;color:var(--cyan)}
+  .rise .head .tt{font-size:27px;font-weight:700;color:var(--cyan)}
+  .rise .head .en{font-size:19px;color:var(--ink-3)}
+  .rise ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 26px}
+  .rise li{font-size:24px;line-height:1.45;color:var(--ink);padding:10px 0 10px 30px;position:relative}
+  .rise li::before{content:"";position:absolute;left:0;top:18px;width:10px;height:10px;border-radius:3px;background:var(--cyan)}
+  .rise li b{color:#fff;font-weight:700}
+  .note{margin-top:30px;font-size:23px;line-height:1.7;color:var(--ink-2);background:rgba(255,255,255,.03);border-left:4px solid var(--violet);border-radius:0 18px 18px 0;padding:24px 30px}
+  .note b{color:#fff}
+  .foot{margin-top:46px;display:flex;align-items:center;justify-content:space-between;padding-top:30px;border-top:1px solid var(--line)}
+  .foot .brand{font-size:26px;font-weight:800;color:#fff}
+  .foot .brand span{background:linear-gradient(100deg,var(--cyan),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .foot .meta{font-size:20px;color:var(--ink-3);text-align:right;line-height:1.5}
+</style>
+</head>
+<body>
+  <div class="card">
+    <span class="kicker"><span class="dot"></span>远足复利组合 · 定投纪律</span>
+    <h1>定投，是与时间做朋友</h1>
+    <p class="sub">用纪律对抗人性，用坚持兑换那条向上的微笑曲线。</p>
+
+    <div class="rule"></div>
+
+    <div class="lead">
+      定投的本质，不在于<span class="hl">择时</span>，而在于承认我们<b>无法择时</b>。把决策交给规则，把结果交给时间。
+    </div>
+
+    <div class="sec-title"><span class="num">01</span>两种姿态 · 你在哪一边</div>
+    <div class="duo">
+      <div class="panel bad">
+        <h3>追涨杀跌 <span class="badge">情绪</span></h3>
+        <p>涨了怕踏空追进去，跌了怕继续跌割在地板。频繁进出，摩擦成本吞噬收益。</p>
+      </div>
+      <div class="panel good">
+        <h3>纪律定投 <span class="badge">规则</span></h3>
+        <p>每月固定时点投入，不猜顶也不抄底。价格低时自动多买份额，成本自然摊平。</p>
+      </div>
+    </div>
+
+    <div class="sec-title"><span class="num">02</span>微笑曲线 · 低点的礼物</div>
+    <div class="turn">
+      <div class="step"><div class="t">市场下跌</div><div class="d">同样的钱<br>买到更多份额</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="t">市场回升</div><div class="d">份额叠加上涨<br>收益加速上扬</div></div>
+    </div>
+    <p class="sub" style="margin-top:24px;text-align:center;color:var(--ink-2)">最难受的<b style="color:#fff">低点积累</b>，恰恰是未来收益最厚的一段。</p>
+
+    <div class="sec-title"><span class="num">03</span>一句话，记住定投</div>
+    <div class="quote">
+      <div class="mark">"</div>
+      <div class="big">定投的本质，是用<em>纪律</em>对抗人性。<br>不必择时，只需战胜<em>想逃跑的自己</em>。</div>
+    </div>
+
+    <div class="sec-title"><span class="num">04</span>坚持定投 · 悄悄改变你</div>
+    <div class="rise">
+      <div class="head"><span class="ar">▲</span><div><div class="tt">时间馈赠的品质</div><div class="en">COMPOUNDING OF CHARACTER</div></div></div>
+      <ul>
+        <li><b>自律</b>：砍掉不必要消费</li>
+        <li><b>从容</b>：眼里没涨跌，心里有曲线</li>
+        <li><b>乐观</b>：相信未来会更好</li>
+        <li><b>耐心</b>：等待玫瑰绽放</li>
+      </ul>
+    </div>
+
+    <div class="note">
+      悲观者往往<b>正确</b>，乐观者往往<b>成功</b>。定投者最珍贵的品质，是<b>在低点的坚持</b>——那正是"愈定投，愈从容，愈通透"的开始。
+    </div>
+
+    <div class="foot">
+      <div class="brand">远足<span>复利组合实盘</span></div>
+      <div class="meta">知识卡片 · 欢迎转发分享<br>定投有风险 · 投资需谨慎</div>
+    </div>
+  </div>
+</body>
+</html>
