@@ -110,13 +110,8 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .heat-tabs{display:flex;gap:8px;margin:0 0 4px;padding:3px;background:var(--ink-900);border:1px solid var(--line)}
 .heat-tabs button{flex:1;min-height:36px;font-size:14px;color:var(--paper-3);letter-spacing:.02em}
 .heat-tabs button.on{color:var(--ink-900);font-weight:600;background:var(--gold)}
-.heat-read{margin-top:6px;font-size:13px;line-height:1.7;color:var(--paper-2);text-align:center}
-.heat-read b{color:var(--gold);font-weight:600}
-.heat-rules{margin-top:16px;padding:12px 14px;background:var(--ink-900);border:1px solid var(--line)}
-.heat-rules p{font-size:12px;color:var(--paper-3);line-height:1.7;display:flex;gap:8px}
-.heat-rules p + p{margin-top:4px}
-.heat-rules p::before{content:"◦";color:var(--gold);flex:none}
-.heat-rules b{color:var(--paper-2);font-weight:500}
+.heat-advice{margin-top:14px;padding:12px 14px;background:var(--ink-900);border:1px solid var(--line);
+  font-size:13px;line-height:1.7;color:var(--paper-2);text-align:center}
 .heat-todo{margin-top:18px;padding:18px 0;border-top:1px solid var(--line);text-align:center;color:var(--paper-3);font-size:13px}
 
 /* ---------- 市场情绪 ---------- */
@@ -848,13 +843,13 @@ function heatGaugeSVG(d){
   return svg;
 }
 
-/* 清洗解读文案：去「关注热度状态异动」措辞，「市场热度」统一为「温度」 */
-function heatReadText(note){
-  var s = String(note == null ? "" : note)
-    .replace(/，?\s*关注热度状态异动/g, "")
-    .replace(/市场热度/g, "温度");
-  s = s.replace(/，。/g, "。").replace(/。。/g, "。");
-  return s;
+/* 档位操作建议：乐观档沿用截图原文，其余档给对应建议 */
+function heatAdvice(temp){
+  if(temp >= 80) return "当前市场情绪高涨，建议积极布局，稳步增持";
+  if(temp >= 60) return "当前市场情绪偏乐观，可保持定投节奏，择机加仓";
+  if(temp >= 40) return "当前市场情绪中性，建议按计划定投，均衡配置";
+  if(temp >= 20) return "当前市场情绪偏谨慎，控制仓位，耐心等待";
+  return "当前市场情绪低迷，估值较低，坚持定投、分批布局";
 }
 
 function renderHeat(){
@@ -876,10 +871,7 @@ function renderHeat(){
   }
   var html = head;
   html += '<div class="heat-gauge">' + heatGaugeSVG(d) + '</div>';
-  html += '<p class="heat-read">' + esc(heatReadText(d.note)) + '</p>';
-  html += '<div class="heat-rules">' +
-          '<p>温度过高或过低时，大盘大概率将出现<b>反转</b></p>' +
-          '<p>温度值 <b>&lt;20°C 谨慎</b>，<b>&gt;80°C 乐观</b></p></div>';
+  html += '<p class="heat-advice">' + esc(heatAdvice(d.temp)) + '</p>';
   html += '</div>';
   el.innerHTML = html;
 }

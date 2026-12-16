@@ -187,7 +187,7 @@ setGroup('温度计');
   const naTemp = (await page.locator('#heatBlock .g-temp').textContent()).trim();
   const naLevel = (await page.locator('#heatBlock .g-level').textContent()).trim();
   const bands = await page.locator('#heatBlock .g-band').allTextContents();
-  const read = (await page.locator('#heatBlock .heat-read').textContent()).trim();
+  const advice = (await page.locator('#heatBlock .heat-advice').textContent()).trim();
   const title = (await page.locator('#heatBlock .heat-hd .t').textContent()).trim();
   const passRender = naTemp === '90' && naLevel === '乐观' &&
     bands.join('|') === '谨慎|中性偏谨慎|中性|中性偏乐观|乐观' &&
@@ -195,9 +195,10 @@ setGroup('温度计');
   ok('T-H1', '温度计渲染：温度/档位名/五档弧文字/改名', passRender,
     `温度=${naTemp} 档位=${naLevel} 弧文字=${bands.join('/')} 标题="${title}"`);
 
-  // 解读文案去掉「异动」措辞
-  const passRead = !/异动/.test(read) && /温度/.test(read);
-  ok('T-H2', '解读文案清洗：去异动措辞、市场热度→温度', passRead, `解读="${read}"`);
+  // 操作建议：乐观档用截图原文，无旧解读/阈值说明残留
+  const passRead = /当前市场情绪高涨，建议积极布局，稳步增持/.test(advice) &&
+    !/异动|反转|温度值/.test(advice) && await page.locator('#heatBlock .heat-read, #heatBlock .heat-rules').count() === 0;
+  ok('T-H2', '档位操作建议：乐观档用截图原文、无旧解读残留', passRead, `建议="${advice}"`);
 
   // 精简：无历史曲线/统计/最近异动
   const chartN = await page.locator('#heatBlock .heat-chart, #heatBlock .heat-stat, #heatBlock .heat-ev, #heatBlock .heat-legend').count();
@@ -210,9 +211,11 @@ setGroup('温度计');
   const spLevel = (await page.locator('#heatBlock .g-level').textContent()).trim();
   const spTabOn = await page.locator('#heatBlock [data-heat="sp"]').getAttribute('aria-selected');
   const idxOn = await page.locator('#idxSeg button.on').getAttribute('data-idx');
-  ok('T-H4', '独立 Tab 切换：标普温度/档位正确且不影响额度Tab',
-    spTemp === '55' && spLevel === '中性' && spTabOn === 'true' && idxOn === 'nasdaq',
-    `标普温度=${spTemp} 档位=${spLevel} 温度tab=${spTabOn} 额度tab=${idxOn}`);
+  const spAdvice = (await page.locator('#heatBlock .heat-advice').textContent()).trim();
+  ok('T-H4', '独立 Tab：标普档位/建议随档位变、不影响额度Tab',
+    spTemp === '55' && spLevel === '中性' && spTabOn === 'true' && idxOn === 'nasdaq' &&
+    /中性/.test(spAdvice) && !/情绪高涨/.test(spAdvice),
+    `标普温度=${spTemp} 档位=${spLevel} 建议="${spAdvice}" 温度tab=${spTabOn} 额度tab=${idxOn}`);
   await page.click('#heatBlock [data-heat="nasdaq"]');
   await page.waitForTimeout(180);
 
