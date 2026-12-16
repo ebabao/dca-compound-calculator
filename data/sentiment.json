@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "data": [
+    {
+      "key": "sp",
+      "name": "标普500",
+      "index": "VIX",
+      "symbol": "^VIX",
+      "value": 25.24,
+      "change": -0.16,
+      "changePct": -0.63,
+      "date": "2026-12-16",
+      "level": "谨慎",
+      "color": "#D98A5A",
+      "note": "开始有避险需求，市场对下行更敏感。",
+      "percentile10y": 85.5,
+      "percentile3y": 93.8,
+      "percentile1y": 90.5,
+      "lowerThan10y": 14.5,
+      "samples": {
+        "d10": 2516,
+        "d3": 756,
+        "d1": 252
+      },
+      "source": "Yahoo Finance（延迟约 15 分钟）",
+      "desc": "标普500期权反推的波动率，衡量未来30天预期波动。",
+      "disclaimer": "反映市场情绪强弱，不预测指数涨跌；仅供参考，不构成投资建议。"
+    },
+    {
+      "key": "nasdaq",
+      "name": "纳指100",
+      "index": "VXN",
+      "symbol": "^VXN",
+      "value": 32.4,
+      "change": 0.36,
+      "changePct": 1.12,
+      "date": "2026-12-16",
+      "level": "恐慌",
+      "color": "#D4553F",
+      "note": "市场高度紧张，避险情绪主导，波动剧烈。",
+      "percentile10y": 89.1,
+      "percentile3y": 96.0,
+      "percentile1y": 93.7,
+      "lowerThan10y": 10.9,
+      "samples": {
+        "d10": 2513,
+        "d3": 756,
+        "d1": 252
+      },
+      "source": "Yahoo Finance（延迟约 15 分钟）",
+      "desc": "纳斯达克100期权反推的波动率，衡量未来30天预期波动。",
+      "disclaimer": "反映市场情绪强弱，不预测指数涨跌；仅供参考，不构成投资建议。"
+    }
+  ],
+  "ts": "2026-12-16T16:21:30.835430+00:00",
+  "source": "GitHub Actions 定时抓取 · Yahoo Finance（延迟约15分钟）"
+}

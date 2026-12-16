@@ -1,0 +1,44 @@
+name: 更新市场情绪数据
+
+# 每小时抓取一次 VIX/VXN，生成静态 JSON 提交到仓库，供 GitHub Pages 前端读取。
+on:
+  schedule:
+    - cron: '3 * * * *'   # 每小时第 3 分钟（整点后错峰，避开拥塞）
+  workflow_dispatch:       # 支持手动触发
+
+permissions:
+  contents: write          # 使用仓库自带 GITHUB_TOKEN 提交数据
+
+concurrency:
+  group: update-sentiment
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests fastapi
+
+      - name: 抓取并生成 data/sentiment.json
+        run: python3 scripts/fetch_sentiment.py
+
+      - name: 提交数据变更
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/sentiment.json
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "chore: 更新市场情绪数据 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

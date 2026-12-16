@@ -532,7 +532,8 @@ function saveSent(){
 }
 var sent = loadSent();                 /* 手动配置（降级用） */
 var sentLive = null;                   /* 接口数据：{ok, source, byKey:{nasdaq,sp}} */
-var SENT_API = "http://localhost:8766/api/sentiment";
+var SENT_API = "data/sentiment.json";                       /* 首选：同域静态 JSON（Pages + Actions 定时更新） */
+var SENT_API_FALLBACK = "http://localhost:8766/api/sentiment"; /* 兜底：本地开发实时接口 */
 var SENT_CACHE_KEY = "sentiment_live_cache";
 
 /* 读取上次接口数据做离线兜底（不编造，仅缓存真实拉取过的数据） */
@@ -567,23 +568,36 @@ function cacheToMap(o){
   }
   return m;
 }
+function applySentData(o){
+  if(o && o.ok && Array.isArray(o.data) && o.data.length){
+    try{ localStorage.setItem(SENT_CACHE_KEY, JSON.stringify({data:o.data, ts:o.ts, source:o.source})); }catch(e){}
+    sentLive = cacheToMap({data:o.data});
+    liveStatus = "live";
+    renderSent();
+    return true;
+  }
+  return false;
+}
 function fetchSentLive(cb){
-  var timer = setTimeout(function(){ if(cb) cb("err"); }, 8000);
-  try{
-    fetch(SENT_API, {cache:"no-store"}).then(function(r){
+  var timer = setTimeout(function(){ if(cb) cb("err"); }, 9000);
+  function done(state){ clearTimeout(timer); if(cb) cb(state); }
+  function tryUrl(url, next){
+    fetch(url, {cache:"no-store"}).then(function(r){
       if(!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function(o){
-      clearTimeout(timer);
-      if(o && o.ok && Array.isArray(o.data) && o.data.length){
-        try{ localStorage.setItem(SENT_CACHE_KEY, JSON.stringify({data:o.data, ts:o.ts})); }catch(e){}
-        sentLive = cacheToMap({data:o.data});
-        liveStatus = "live";
-        renderSent();
-        if(cb) cb("live");
-      }else{ if(cb) cb("err"); }
-    }).catch(function(){ clearTimeout(timer); if(cb) cb("err"); });
-  }catch(e){ clearTimeout(timer); if(cb) cb("err"); }
+      if(applySentData(o)){ done("live"); }
+      else if(next){ next(); }
+      else{ done("err"); }
+    }).catch(function(){ if(next){ next(); } else{ done("err"); } });
+  }
+  /* file:// 直接打开时，静态资源受浏览器本地文件限制，跳过以避免无谓报错，直连本地接口 */
+  var isFile = (location.protocol === "file:");
+  /* 先读同域静态 JSON（Pages/Actions），失败再回退本地实时接口，最后降级缓存/手动 */
+  try{
+    if(isFile) tryUrl(SENT_API_FALLBACK, null);
+    else tryUrl(SENT_API, function(){ tryUrl(SENT_API_FALLBACK, null); });
+  }catch(e){ done("err"); }
 }
 
 /* 状态：live=接口实时 / cache=接口缓存 / manual=手动配置 / err=接口失败仅手动 */
