@@ -187,6 +187,55 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .detail td:first-child{text-align:left;color:var(--paper);font-weight:600}
 .detail td.g{color:var(--gold)}
 
+/* ---------- 计算器（滑块版） ---------- */
+.intro{margin:22px var(--pad) 0;padding:15px 16px;background:var(--ink-900);border:1px solid var(--line);border-left:2px solid var(--gold)}
+.intro .lb{font-size:11px;color:var(--gold);letter-spacing:.16em;font-weight:600}
+.intro h2{margin-top:6px;font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.02em;color:var(--paper)}
+.intro p{margin-top:7px;font-size:12.5px;line-height:1.75;color:var(--paper-2)}
+
+.sliders{margin:20px var(--pad) 0;border-top:1px solid var(--line)}
+.sl{display:flex;align-items:center;gap:12px;padding:15px 2px;border-bottom:1px solid var(--line);min-height:60px}
+.sl .lb{flex:none;width:78px;font-size:13px;color:var(--paper-2);letter-spacing:.02em}
+.sl .ctl{flex:1;min-width:0;display:flex;align-items:center;height:32px}
+.sl .ctl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;margin:0;cursor:pointer;touch-action:none}
+.sl .ctl input[type=range]::-webkit-slider-runnable-track{height:2px;background:linear-gradient(to right,var(--gold) 0 var(--p,0%),var(--line-2) var(--p,0%) 100%)}
+.sl .ctl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6.5px;border-radius:50%;background:var(--gold);border:3px solid var(--ink-950);box-shadow:0 0 0 1px var(--gold)}
+.sl .ctl input[type=range]::-moz-range-track{height:2px;background:var(--line-2)}
+.sl .ctl input[type=range]::-moz-range-progress{height:2px;background:var(--gold)}
+.sl .ctl input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--gold);border:3px solid var(--ink-950);box-shadow:0 0 0 1px var(--gold)}
+.sl .vl{flex:none;width:88px;text-align:right;font-family:var(--serif);font-size:18px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.sl .vl small{font-family:var(--sans);font-size:11px;color:var(--paper-3);font-weight:400;margin-left:3px}
+
+.hero{margin:20px var(--pad) 0;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:18px 18px;background:var(--gold);color:#141310;border-radius:2px;min-height:76px}
+.hero .k{font-size:13px;font-weight:600;letter-spacing:.02em;line-height:1.5}
+.hero .k small{display:block;font-size:11px;font-weight:400;opacity:.7;margin-top:2px}
+.hero .v{font-family:var(--serif);font-size:27px;font-weight:700;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
+
+.cmp{margin:22px var(--pad) 0}
+.cmp .hd{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:9px;border-bottom:1px solid var(--line-2)}
+.cmp .hd .t{font-size:13px;color:var(--paper);font-weight:600;letter-spacing:.02em}
+.cmp .hd .u{font-size:11px;color:var(--paper-3)}
+.cmp table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cmp th{font-size:11.5px;font-weight:500;color:var(--paper-3);text-align:right;padding:9px 0 8px;letter-spacing:.03em;border-bottom:1px solid var(--line)}
+.cmp th:first-child{text-align:left;width:40%}
+.cmp td{font-size:12.5px;padding:11px 0;border-bottom:1px solid var(--line);text-align:right;color:var(--paper-2);font-variant-numeric:tabular-nums lining-nums}
+.cmp td:first-child{text-align:left;color:var(--paper);padding-right:6px}
+.cmp tr.top td{color:var(--gold)}
+.cmp tr.top td:first-child{font-weight:700}
+.cmp td .nm{font-family:var(--serif);font-size:13px}
+.cmp td .rt{font-size:11px;color:var(--paper-3);display:block;margin-top:1px}
+
+.cells{margin:20px var(--pad) 0;display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.cells .c{background:var(--ink-950);padding:16px 15px;min-height:84px}
+.cells .c .k{font-size:12px;color:var(--paper-3);letter-spacing:.04em}
+.cells .c .v{margin-top:8px;font-family:var(--serif);font-size:21px;font-weight:700;line-height:1.1;color:var(--paper);font-variant-numeric:tabular-nums lining-nums;word-break:break-all}
+.cells .c.hi .v{color:var(--gold)}
+.cells .c .v small{font-family:var(--sans);font-size:11px;color:var(--paper-3);font-weight:400;margin-left:3px}
+
+.disc{margin:14px var(--pad) 0;font-size:11px;line-height:1.6;color:var(--paper-3)}
+.disc b{color:var(--gold);font-weight:600}
+
 /* ---------- 打卡 ---------- */
 .ck{margin:22px var(--pad) 0;display:flex;align-items:flex-end;gap:14px;
   padding-bottom:18px;border-bottom:1px solid var(--line-2)}
@@ -326,66 +375,68 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
       <button type="button" data-sub="b" role="tab" aria-selected="false">定投计算器</button>
     </div>
 
-    <!-- 子功能 A -->
+    <!-- 子功能 A：复利增长对比 -->
     <div id="sub-a">
-      <div class="form">
-        <div class="field" id="fa-p"><label for="a-p">初始本金</label>
-          <div class="in"><input id="a-p" class="num" type="text" inputmode="decimal" placeholder="100000" autocomplete="off"><span class="unit">元</span></div></div>
-        <div class="field" id="fa-r"><label for="a-r">年化收益率</label>
-          <div class="in"><input id="a-r" class="num" type="text" inputmode="decimal" placeholder="8" autocomplete="off"><span class="unit">%</span></div></div>
-        <div class="field" id="fa-n"><label for="a-n">计息周期</label>
-          <div class="in"><select id="a-n">
-            <option value="1">按年</option><option value="2">按半年</option><option value="4">按季</option>
-            <option value="12" selected>按月</option><option value="365">按日</option></select></div></div>
-        <div class="field" id="fa-t"><label for="a-t">投资年限</label>
-          <div class="in"><input id="a-t" class="num" type="text" inputmode="decimal" placeholder="10" autocomplete="off"><span class="unit">年</span></div></div>
+      <div class="intro">
+        <div class="lb">COMPOUND GROWTH</div>
+        <h2>复利增长对比</h2>
+        <p>同一笔本金放在不同渠道，时间拉长后的差距可能是数倍甚至数十倍。拖动下方滑块，亲眼看到时间的力量。</p>
       </div>
-      <div class="err" id="a-err" role="alert"></div>
-      <div class="acts"><button type="button" id="a-demo">示例</button><button type="button" id="a-clear">清空</button></div>
 
-      <div class="res" id="a-res">
-        <div class="cell hi"><div class="k">期末本息</div><div class="v num" id="a-o1">—</div></div>
-        <div class="cell"><div class="k">累计利息</div><div class="v num" id="a-o2">—</div></div>
-        <div class="cell"><div class="k">实际年化</div><div class="v num" id="a-o3">—</div></div>
+      <div class="sliders">
+        <div class="sl"><span class="lb">本金</span>
+          <span class="ctl"><input id="a-p" type="range" min="10000" max="1000000" step="10000" value="100000" aria-label="本金"></span>
+          <span class="vl" id="a-pv">—</span></div>
+        <div class="sl"><span class="lb">投资年限</span>
+          <span class="ctl"><input id="a-t" type="range" min="1" max="40" step="1" value="20" aria-label="投资年限"></span>
+          <span class="vl" id="a-tv">—</span></div>
       </div>
-      <div class="chart">
-        <div class="hd"><div class="lg"><span><i></i>本金</span><span><i class="solid"></i>本息合计</span></div></div>
-        <div id="a-chart"></div>
-        <p class="cap" id="a-cap"></p>
+
+      <div class="hero">
+        <div class="k" id="a-hero-k">QQQ · 20 年后<small>纳斯达克100 · 14.25% 年化</small></div>
+        <div class="v" id="a-hero-v">—</div>
       </div>
+
+      <div class="cmp">
+        <div class="hd"><span class="t">不同渠道 · 20 年后金额</span><span class="u" id="a-cmp-u">增长倍数</span></div>
+        <table><thead><tr><th>投资方案</th><th>年化</th><th>终值</th><th>倍数</th></tr></thead>
+          <tbody id="a-tbody"></tbody></table>
+      </div>
+      <p class="disc">数据基于历史平均年化测算，<b>不代表未来收益</b>，仅供参考，不构成投资建议。</p>
     </div>
 
-    <!-- 子功能 B -->
+    <!-- 子功能 B：定投计划器 -->
     <div id="sub-b" style="display:none">
-      <div class="form">
-        <div class="field" id="fb-m"><label for="b-m">每期投入</label>
-          <div class="in"><input id="b-m" class="num" type="text" inputmode="decimal" placeholder="1000" autocomplete="off"><span class="unit">元</span></div></div>
-        <div class="field" id="fb-f"><label for="b-f">定投频率</label>
-          <div class="in"><select id="b-f"><option value="12" selected>每月</option><option value="52">每周</option></select></div></div>
-        <div class="field" id="fb-y"><label for="b-y">定投年限</label>
-          <div class="in"><input id="b-y" class="num" type="text" inputmode="decimal" placeholder="10" autocomplete="off"><span class="unit">年</span></div></div>
-        <div class="field" id="fb-r"><label for="b-r">预期年化</label>
-          <div class="in"><input id="b-r" class="num" type="text" inputmode="decimal" placeholder="8" autocomplete="off"><span class="unit">%</span></div></div>
-        <div class="field" id="fb-g"><label for="b-g">每期递增</label>
-          <div class="in"><input id="b-g" class="num" type="text" inputmode="decimal" placeholder="0" autocomplete="off"><span class="unit">%</span></div></div>
-        <div class="field" id="fb-w"><label for="b-w">投入时点</label>
-          <div class="in"><select id="b-w"><option value="end" selected>期末</option><option value="begin">期初</option></select></div></div>
+      <div class="intro">
+        <div class="lb">DCA PLANNER</div>
+        <h2>定投计划器</h2>
+        <p>“每月省一杯奶茶钱”能否改变命运？倒推需要多久达成目标，并看清最终金额里本金与复利各占多少。</p>
       </div>
-      <div class="err" id="b-err" role="alert"></div>
-      <div class="acts"><button type="button" id="b-demo">示例</button><button type="button" id="b-clear">清空</button></div>
 
-      <div class="res cols-4" id="b-res">
-        <div class="cell hi"><div class="k">期末总资产</div><div class="v num" id="b-o1">—</div></div>
-        <div class="cell"><div class="k">累计投入</div><div class="v num" id="b-o2">—</div></div>
-        <div class="cell"><div class="k">累计收益</div><div class="v num" id="b-o3">—</div></div>
-        <div class="cell"><div class="k">总收益率</div><div class="v num" id="b-o4">—</div></div>
+      <div class="sliders">
+        <div class="sl"><span class="lb">每月定投</span>
+          <span class="ctl"><input id="b-m" type="range" min="100" max="20000" step="100" value="3000" aria-label="每月定投"></span>
+          <span class="vl" id="b-mv">—</span></div>
+        <div class="sl"><span class="lb">年化收益</span>
+          <span class="ctl"><input id="b-r" type="range" min="1" max="20" step="0.5" value="10" aria-label="年化收益"></span>
+          <span class="vl" id="b-rv">—</span></div>
+        <div class="sl"><span class="lb">目标金额</span>
+          <span class="ctl"><input id="b-target" type="range" min="1" max="500" step="1" value="100" aria-label="目标金额（万元）"></span>
+          <span class="vl" id="b-targetv">—</span></div>
       </div>
-      <div class="chart">
-        <div class="hd"><div class="lg"><span><i></i>累计投入</span><span><i class="solid"></i>期末资产</span></div></div>
-        <div id="b-chart"></div>
-        <p class="cap" id="b-cap"></p>
+
+      <div class="hero">
+        <div class="k">预计达成时间<small id="b-hero-sub">按每月定投、名义月利率测算</small></div>
+        <div class="v" id="b-hero-v">—</div>
       </div>
-      <div class="detail" id="b-detail"></div>
+
+      <div class="cells">
+        <div class="c"><div class="k">累计投入</div><div class="v" id="b-o2">—</div></div>
+        <div class="c"><div class="k">复利收益</div><div class="v" id="b-o3">—</div></div>
+        <div class="c hi"><div class="k">最终总额</div><div class="v" id="b-o1">—</div></div>
+        <div class="c"><div class="k">收益占比</div><div class="v" id="b-o4">—</div></div>
+      </div>
+      <p class="disc">按名义月利率逐期测算，达成目标时刻的结果。<b>市场有波动，不代表未来收益</b>，仅供参考。</p>
     </div>
   </section>
 
@@ -1078,133 +1129,96 @@ function lineChart(host, series, opt){
   host.innerHTML = svg;
 }
 
-/* ---- 子功能 A：复利计息器 ---- */
-function runA(){
-  var ids = ["a-p","a-r","a-n","a-t"], fids = ["fa-p","fa-r","fa-n","fa-t"];
-  for(var i=0;i<fids.length;i++) markField(fids[i], false);
-  clearErr("a");
-
-  var P = readNum("a-p"), R = readNum("a-r"), T = readNum("a-t");
-  var n = parseFloat(document.getElementById("a-n").value) || 12;
-  var bad = validate({p:P,r:R,t:T}, [
-    {id:"p", name:"初始本金", fid:"fa-p", max:1e15},
-    {id:"r", name:"年化收益率", fid:"fa-r", max:1000},
-    {id:"t", name:"投资年限", fid:"fa-t", gt0:true, max:200}
-  ]);
-  if(bad){
-    markField(bad.fid, true);
-    document.getElementById("a-err").textContent = bad.msg;
-    setOut("a-o1","—"); setOut("a-o2","—"); setOut("a-o3","—");
-    document.getElementById("a-chart").innerHTML = "";
-    document.getElementById("a-cap").textContent = "";
-    return;
-  }
-  var r = R.num/100;
-  var A = P.num * Math.pow(1 + r/n, n * T.num);
-  var interest = A - P.num;
-  var eff = Math.pow(1 + r/n, n) - 1;
-  if(!isFinite(A) || !isFinite(eff)){
-    document.getElementById("a-err").textContent = "数值超出计算范围，请调小本金或年限";
-    setOut("a-o1","—"); setOut("a-o2","—"); setOut("a-o3","—");
-    document.getElementById("a-chart").innerHTML = "";
-    document.getElementById("a-cap").textContent = "";
-    return;
-  }
-  setMoney("a-o1", A);
-  setMoney("a-o2", interest);
-  setOut("a-o3", fmtPct(eff), "");
-
-  var steps = Math.max(2, Math.min(40, Math.round(T.num)));
-  var principal = [], total = [];
-  for(var k=0;k<=steps;k++){
-    var tt = T.num * (k/steps);
-    principal.push(P.num);
-    total.push(P.num * Math.pow(1 + r/n, n*tt));
-  }
-  lineChart(document.getElementById("a-chart"), [
-    {values: principal, color:"#6E6B60", dash:true},
-    {values: total, color:"#C8A45C", dash:false}
-  ], {x0:"第 0 年", x1:"第 " + T.num + " 年", aria:"本金与本息合计增长曲线"});
-  document.getElementById("a-cap").textContent =
-    "按" + ({1:"年",2:"半年",4:"季",12:"月",365:"日"}[n] || "期") + "计息，" + T.num + " 年后本息为初始本金的 " +
-    (P.num > 0 ? (A/P.num).toFixed(2) : "—") + " 倍。";
+/* ---- 滑块样式：按当前值更新已填充比例 ---- */
+function paintRange(el){
+  var min = parseFloat(el.min)||0, max = parseFloat(el.max)||100, v = parseFloat(el.value)||0;
+  var pct = max>min ? (v-min)/(max-min)*100 : 0;
+  el.style.setProperty("--p", pct.toFixed(2)+"%");
 }
 
-/* ---- 子功能 B：定投计算器 ---- */
-function calcDca(PMT, per, years, r, g, timing){
-  var i = Math.pow(1 + r, 1/per) - 1;
-  var N = Math.max(0, Math.round(years * per));
-  var fv = 0, inv = 0, prevFv = 0, prevInv = 0, yearly = [];
-  for(var k=0;k<N;k++){
-    var pmt = PMT * Math.pow(1 + g, k);
-    fv = (timing === "begin") ? (fv + pmt) * (1 + i) : fv * (1 + i) + pmt;
-    inv += pmt;
-    if((k+1) % per === 0 || k === N-1){
-      yearly.push({year: Math.floor(k/per) + 1, invested: inv, asset: fv, gain: fv - prevFv - (inv - prevInv)});
-      prevFv = fv; prevInv = inv;
-    }
+/* ---- 子功能 A：复利增长对比 ---- */
+/* 年化口径：历史平均年化（QQQ/SPY 为美股宽基长期年化近似，A股/理财/定存为常见长期均值） */
+var COMPARE_PLANS = [
+  {name:"QQQ", sub:"纳斯达克100", rate:14.25},
+  {name:"SPY", sub:"标普500",     rate:11.50},
+  {name:"沪深300", sub:"A股",     rate:8.00},
+  {name:"银行理财", sub:"稳健型",  rate:3.50},
+  {name:"银行定存", sub:"定期3年", rate:3.00}
+];
+function runA(){
+  var P = parseFloat(document.getElementById("a-p").value) || 0;
+  var T = parseFloat(document.getElementById("a-t").value) || 0;
+  paintRange(document.getElementById("a-p"));
+  paintRange(document.getElementById("a-t"));
+  document.getElementById("a-pv").innerHTML = '¥' + fmtInt(P);
+  document.getElementById("a-tv").innerHTML = T + '<small>年</small>';
+  document.getElementById("a-cmp-u").textContent = T + " 年后";
+
+  var h = "", top = null;
+  for(var i=0;i<COMPARE_PLANS.length;i++){
+    var pl = COMPARE_PLANS[i];
+    var fv = P * Math.pow(1 + pl.rate/100, T);
+    var mult = P>0 ? fv/P : 0;
+    var isTop = (i===0);
+    if(isTop) top = {pl:pl, fv:fv, mult:mult};
+    h += '<tr'+(isTop?' class="top"':'')+'><td><span class="nm">'+pl.name+'</span><span class="rt">'+pl.sub+'</span></td>' +
+         '<td>'+pl.rate.toFixed(2)+'%</td><td>'+fmtMoney(fv)+'</td><td>'+mult.toFixed(1)+'x</td></tr>';
   }
-  return {fv: fv, invested: inv, yearly: yearly, periods: N, rate: i};
+  document.getElementById("a-tbody").innerHTML = h;
+  if(top){
+    document.getElementById("a-hero-k").innerHTML = top.pl.name + ' · ' + T + ' 年后<small>' + top.pl.sub + ' · ' + top.pl.rate.toFixed(2) + '% 年化</small>';
+    setHeroMoney("a-hero-v", top.fv);
+  }
+}
+function setHeroMoney(id, v){
+  var el = document.getElementById(id);
+  if(!isFinite(v)){ el.textContent = "—"; return; }
+  el.textContent = '¥' + fmtInt(v);
+}
+
+/* ---- 子功能 B：定投计划器（反推达成时间） ---- */
+/* 口径：名义月利率 i = 年化/12，每月期末投入，逐期递推至资产 ≥ 目标。
+   与主流定投计算器一致（如 3000/月·10%·100万 → 161 期 ≈ 13.4 年）。 */
+function calcGoal(PMT, annualPct, target){
+  var i = annualPct/100/12;          // 名义月利率
+  var fv = 0, invested = 0, n = 0;
+  while(fv < target && n < 1200){    // 上限 100 年，防死循环
+    fv = fv*(1+i) + PMT;
+    invested += PMT;
+    n++;
+  }
+  return {fv:fv, invested:invested, months:n, rate:i, reached:fv>=target};
 }
 
 function runB(){
-  var fids = ["fb-m","fb-f","fb-y","fb-r","fb-g","fb-w"];
-  for(var i=0;i<fids.length;i++) markField(fids[i], false);
-  clearErr("b");
+  var PMT = parseFloat(document.getElementById("b-m").value) || 0;
+  var R = parseFloat(document.getElementById("b-r").value) || 0;
+  var target = (parseFloat(document.getElementById("b-target").value) || 0) * 10000;
+  paintRange(document.getElementById("b-m"));
+  paintRange(document.getElementById("b-r"));
+  paintRange(document.getElementById("b-target"));
 
-  var M = readNum("b-m"), Y = readNum("b-y"), R = readNum("b-r"), G = readNum("b-g");
-  var per = parseFloat(document.getElementById("b-f").value) || 12;
-  var timing = document.getElementById("b-w").value;
-  var bad = validate({m:M,y:Y,r:R,g:G}, [
-    {id:"m", name:"每期投入", fid:"fb-m", max:1e12},
-    {id:"y", name:"定投年限", fid:"fb-y", gt0:true, max:200},
-    {id:"r", name:"预期年化", fid:"fb-r", max:1000},
-    {id:"g", name:"每期递增", fid:"fb-g", max:100}
-  ]);
-  if(bad){
-    markField(bad.fid, true);
-    document.getElementById("b-err").textContent = bad.msg;
-    setOut("b-o1","—"); setOut("b-o2","—"); setOut("b-o3","—"); setOut("b-o4","—");
-    document.getElementById("b-chart").innerHTML = "";
-    document.getElementById("b-detail").innerHTML = "";
-    document.getElementById("b-cap").textContent = "";
-    return;
-  }
-  var res = calcDca(M.num, per, Y.num, R.num/100, G.num/100, timing);
-  if(!isFinite(res.fv) || !isFinite(res.invested)){
-    document.getElementById("b-err").textContent = "数值超出计算范围，请调小投入或年限";
-    setOut("b-o1","—"); setOut("b-o2","—"); setOut("b-o3","—"); setOut("b-o4","—");
-    document.getElementById("b-chart").innerHTML = "";
-    document.getElementById("b-detail").innerHTML = "";
-    document.getElementById("b-cap").textContent = "";
-    return;
-  }
+  document.getElementById("b-mv").innerHTML = '¥' + fmtInt(PMT);
+  document.getElementById("b-rv").innerHTML = R.toFixed(1) + '<small>%</small>';
+  document.getElementById("b-targetv").innerHTML = '¥' + fmtInt(target/10000) + '<small>万</small>';
+
+  var res = calcGoal(PMT, R, target);
+  var years = res.months/12;
   var gain = res.fv - res.invested;
-  setMoney("b-o1", res.fv);
-  setMoney("b-o2", res.invested);
-  setMoney("b-o3", gain);
-  setOut("b-o4", res.invested > 0 ? fmtPct(gain/res.invested) : "—", "");
+  var ratio = res.invested>0 ? gain/res.invested : 0;
 
-  var invArr = [], assetArr = [];
-  for(var k=0;k<res.yearly.length;k++){ invArr.push(res.yearly[k].invested); assetArr.push(res.yearly[k].asset); }
-  if(invArr.length === 0){ invArr=[0]; assetArr=[0]; }
-  lineChart(document.getElementById("b-chart"), [
-    {values: invArr, color:"#6E6B60", dash:true},
-    {values: assetArr, color:"#C8A45C", dash:false}
-  ], {x0:"第 1 年", x1:"第 " + res.yearly.length + " 年", aria:"累计投入与期末资产曲线"});
-  document.getElementById("b-cap").textContent =
-    (per === 12 ? "每月" : "每周") + "投入，共 " + res.periods + " 期，" +
-    (timing === "begin" ? "期初投入" : "期末投入") + (G.num > 0 ? "，每期递增 " + G.num + "%" : "") + "。";
-
-  var h = '<table><thead><tr><th>年份</th><th>累计投入</th><th>期末资产</th><th>当年收益</th></tr></thead><tbody>';
-  for(var y=0;y<res.yearly.length;y++){
-    var row = res.yearly[y];
-    h += '<tr><td>第 ' + row.year + ' 年</td><td class="num">' + fmtMoney(row.invested) + '</td>' +
-         '<td class="num">' + fmtMoney(row.asset) + '</td>' +
-         '<td class="num ' + (row.gain >= 0 ? "g" : "") + '">' + fmtMoney(row.gain) + '</td></tr>';
-  }
-  h += '</tbody></table>';
-  document.getElementById("b-detail").innerHTML = h;
+  document.getElementById("b-hero-v").textContent = res.reached ? (years.toFixed(1) + ' 年') : '—';
+  document.getElementById("b-hero-sub").textContent = res.reached
+    ? ('共 ' + res.months + ' 期 · 按名义月利率 ' + (R/12).toFixed(2) + '% 测算')
+    : '当前设定 100 年内无法达成';
+  setCellMoney("b-o2", res.invested);
+  setCellMoney("b-o3", gain);
+  setCellMoney("b-o1", res.fv);
+  document.getElementById("b-o4").textContent = res.reached ? fmtPct(ratio) : "—";
+}
+function setCellMoney(id, v){
+  var el = document.getElementById(id);
+  el.textContent = isFinite(v) ? ('¥' + fmtInt(v)) : '—';
 }
 
 /* 子 Tab 切换 */
@@ -1222,38 +1236,12 @@ document.getElementById("calcSeg").addEventListener("click", function(e){
   if(sub === "a") runA(); else runB();
 });
 
-/* 输入联动 */
-["a-p","a-r","a-n","a-t"].forEach(function(id){
+/* 滑块联动：拖动即时重算 */
+["a-p","a-t"].forEach(function(id){
   document.getElementById(id).addEventListener("input", runA);
-  document.getElementById(id).addEventListener("change", runA);
 });
-["b-m","b-f","b-y","b-r","b-g","b-w"].forEach(function(id){
+["b-m","b-r","b-target"].forEach(function(id){
   document.getElementById(id).addEventListener("input", runB);
-  document.getElementById(id).addEventListener("change", runB);
-});
-document.getElementById("a-demo").addEventListener("click", function(){
-  document.getElementById("a-p").value = "100000";
-  document.getElementById("a-r").value = "8";
-  document.getElementById("a-n").value = "12";
-  document.getElementById("a-t").value = "10";
-  runA();
-});
-document.getElementById("a-clear").addEventListener("click", function(){
-  ["a-p","a-r","a-t"].forEach(function(id){ document.getElementById(id).value = ""; });
-  runA();
-});
-document.getElementById("b-demo").addEventListener("click", function(){
-  document.getElementById("b-m").value = "1000";
-  document.getElementById("b-f").value = "12";
-  document.getElementById("b-y").value = "10";
-  document.getElementById("b-r").value = "8";
-  document.getElementById("b-g").value = "0";
-  document.getElementById("b-w").value = "end";
-  runB();
-});
-document.getElementById("b-clear").addEventListener("click", function(){
-  ["b-m","b-y","b-r","b-g"].forEach(function(id){ document.getElementById(id).value = ""; });
-  runB();
 });
 
 /* ============ 打卡 ============ */

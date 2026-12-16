@@ -354,148 +354,132 @@ setGroup('首页配置');
   ok('T07', '缺失字段显示「待配置」不自动补数', hasTodo && noAutoFill, `待配置=${hasTodo}`);
 }
 
-/* ============ T08 复利计算 ============ */
+/* ============ T08 复利增长对比（滑块默认值 + 五方案） ============ */
 setGroup('计算器');
 await page.click('.tab button[data-v="calc"]');
 {
-  await page.fill('#a-p', '100000');
-  await page.fill('#a-r', '8');
-  await page.selectOption('#a-n', '12');
-  await page.fill('#a-t', '10');
-  await page.waitForTimeout(150);
-  const exp = refCompound(100000, 8, 12, 10);
-  const expEff = refEff(8, 12);
-  const gotA = parseMoney(await page.locator('#a-o1').innerText());
-  const gotI = parseMoney(await page.locator('#a-o2').innerText());
-  const gotE = parsePct(await page.locator('#a-o3').innerText());
-  const pass = near(gotA, exp, 1) && near(gotI, exp - 100000, 1) && near(gotE, expEff, 1e-4);
-  ok('T08', '复利计息器结果与独立公式一致', pass, `A=${gotA} 期望=${exp.toFixed(2)} 年化=${gotE} 期望=${expEff.toFixed(4)}`);
+  // 默认值：本金 10 万 / 年限 20 年
+  const p = await page.inputValue('#a-p');
+  const t = await page.inputValue('#a-t');
+  await page.waitForTimeout(100);
+  const pv = await page.locator('#a-pv').innerText();
+  const tv = await page.locator('#a-tv').innerText();
+  const rows = await page.locator('#a-tbody tr').count();
+  const topRow = await page.locator('#a-tbody tr').nth(0).innerText();
+  const hero = await page.locator('#a-hero-v').innerText();
+  const expQQQ = 100000 * Math.pow(1.1425, 20);           // 1,435,900
+  const heroNum = parseMoney(hero);
+  const pass = p === '100000' && t === '20' && /100,000/.test(pv) && /20/.test(tv) &&
+    rows === 5 && /QQQ/.test(topRow) && /14\.25%/.test(topRow) && near(heroNum, expQQQ, 1);
+  ok('T08', '复利增长对比：默认10万/20年、五方案、QQQ终值', pass,
+    `默认=${p}/${t} 显示=${pv}/${tv} 行=${rows} hero=${hero} 期望≈${expQQQ.toFixed(0)}`);
 
-  // 按年计息
-  await page.selectOption('#a-n', '1');
-  await page.waitForTimeout(120);
-  const gotA1 = parseMoney(await page.locator('#a-o1').innerText());
-  const exp1 = refCompound(100000, 8, 1, 10);
-  ok('T08b', '复利按年计息', near(gotA1, exp1, 1), `A=${gotA1} 期望=${exp1.toFixed(2)}`);
-  await page.selectOption('#a-n', '12');
+  // 拖动滑块：本金改为 20 万，QQQ 终值应翻倍
+  await page.locator('#a-p').fill('200000');
+  await page.dispatchEvent('#a-p', 'input');
+  await page.waitForTimeout(100);
+  const hero2 = parseMoney(await page.locator('#a-hero-v').innerText());
+  const exp2 = 200000 * Math.pow(1.1425, 20);
+  ok('T08b', '复利滑块联动：本金翻倍终值翻倍', near(hero2, exp2, 1),
+    `hero=${hero2} 期望≈${exp2.toFixed(0)}`);
+  await page.locator('#a-p').fill('100000');
+  await page.dispatchEvent('#a-p', 'input');
 }
 
-/* ============ T09 复利边界 ============ */
+/* ============ T09 复利滑块极值边界 ============ */
 {
-  const cases = [
-    { name: '空值', set: { 'a-p': '' }, expect: /不能为空/ },
-    { name: '非数字', set: { 'a-p': 'abc' }, expect: /有效数字/ },
-    { name: '负数', set: { 'a-r': '-5' }, expect: /不能为负数/ },
-    { name: '年限 0', set: { 'a-t': '0' }, expect: /大于 0/ },
-  ];
   let pass = true; const detail = [];
+  const cases = [
+    { p: '10000', t: '1' }, { p: '1000000', t: '40' }, { p: '100000', t: '40' },
+  ];
   for (const c of cases) {
-    await page.fill('#a-p', '100000'); await page.fill('#a-r', '8'); await page.fill('#a-t', '10');
-    for (const [k, v] of Object.entries(c.set)) await page.fill('#' + k, v);
-    await page.waitForTimeout(120);
-    const err = await page.locator('#a-err').innerText();
-    const o1 = await page.locator('#a-o1').innerText();
-    const good = c.expect.test(err) && /—/.test(o1) && !/NaN|Infinity/.test(o1 + err);
+    await page.locator('#a-p').fill(c.p); await page.dispatchEvent('#a-p', 'input');
+    await page.locator('#a-t').fill(c.t); await page.dispatchEvent('#a-t', 'input');
+    await page.waitForTimeout(80);
+    const hero = await page.locator('#a-hero-v').innerText();
+    const rows = await page.locator('#a-tbody tr').count();
+    const good = /¥/.test(hero) && !/NaN|Infinity|—/.test(hero) && rows === 5;
     if (!good) pass = false;
-    detail.push(`${c.name}:${good ? 'ok' : 'BAD(' + err + '|' + o1 + ')'}`);
+    detail.push(`${c.p}/${c.t}:${good ? 'ok' : 'BAD(' + hero + ')'}`);
   }
-  // 收益率为 0
-  await page.fill('#a-p', '100000'); await page.fill('#a-r', '0'); await page.fill('#a-t', '10');
-  await page.waitForTimeout(120);
-  const zero = parseMoney(await page.locator('#a-o1').innerText());
-  const zeroOk = near(zero, 100000, 0.01);
-  // 溢出
-  await page.fill('#a-p', '1e15'); await page.fill('#a-r', '1000'); await page.fill('#a-t', '200');
-  await page.waitForTimeout(120);
-  const big = await page.locator('#a-o1').innerText();
-  const bigErr = await page.locator('#a-err').innerText();
-  const bigOk = !/NaN|Infinity/.test(big) && (/超出计算范围/.test(bigErr) || /—/.test(big));
-  ok('T09', '复利边界（空/非数字/负数/0年/r=0/溢出）', pass && zeroOk && bigOk,
-    `${detail.join(' ')} r=0:${zeroOk} 溢出:${bigOk}`);
+  ok('T09', '复利滑块极值无 NaN/Infinity（最小/最大本金年限）', pass, detail.join(' '));
+  await page.locator('#a-p').fill('100000'); await page.dispatchEvent('#a-p', 'input');
+  await page.locator('#a-t').fill('20'); await page.dispatchEvent('#a-t', 'input');
 }
 
-/* ============ T10 定投四组合 ============ */
+/* 定投计划器独立公式：名义月利率逐期递推至达标 */
+function refGoal(PMT, annualPct, targetWan){
+  const target = targetWan*10000, i = annualPct/100/12;
+  let fv=0, inv=0, n=0;
+  while(fv<target && n<1200){ fv=fv*(1+i)+PMT; inv+=PMT; n++; }
+  return {fv, inv, n, reached:fv>=target};
+}
+async function setCalcSlider(sel, val){
+  await page.locator(sel).fill(String(val));
+  await page.dispatchEvent(sel, 'input');
+  await page.waitForTimeout(80);
+}
+
+/* ============ T10 定投计划器默认值与达成时间 ============ */
 {
   await page.click('.seg button[data-sub="b"]');
-  await page.waitForTimeout(150);
-  const combos = [
-    { per: '12', timing: 'end', g: '0' },
-    { per: '12', timing: 'begin', g: '0' },
-    { per: '12', timing: 'end', g: '1' },
-    { per: '52', timing: 'end', g: '0' },
-  ];
-  let pass = true; const detail = [];
-  for (const c of combos) {
-    await page.fill('#b-m', '1000'); await page.fill('#b-y', '10');
-    await page.fill('#b-r', '8'); await page.fill('#b-g', c.g);
-    await page.selectOption('#b-f', c.per); await page.selectOption('#b-w', c.timing);
-    await page.waitForTimeout(140);
-    const exp = refDca(1000, parseInt(c.per, 10), 10, 8, parseFloat(c.g), c.timing);
-    const gotFv = parseMoney(await page.locator('#b-o1').innerText());
-    const gotInv = parseMoney(await page.locator('#b-o2').innerText());
-    const gotGain = parseMoney(await page.locator('#b-o3').innerText());
-    const good = near(gotFv, exp.fv, 1) && near(gotInv, exp.inv, 1) && near(gotGain, exp.fv - exp.inv, 1);
-    if (!good) pass = false;
-    detail.push(`${c.per}/${c.timing}/g${c.g}:${good ? 'ok' : `BAD got=${gotFv} exp=${exp.fv.toFixed(2)}`}`);
-  }
-  ok('T10', '定投计算（月末/月初/递增/周投）', pass, detail.join(' '));
+  await page.waitForTimeout(120);
+  // 默认 3000/10%/100万 → 13.4 年、161 期
+  const m = await page.inputValue('#b-m'), r = await page.inputValue('#b-r'), tg = await page.inputValue('#b-target');
+  const hero = await page.locator('#b-hero-v').innerText();
+  const sub = await page.locator('#b-hero-sub').innerText();
+  const inv = parseMoney(await page.locator('#b-o2').innerText());
+  const exp = refGoal(3000, 10, 100);
+  const pass = m === '3000' && r === '10' && tg === '100' &&
+    /13\.4/.test(hero) && /161/.test(sub) && near(inv, exp.inv, 1);
+  ok('T10', '定投计划器：默认3000/10%/100万→13.4年/161期', pass,
+    `默认=${m}/${r}/${tg} hero=${hero} 期=${sub} 累计投入=${inv} 期望=${exp.inv}`);
 }
 
-/* ============ T11 定投边界 ============ */
+/* ============ T11 定投计划器多组合与独立公式一致 ============ */
 {
   let pass = true; const detail = [];
-  // r=0, g=0 → FV = PMT*N
-  await page.fill('#b-m', '1000'); await page.fill('#b-y', '10');
-  await page.fill('#b-r', '0'); await page.fill('#b-g', '0');
-  await page.selectOption('#b-f', '12'); await page.selectOption('#b-w', 'end');
-  await page.waitForTimeout(140);
-  const fv0 = parseMoney(await page.locator('#b-o1').innerText());
-  const inv0 = parseMoney(await page.locator('#b-o2').innerText());
-  const ret0 = await page.locator('#b-o4').innerText();
-  const c1 = near(fv0, 120000, 0.01) && near(inv0, 120000, 0.01) && /0\.00%/.test(ret0);
-  if (!c1) pass = false; detail.push(`r=0:${c1 ? 'ok' : `BAD fv=${fv0} inv=${inv0} ret=${ret0}`}`);
-
-  // 投入为 0 → 总收益率显示 —
-  await page.fill('#b-m', '0');
-  await page.waitForTimeout(140);
-  const retZero = await page.locator('#b-o4').innerText();
-  const fvZero = await page.locator('#b-o1').innerText();
-  const c2 = /—/.test(retZero) && !/NaN|Infinity/.test(fvZero);
-  if (!c2) pass = false; detail.push(`投入0:${c2 ? 'ok' : 'BAD ret=' + retZero}`);
-
-  // 年限 0
-  await page.fill('#b-m', '1000'); await page.fill('#b-y', '0');
-  await page.waitForTimeout(140);
-  const errY = await page.locator('#b-err').innerText();
-  const c3 = /大于 0/.test(errY);
-  if (!c3) pass = false; detail.push(`年限0:${c3 ? 'ok' : 'BAD'}`);
-
-  // 负数
-  await page.fill('#b-y', '10'); await page.fill('#b-r', '-3');
-  await page.waitForTimeout(140);
-  const errN = await page.locator('#b-err').innerText();
-  const c4 = /不能为负数/.test(errN);
-  if (!c4) pass = false; detail.push(`负数:${c4 ? 'ok' : 'BAD'}`);
-  await page.fill('#b-r', '8');
-
-  ok('T11', '定投边界（r=0/投入0/年限0/负数）', pass, detail.join(' '));
+  const combos = [
+    { m:1000, r:8, tg:10 }, { m:5000, r:5, tg:50 },
+    { m:2000, r:12, tg:100 }, { m:800, r:10, tg:20 },
+  ];
+  for (const c of combos) {
+    await setCalcSlider('#b-m', c.m);
+    await setCalcSlider('#b-r', c.r);
+    await setCalcSlider('#b-target', c.tg);
+    const hero = await page.locator('#b-hero-v').innerText();
+    const exp = refGoal(c.m, c.r, c.tg);
+    const years = (exp.n/12).toFixed(1);
+    const gotInv = parseMoney(await page.locator('#b-o2').innerText());
+    const good = exp.reached && new RegExp(years.replace('.','\\.')).test(hero) && near(gotInv, exp.inv, 1);
+    if (!good) pass = false;
+    detail.push(`${c.m}/${c.r}/${c.tg}:${good ? 'ok' : `BAD hero=${hero} 期望≈${years}年 inv=${gotInv}/${exp.inv}`}`);
+  }
+  ok('T11', '定投计划器多组合：达成时间与累计投入符合独立公式', pass, detail.join(' '));
+  // 恢复默认
+  await setCalcSlider('#b-m', 3000); await setCalcSlider('#b-r', 10); await setCalcSlider('#b-target', 100);
 }
 
 /* ============ T12 子 Tab 隔离 ============ */
 {
   await page.click('.seg button[data-sub="a"]');
-  await page.fill('#a-p', '55555');
+  await setCalcSlider('#a-p', 50000);
   await page.click('.seg button[data-sub="b"]');
   await page.waitForTimeout(100);
   const bVisible = await page.locator('#sub-b').isVisible();
   const aHidden = !(await page.locator('#sub-a').isVisible());
-  await page.fill('#b-m', '2222');
+  await setCalcSlider('#b-m', 2200);
   await page.click('.seg button[data-sub="a"]');
   await page.waitForTimeout(100);
   const aVal = await page.inputValue('#a-p');
   const bVal = await page.inputValue('#b-m');
-  const pass = bVisible && aHidden && aVal === '55555' && bVal === '2222';
+  const pass = bVisible && aHidden && aVal === '50000' && bVal === '2200';
   ok('T12', '子 Tab 数据隔离', pass, `A=${aVal} B=${bVal}`);
+  await page.evaluate(() => {
+    const a = document.getElementById('a-p'), b = document.getElementById('b-m');
+    a.value = 100000; a.dispatchEvent(new Event('input', {bubbles:true}));
+    b.value = 3000;   b.dispatchEvent(new Event('input', {bubbles:true}));
+  });
 }
 
 /* ============ T13 打卡 ============ */
@@ -754,11 +738,11 @@ await page.waitForTimeout(300);
 await page.screenshot({ path: path.join(shotDir, '08-check-card.png'), fullPage: false });
 await page.click('.tab button[data-v="calc"]');
 await page.click('.seg button[data-sub="a"]');
-await page.click('#a-demo');
+await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(300);
 await page.screenshot({ path: path.join(shotDir, '02-calc.png'), fullPage: false });
 await page.click('.seg button[data-sub="b"]');
-await page.click('#b-demo');
+await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(350);
 await page.screenshot({ path: path.join(shotDir, '04-calc-dca.png'), fullPage: false });
 await page.evaluate(() => window.scrollTo(0, 520));
