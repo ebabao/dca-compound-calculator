@@ -384,6 +384,19 @@ await page.click('.tab button[data-v="calc"]');
     `hero=${hero2} 期望≈${exp2.toFixed(0)}`);
   await page.locator('#a-p').fill('100000');
   await page.dispatchEvent('#a-p', 'input');
+
+  // 拖动年限滑块：标题年份、hero 与终值应同步更新
+  await page.locator('#a-t').fill('30');
+  await page.dispatchEvent('#a-t', 'input');
+  await page.waitForTimeout(100);
+  const yearTitle = await page.locator('#a-cmp-year').innerText();
+  const hero30 = parseMoney(await page.locator('#a-hero-v').innerText());
+  const exp30 = 100000 * Math.pow(1.1425, 30);
+  const yearOk = yearTitle.trim() === '30' && near(hero30, exp30, 1);
+  ok('T08c', '复利年限滑块联动：标题年份与终值同步', yearOk,
+    `标题年份=${yearTitle} hero=${hero30.toFixed(0)} 期望≈${exp30.toFixed(0)}`);
+  await page.locator('#a-t').fill('20');
+  await page.dispatchEvent('#a-t', 'input');
 }
 
 /* ============ T09 复利滑块极值边界 ============ */

@@ -398,7 +398,7 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
       </div>
 
       <div class="cmp">
-        <div class="hd"><span class="t">不同渠道 · 20 年后金额</span><span class="u" id="a-cmp-u">增长倍数</span></div>
+        <div class="hd"><span class="t">不同渠道 · <span id="a-cmp-year">20</span> 年后金额</span><span class="u">增长倍数</span></div>
         <table><thead><tr><th>投资方案</th><th>年化</th><th>终值</th><th>倍数</th></tr></thead>
           <tbody id="a-tbody"></tbody></table>
       </div>
@@ -1152,7 +1152,7 @@ function runA(){
   paintRange(document.getElementById("a-t"));
   document.getElementById("a-pv").innerHTML = '¥' + fmtInt(P);
   document.getElementById("a-tv").innerHTML = T + '<small>年</small>';
-  document.getElementById("a-cmp-u").textContent = T + " 年后";
+  document.getElementById("a-cmp-year").textContent = T;
 
   var h = "", top = null;
   for(var i=0;i<COMPARE_PLANS.length;i++){
