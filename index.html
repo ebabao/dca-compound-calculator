@@ -117,29 +117,6 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .heat-rules p + p{margin-top:4px}
 .heat-rules p::before{content:"◦";color:var(--gold);flex:none}
 .heat-rules b{color:var(--paper-2);font-weight:500}
-.heat-chart-hd{margin-top:22px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.heat-chart-hd .t{font-family:var(--serif);font-size:16px;font-weight:700}
-.heat-chart-hd .rng{font-size:11px;color:var(--paper-3)}
-.heat-chart{margin-top:10px}
-.heat-chart svg{display:block;width:100%;height:auto;overflow:visible}
-.heat-chart .ax{font-family:var(--sans);font-size:10px;fill:var(--paper-3)}
-.heat-chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
-.heat-chart .dot-hot{fill:var(--up)}
-.heat-chart .dot-cold{fill:#5C7C93}
-.heat-legend{margin-top:8px;display:flex;gap:18px;justify-content:center;font-size:11px;color:var(--paper-3)}
-.heat-legend span{display:inline-flex;align-items:center;gap:6px}
-.heat-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
-.heat-stat{margin-top:18px;text-align:center;color:var(--paper-2)}
-.heat-stat .st-main{font-size:13px;line-height:1.5;white-space:nowrap}
-.heat-stat .st-date{color:var(--paper-3);font-size:11px;margin-right:3px}
-.heat-stat b{font-family:var(--serif);font-size:22px;color:var(--gold);font-weight:700;margin:0 3px}
-.heat-stat .st-sub{color:var(--paper-3);font-size:11px;margin-top:5px}
-.heat-ev{margin-top:16px;padding:14px 0;border-top:1px solid var(--line)}
-.heat-ev .ev-hd{display:flex;align-items:baseline;gap:10px}
-.heat-ev .ev-date{font-family:var(--serif);font-size:15px;color:var(--paper-2)}
-.heat-ev .ev-temp{font-family:var(--serif);font-size:24px;font-weight:700}
-.heat-ev .ev-note{margin-top:6px;font-size:13px;color:var(--paper-2);line-height:1.6}
-.heat-ev .ev-drop{margin-top:4px;font-size:12px;color:var(--paper-3)}
 .heat-todo{margin-top:18px;padding:18px 0;border-top:1px solid var(--line);text-align:center;color:var(--paper-3);font-size:13px}
 
 /* ---------- 市场情绪 ---------- */
@@ -867,45 +844,6 @@ function heatGaugeSVG(d){
   svg += '<text class="g-temp" x="' + cx + '" y="' + (cy-30) + '" text-anchor="middle" font-size="52">' + temp + '</text>';
   svg += '<text class="g-unit" x="' + cx + '" y="' + (cy-12) + '" text-anchor="middle">°C</text>';
   svg += '<text class="g-level" x="' + cx + '" y="' + (cy+30) + '" text-anchor="middle" fill="' + color + '">' + heatBandName(temp) + '</text>';
-  svg += '</svg>';
-  return svg;
-}
-
-/* 历史热度曲线 SVG：0-100 纵轴，20/80 虚线，过热红点/过冷蓝点 */
-function heatCurveSVG(d){
-  var c = d.curve || [];
-  if(!c.length) return "";
-  var W = 320, H = 150, pl = 26, pr = 6, pt = 10, pb = 20;
-  var iw = W - pl - pr, ih = H - pt - pb;
-  var maxI = c.length - 1;
-  function X(i){ return pl + (maxI ? (i/maxI)*iw : 0); }
-  function Y(t){ return pt + ih - (t/100)*ih; }
-  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="历史市场热度曲线">';
-  /* 横向刻度 0/20/80/100 + 虚线 */
-  var gl = [0,20,80,100];
-  for(var g=0;g<gl.length;g++){
-    var y = Y(gl[g][0] || gl[g]);
-    svg += '<line class="gl" x1="' + pl + '" y1="' + y.toFixed(1) + '" x2="' + (W-pr) + '" y2="' + y.toFixed(1) + '"/>';
-    svg += '<text class="ax" x="' + (pl-5) + '" y="' + (y+3).toFixed(1) + '" text-anchor="end">' + gl[g] + '</text>';
-  }
-  /* 面积 + 折线 */
-  var line = "", area = "M " + X(0).toFixed(1) + " " + (pt+ih) + " ";
-  for(var i=0;i<c.length;i++){
-    var x = X(i).toFixed(1), y = Y(c[i].t).toFixed(1);
-    line += (i ? " L " : "M ") + x + " " + y;
-    area += " L " + x + " " + y;
-  }
-  area += " L " + X(maxI).toFixed(1) + " " + (pt+ih) + " Z";
-  svg += '<path d="' + area + '" fill="#C8A45C" opacity=".09"/>';
-  svg += '<path d="' + line + '" fill="none" stroke="#C8A45C" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
-  /* 过冷/过热点 */
-  for(var k=0;k<c.length;k++){
-    if(c[k].t >= 80) svg += '<circle class="dot-hot" cx="' + X(k).toFixed(1) + '" cy="' + Y(c[k].t).toFixed(1) + '" r="2.6"/>';
-    else if(c[k].t <= 20) svg += '<circle class="dot-cold" cx="' + X(k).toFixed(1) + '" cy="' + Y(c[k].t).toFixed(1) + '" r="2.6"/>';
-  }
-  /* 起止日期 */
-  svg += '<text class="ax" x="' + pl + '" y="' + (H-4) + '" text-anchor="start">' + esc(c[0].d) + '</text>';
-  svg += '<text class="ax" x="' + (W-pr) + '" y="' + (H-4) + '" text-anchor="end">' + esc(c[maxI].d) + '</text>';
   svg += '</svg>';
   return svg;
 }
