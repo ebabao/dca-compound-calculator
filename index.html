@@ -93,6 +93,51 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .idx-car .pane .sec{margin-top:24px}
 .idx-car .pane .sec-h .act{display:none}
 
+/* ---------- 市场热度温度计 ---------- */
+.heat{margin:0 var(--pad)}
+.heat-card{margin-top:22px;padding:20px 0 4px;border-top:1px solid var(--line-2)}
+.heat-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.heat-hd .t{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.01em}
+.heat-hd .t em{font-style:normal;color:var(--gold)}
+.heat-date{font-size:12px;color:var(--paper-3);letter-spacing:.04em;font-family:var(--sans);font-weight:400}
+.heat-gauge{position:relative;margin:16px auto 4px;max-width:300px}
+.heat-gauge svg{display:block;width:100%;height:auto;overflow:visible}
+.heat-gauge .g-temp{font-family:var(--serif);font-weight:700;fill:var(--paper)}
+.heat-gauge .g-unit{font-family:var(--sans);font-size:15px;fill:var(--paper-3)}
+.heat-gauge .g-level{font-family:var(--sans);font-size:13px;letter-spacing:.1em}
+.heat-gauge .g-scale{font-family:var(--sans);font-size:11px;fill:var(--paper-3)}
+.heat-read{margin-top:6px;font-size:13px;line-height:1.7;color:var(--paper-2);text-align:center}
+.heat-read b{color:var(--gold);font-weight:600}
+.heat-rules{margin-top:16px;padding:12px 14px;background:var(--ink-900);border:1px solid var(--line)}
+.heat-rules p{font-size:12px;color:var(--paper-3);line-height:1.7;display:flex;gap:8px}
+.heat-rules p + p{margin-top:4px}
+.heat-rules p::before{content:"◦";color:var(--gold);flex:none}
+.heat-rules b{color:var(--paper-2);font-weight:500}
+.heat-chart-hd{margin-top:22px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.heat-chart-hd .t{font-family:var(--serif);font-size:16px;font-weight:700}
+.heat-chart-hd .rng{font-size:11px;color:var(--paper-3)}
+.heat-chart{margin-top:10px}
+.heat-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.heat-chart .ax{font-family:var(--sans);font-size:10px;fill:var(--paper-3)}
+.heat-chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:4 4}
+.heat-chart .dot-hot{fill:var(--up)}
+.heat-chart .dot-cold{fill:#5C7C93}
+.heat-legend{margin-top:8px;display:flex;gap:18px;justify-content:center;font-size:11px;color:var(--paper-3)}
+.heat-legend span{display:inline-flex;align-items:center;gap:6px}
+.heat-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.heat-stat{margin-top:18px;text-align:center;color:var(--paper-2)}
+.heat-stat .st-main{font-size:13px;line-height:1.5;white-space:nowrap}
+.heat-stat .st-date{color:var(--paper-3);font-size:11px;margin-right:3px}
+.heat-stat b{font-family:var(--serif);font-size:22px;color:var(--gold);font-weight:700;margin:0 3px}
+.heat-stat .st-sub{color:var(--paper-3);font-size:11px;margin-top:5px}
+.heat-ev{margin-top:16px;padding:14px 0;border-top:1px solid var(--line)}
+.heat-ev .ev-hd{display:flex;align-items:baseline;gap:10px}
+.heat-ev .ev-date{font-family:var(--serif);font-size:15px;color:var(--paper-2)}
+.heat-ev .ev-temp{font-family:var(--serif);font-size:24px;font-weight:700}
+.heat-ev .ev-note{margin-top:6px;font-size:13px;color:var(--paper-2);line-height:1.6}
+.heat-ev .ev-drop{margin-top:4px;font-size:12px;color:var(--paper-3)}
+.heat-todo{margin-top:18px;padding:18px 0;border-top:1px solid var(--line);text-align:center;color:var(--paper-3);font-size:13px}
+
 /* ---------- 市场情绪 ---------- */
 .sent{margin:32px var(--pad) 0}
 .sent-date{font-size:12px;color:var(--paper-3);letter-spacing:.04em;font-family:var(--sans);font-weight:400}
@@ -341,6 +386,8 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
       <h1>纳指 / 标普 额度速览</h1>
       <p class="sub">场外基金单日限购明细 · 数据日期 <span class="num" id="hDate2">—</span></p>
     </header>
+
+    <div class="heat" id="heatBlock"></div>
 
     <p class="tip" id="hTip">—</p>
 
@@ -734,6 +781,163 @@ function pctClass(s){
   return v > 0 ? "up" : (v < 0 ? "down" : "");
 }
 
+/* ============ 市场热度温度计 ============ */
+/* 数据源：data/heat.json（Actions 定时抓取）；失败时仅显示待配置，不编造数值。
+   温度 = 信号分 SIGNALSCORE × 10；量纲与截图一致：<20°C过冷，>80°C过热。 */
+var HEAT_API = "data/heat.json";
+var HEAT_CACHE_KEY = "heat_live_cache";
+var heatLive = null;              /* {ok,ts,source,data:{nasdaq,sp}} */
+var heatKey = "nasdaq";           /* 跟随首页 Tab：nasdaq / sp */
+
+function loadHeatCache(){
+  try{
+    var o = JSON.parse(localStorage.getItem(HEAT_CACHE_KEY));
+    if(o && o.ok && o.data && o.data.nasdaq && o.data.sp) return o;
+  }catch(e){}
+  return null;
+}
+function applyHeatData(o){
+  if(!o || !o.ok || !o.data || !o.data.nasdaq || !o.data.sp) return false;
+  heatLive = o;
+  try{ localStorage.setItem(HEAT_CACHE_KEY, JSON.stringify(o)); }catch(e){}
+  renderHeat();
+  return true;
+}
+function fetchHeatLive(){
+  var isFile = (location.protocol === "file:");
+  if(isFile){ renderHeat(); return; }  /* file:// 下跳过，避免本地文件 fetch 报错 */
+  fetch(HEAT_API, {cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(o){
+    if(!applyHeatData(o)) renderHeat();
+  }).catch(function(){ renderHeat(); });  /* 失败走缓存/待配置 */
+}
+
+/* 半圆仪表盘 SVG：0→100 映射 180°→0°，五档弧形 + 指针 + 当前温度 */
+function heatGaugeSVG(d){
+  var temp = d.temp, color = d.color;
+  var cx = 150, cy = 138, R = 112, w = 12;
+  function pt(t, r){
+    var ang = Math.PI - (t / 100) * Math.PI;   /* 0°C→π(左), 100°C→0(右) */
+    return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
+  }
+  function arc(t0, t1, r){
+    var a = pt(t0, r), b = pt(t1, r);
+    var large = (t1 - t0) > 50 ? 1 : 0;
+    return "M " + a[0].toFixed(2) + " " + a[1].toFixed(2) +
+           " A " + r + " " + r + " 0 " + large + " 1 " + b[0].toFixed(2) + " " + b[1].toFixed(2);
+  }
+  var segs = [[0,20,"#3E6FB0"],[20,40,"#5C7C93"],[40,60,"#C8A45C"],[60,80,"#D98A5A"],[80,100,"#D4553F"]];
+  var svg = '<svg viewBox="0 0 300 170" role="img" aria-label="市场热度 ' + temp + ' 度 ' + esc(d.level) + '">';
+  /* 底弧 */
+  svg += '<path d="' + arc(0,100,R) + '" fill="none" stroke="var(--line)" stroke-width="' + (w+2) + '" stroke-linecap="round"/>';
+  /* 五档弧 */
+  for(var i=0;i<segs.length;i++){
+    svg += '<path d="' + arc(segs[i][0],segs[i][1],R) + '" fill="none" stroke="' + segs[i][2] +
+           '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (segs[i][2]===color ? "1" : ".38") + '"/>';
+  }
+  /* 刻度文字 */
+  var marks = [[0,"0"],[20,"20"],[40,"40"],[60,"60"],[80,"80"],[100,"100"]];
+  for(var m=0;m<marks.length;m++){
+    var p = pt(marks[m][0], R + 20);
+    svg += '<text class="g-scale" x="' + p[0].toFixed(1) + '" y="' + (p[1]+4).toFixed(1) + '" text-anchor="middle">' + marks[m][1] + '</text>';
+  }
+  /* 指针 */
+  var np = pt(temp, R - 4), base = pt(temp, 26);
+  svg += '<line x1="' + base[0].toFixed(2) + '" y1="' + base[1].toFixed(2) +
+         '" x2="' + np[0].toFixed(2) + '" y2="' + np[1].toFixed(2) +
+         '" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + color + '"/>';
+  /* 中心数值 */
+  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy-30) + '" text-anchor="middle" font-size="52">' + temp + '</text>';
+  svg += '<text class="g-unit" x="' + cx + '" y="' + (cy-12) + '" text-anchor="middle">°C</text>';
+  svg += '<text class="g-level" x="' + cx + '" y="' + (cy+30) + '" text-anchor="middle" fill="' + color + '">' + esc(d.level) + '</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+/* 历史热度曲线 SVG：0-100 纵轴，20/80 虚线，过热红点/过冷蓝点 */
+function heatCurveSVG(d){
+  var c = d.curve || [];
+  if(!c.length) return "";
+  var W = 320, H = 150, pl = 26, pr = 6, pt = 10, pb = 20;
+  var iw = W - pl - pr, ih = H - pt - pb;
+  var maxI = c.length - 1;
+  function X(i){ return pl + (maxI ? (i/maxI)*iw : 0); }
+  function Y(t){ return pt + ih - (t/100)*ih; }
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="历史市场热度曲线">';
+  /* 横向刻度 0/20/80/100 + 虚线 */
+  var gl = [0,20,80,100];
+  for(var g=0;g<gl.length;g++){
+    var y = Y(gl[g][0] || gl[g]);
+    svg += '<line class="gl" x1="' + pl + '" y1="' + y.toFixed(1) + '" x2="' + (W-pr) + '" y2="' + y.toFixed(1) + '"/>';
+    svg += '<text class="ax" x="' + (pl-5) + '" y="' + (y+3).toFixed(1) + '" text-anchor="end">' + gl[g] + '</text>';
+  }
+  /* 面积 + 折线 */
+  var line = "", area = "M " + X(0).toFixed(1) + " " + (pt+ih) + " ";
+  for(var i=0;i<c.length;i++){
+    var x = X(i).toFixed(1), y = Y(c[i].t).toFixed(1);
+    line += (i ? " L " : "M ") + x + " " + y;
+    area += " L " + x + " " + y;
+  }
+  area += " L " + X(maxI).toFixed(1) + " " + (pt+ih) + " Z";
+  svg += '<path d="' + area + '" fill="#C8A45C" opacity=".09"/>';
+  svg += '<path d="' + line + '" fill="none" stroke="#C8A45C" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+  /* 过冷/过热点 */
+  for(var k=0;k<c.length;k++){
+    if(c[k].t >= 80) svg += '<circle class="dot-hot" cx="' + X(k).toFixed(1) + '" cy="' + Y(c[k].t).toFixed(1) + '" r="2.6"/>';
+    else if(c[k].t <= 20) svg += '<circle class="dot-cold" cx="' + X(k).toFixed(1) + '" cy="' + Y(c[k].t).toFixed(1) + '" r="2.6"/>';
+  }
+  /* 起止日期 */
+  svg += '<text class="ax" x="' + pl + '" y="' + (H-4) + '" text-anchor="start">' + esc(c[0].d) + '</text>';
+  svg += '<text class="ax" x="' + (W-pr) + '" y="' + (H-4) + '" text-anchor="end">' + esc(c[maxI].d) + '</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+function renderHeat(){
+  var el = document.getElementById("heatBlock");
+  if(!el) return;
+  var d = (heatLive && heatLive.data && heatLive.data[heatKey]) || null;
+  var head = '<div class="heat-card"><div class="heat-hd"><span class="t">市场热度 · <em>' +
+             (heatKey === "nasdaq" ? "纳指100" : "标普500") + '</em></span>' +
+             '<span class="heat-date num">' + esc(d ? d.date : "") + '</span></div>';
+  if(!d){
+    el.innerHTML = head + '<div class="heat-todo">热度数据待连接 · 连接数据源后自动显示</div></div>';
+    return;
+  }
+  var html = head;
+  html += '<div class="heat-gauge">' + heatGaugeSVG(d) + '</div>';
+  html += '<p class="heat-read">解读：' + esc(d.note) + '</p>';
+  html += '<div class="heat-rules">' +
+          '<p>市场热度过热或过冷时，大盘大概率将出现<b>反转</b></p>' +
+          '<p>市场热度值 <b>&lt;20°C 过冷</b>，<b>&gt;80°C 过热</b></p></div>';
+  html += '<div class="heat-chart-hd"><span class="t">历史市场热度曲线</span>' +
+          '<span class="rng num">' + esc((d.curveRange||[]).join(" — ")) + '</span></div>';
+  html += '<div class="heat-chart">' + heatCurveSVG(d) + '</div>';
+  html += '<div class="heat-legend"><span><i class="dot-hot" style="background:var(--up)"></i>过热</span>' +
+          '<span><i style="background:#5C7C93"></i>过冷</span><span><i style="background:var(--gold)"></i>热度走势</span></div>';
+  html += '<div class="heat-stat"><div class="st-main"><span class="num st-date">' + esc(d.startDate) +
+          '</span> 至今共出现 <b class="num">' + d.eventCount + '</b> 次过冷/过热点</div>' +
+          '<div class="st-sub">统计口径：信号分≤2或≥8的区间跃迁 · 天天基金指数热度</div></div>';
+  var ev = d.latestEvent;
+  if(ev){
+    var evColor = ev.temp >= 80 ? "var(--up)" : "#5C7C93";
+    html += '<div class="heat-ev"><div class="ev-hd"><span class="ev-date num">' + esc(ev.date) +
+            '</span><span class="ev-temp num" style="color:' + evColor + '">' + ev.temp + '°C</span></div>' +
+            '<div class="ev-note">' + esc(ev.note) + '</div>';
+    if(ev.maxDrop40 !== null && ev.maxDrop40 !== undefined)
+      html += '<div class="ev-drop">其后 40 个交易日最大跌幅 <span class="num">' + ev.maxDrop40.toFixed(2) + '%</span></div>';
+    html += '</div>';
+  }
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+/* 首页 Tab 切换时同步温度计 */
+function setHeatKey(k){ heatKey = k; renderHeat(); }
+
 function cellHTML(val, note){
   var v = String(val == null ? "" : val).trim();
   var n = String(note == null ? "" : note).trim();
@@ -898,6 +1102,7 @@ function setIdx(i, animate){
     bs[k].classList.toggle("on", on);
     bs[k].setAttribute("aria-selected", on ? "true" : "false");
   }
+  if(typeof setHeatKey === "function") setHeatKey(idxCur===0 ? "nasdaq" : "sp");
 }
 function idxDown(x,y){ idxDrag=true; idxMoved=false; idxSX=x; idxSY=y; idxDX=0; idxW=document.getElementById("idxCar").clientWidth||1; }
 function idxMove(x,y){
@@ -1453,6 +1658,7 @@ function tick(){
     lastDay = d;
     renderHome(); renderCheck();
     dailyPick(); renderCards();
+    fetchHeatLive();      /* 跨天重新拉取市场热度 */
     fetchSentLive();      /* 跨天重新拉取情绪数据 */
   }
 }
@@ -1467,6 +1673,10 @@ renderCards();
 renderCheck();
 runA();
 runB();
+var _heatInit = loadHeatCache();       /* 热度：先读缓存即时渲染，再异步刷新 */
+if(_heatInit){ heatLive = _heatInit; }
+renderHeat();
+fetchHeatLive();                       /* 异步拉取市场热度；失败时保留缓存/待配置 */
 fetchSentLive();        /* 异步拉取 VIX/VXN 真实数据；失败时保留手动/缓存数据 */
 </script>
 </body>

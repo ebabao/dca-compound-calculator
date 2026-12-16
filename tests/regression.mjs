@@ -169,6 +169,67 @@ setGroup('基础');
     `位移 ${transform0}→${transform1}→${transform2} 表头="${thead.replace(/\s+/g, ' ')}" 指标行=${metricsCnt}`);
 }
 
+/* ============ 市场热度温度计（渲染 / 分档 / Tab联动 / 降级） ============ */
+setGroup('市场热度');
+{
+  // file:// 下不自动 fetch，注入真实结构的 fixture 后渲染
+  const HEAT_FIX = {
+    ok: true, ts: '2026-12-16T00:00:00Z', source: 'test',
+    data: {
+      nasdaq: {key:'nasdaq',name:'纳斯达克100',indexCode:'IXIC',temp:90,score:9,date:'2026-12-15',
+        level:'过热',color:'#D4553F',note:'市场热度过热，情绪高涨，关注热度状态异动。',
+        startDate:'2021-12-15',eventCount:86,
+        latestEvent:{date:'2026-12-15',temp:90,level:'过热',note:'热度过热，关注热度状态异动',maxDrop40:null},
+        curve:[{d:'2026-12-01',t:70},{d:'2026-12-15',t:90}],curveRange:['2026-12-01','2026-12-15']},
+      sp: {key:'sp',name:'标普500',indexCode:'SPX',temp:100,score:10,date:'2026-12-15',
+        level:'过热',color:'#D4553F',note:'市场热度过热，情绪高涨，关注热度状态异动。',
+        startDate:'2021-12-15',eventCount:62,
+        latestEvent:{date:'2026-12-14',temp:90,level:'过热',note:'热度过热，关注热度状态异动',maxDrop40:-1.3},
+        curve:[{d:'2026-12-01',t:75},{d:'2026-12-15',t:100}],curveRange:['2026-12-01','2026-12-15']},
+    }
+  };
+  await page.evaluate((o) => { window.heatLive = o; window.setHeatKey('nasdaq'); }, HEAT_FIX);
+  await page.waitForTimeout(120);
+  const naTemp = (await page.locator('#heatBlock .g-temp').textContent()).trim();
+  const naLevel = (await page.locator('#heatBlock .g-level').textContent()).trim();
+  const stat = await page.locator('#heatBlock .heat-stat .st-main').innerText();
+  const gaugeArcs = await page.locator('#heatBlock .heat-gauge path').count();
+  const dots = await page.locator('#heatBlock .heat-chart circle').count();
+  const passRender = naTemp === '90' && naLevel === '过热' && /86/.test(stat) &&
+    /2021-12-15/.test(stat) && gaugeArcs === 6 && dots >= 1;
+  ok('T-H1', '温度计渲染：仪表盘/温度/分档/统计/曲线点', passRender,
+    `温度=${naTemp} 分档=${naLevel} 弧=${gaugeArcs} 点=${dots} 统计="${stat.replace(/\s+/g,' ')}"`);
+
+  // Tab 切换到标普 → 温度 100、统计 62
+  await page.click('#idxSeg button[data-idx="sp"]');
+  await page.waitForTimeout(300);
+  const spTemp = (await page.locator('#heatBlock .g-temp').textContent()).trim();
+  const spStat = await page.locator('#heatBlock .heat-stat .st-main').innerText();
+  ok('T-H2', '温度计随纳指/标普 Tab 联动', spTemp === '100' && /62/.test(spStat),
+    `标普温度=${spTemp} 统计="${spStat.replace(/\s+/g,' ')}"`);
+  // 切回纳指
+  await page.click('#idxSeg button[data-idx="nasdaq"]');
+  await page.waitForTimeout(300);
+
+  // 最近异动：标普有 maxDrop40=-1.3，切到标普验证跌幅展示；纳指 null 显示「—」不显示跌幅行
+  await page.click('#idxSeg button[data-idx="sp"]');
+  await page.waitForTimeout(250);
+  const evText = await page.locator('#heatBlock .heat-ev').innerText();
+  const passEv = /2026-12-14/.test(evText) && /-1\.30%/.test(evText);
+  ok('T-H3', '最近异动：日期/解读/40日最大跌幅', passEv, evText.replace(/\s+/g, ' ').slice(0, 70));
+  await page.click('#idxSeg button[data-idx="nasdaq"]');
+  await page.waitForTimeout(250);
+
+  // 降级：清空数据后显示待配置，不编造
+  await page.evaluate(() => { window.heatLive = null; window.renderHeat(); });
+  await page.waitForTimeout(80);
+  const todo = await page.locator('#heatBlock .heat-todo').count();
+  const todoTxt = todo ? await page.locator('#heatBlock .heat-todo').innerText() : '';
+  ok('T-H4', '温度计降级：无数据显示待配置、不编造', todo === 1 && /待连接|待配置/.test(todoTxt), todoTxt);
+  // 恢复
+  await page.evaluate((o) => { window.heatLive = o; window.renderHeat(); }, HEAT_FIX);
+}
+
 /* ============ 市场情绪（接口实时 / 降级 / 持久化 / 跨天 / 真实服务） ============ */
 setGroup('市场情绪');
 const MOCK_SENT = [
