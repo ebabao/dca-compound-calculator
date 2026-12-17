@@ -35,6 +35,11 @@ jobs:
       - name: 抓取并生成 data/heat.json（市场热度）
         run: python3 scripts/fetch_heat.py
 
+      - name: 抓取并生成 data/dashboard.json（五维情绪仪表盘）
+        # 失败时保留上一次 JSON，不阻塞其它数据更新（脚本内部已不写文件、退出非 0）
+        continue-on-error: true
+        run: python3 scripts/fetch_dashboard.py
+
       - name: 重建 index.html（注入卡片 base64，产出单文件成品）
         run: python3 build_index.py
 
@@ -42,10 +47,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/sentiment.json data/heat.json index.html
+          git add data/sentiment.json data/heat.json data/dashboard.json index.html
           if git diff --cached --quiet; then
             echo "数据/成品无变化，跳过提交"
           else
-            git commit -m "chore: 更新市场情绪/热度数据并重建 index.html $(date -u +%Y-%m-%dT%H:%MZ)"
+            git commit -m "chore: 更新市场情绪/热度/仪表盘数据并重建 index.html $(date -u +%Y-%m-%dT%H:%MZ)"
             git push
           fi

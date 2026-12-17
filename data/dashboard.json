@@ -1,0 +1,110 @@
+{
+  "ok": true,
+  "ts": "2026-12-17T23:26:23.227967+00:00",
+  "source": "GitHub Actions 定时抓取 · Yahoo Finance（PE 用 Wind MCP 校准锚点）",
+  "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
+  "data": {
+    "nasdaq": {
+      "date": "2026-12-17",
+      "f1": {
+        "pe": 24.25,
+        "ey": 4.12,
+        "erp": -0.85,
+        "erpPct": 1.8,
+        "score": 1.8,
+        "band": "极度泡沫",
+        "action": "暂停/减仓"
+      },
+      "f2": {
+        "dd": -12.23,
+        "hi52": 31224.47,
+        "close": 27406.29,
+        "ma200": 28225.84,
+        "maBelow": true,
+        "s_dd": 87.7,
+        "s_ma": 57.26,
+        "score": 72.48
+      },
+      "f3": {
+        "vix": 27.11,
+        "z": 0.45,
+        "pullback": true,
+        "sVol": 61.22,
+        "score": 61.22,
+        "fgi": null
+      },
+      "composite": 44.77,
+      "band": {
+        "name": "中性",
+        "color": "#C8A45C",
+        "action": "情绪中性，按基准定投、均衡配置"
+      },
+      "multiplier": 1.16,
+      "weights": {
+        "f1": 0.3417,
+        "f2": 0.3417,
+        "f3": 0.3167
+      },
+      "streak": 1,
+      "exitHint": "",
+      "missing": [],
+      "_hist": [
+        {
+          "date": "2026-12-17",
+          "band": "中性"
+        }
+      ]
+    },
+    "sp": {
+      "date": "2026-12-17",
+      "f1": {
+        "pe": 21.46,
+        "ey": 4.66,
+        "erp": -0.31,
+        "erpPct": 1.8,
+        "score": 1.8,
+        "band": "极度泡沫",
+        "action": "暂停/减仓"
+      },
+      "f2": {
+        "dd": -7.96,
+        "hi52": 7818.93,
+        "close": 7196.6,
+        "ma200": 7377.06,
+        "maBelow": true,
+        "s_dd": 87.1,
+        "s_ma": 56.12,
+        "score": 71.61
+      },
+      "f3": {
+        "vix": 20.38,
+        "z": 0.44,
+        "pullback": true,
+        "sVol": 61.1,
+        "score": 61.1,
+        "fgi": null
+      },
+      "composite": 44.43,
+      "band": {
+        "name": "中性",
+        "color": "#C8A45C",
+        "action": "情绪中性，按基准定投、均衡配置"
+      },
+      "multiplier": 1.15,
+      "weights": {
+        "f1": 0.3417,
+        "f2": 0.3417,
+        "f3": 0.3167
+      },
+      "streak": 1,
+      "exitHint": "",
+      "missing": [],
+      "_hist": [
+        {
+          "date": "2026-12-17",
+          "band": "中性"
+        }
+      ]
+    }
+  }
+}
