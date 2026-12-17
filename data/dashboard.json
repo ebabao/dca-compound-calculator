@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-17T23:26:23.227967+00:00",
+  "ts": "2026-12-17T23:32:29.973672+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -31,7 +31,7 @@
         "pullback": true,
         "sVol": 61.22,
         "score": 61.22,
-        "fgi": null
+        "fgi": 32.03
       },
       "composite": 44.77,
       "band": {
@@ -82,7 +82,7 @@
         "pullback": true,
         "sVol": 61.1,
         "score": 61.1,
-        "fgi": null
+        "fgi": 32.03
       },
       "composite": 44.43,
       "band": {
