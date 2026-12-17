@@ -3,7 +3,7 @@
 """把卡片图片转 base64 注入 index.src.html，产出单文件 index.html。"""
 import base64, glob, json, os
 
-ROOT = "/workspace"
+ROOT = os.path.dirname(os.path.abspath(__file__))  # 脚本所在目录，本地与 Actions 通用
 SRC = os.path.join(ROOT, "index.src.html")
 OUT = os.path.join(ROOT, "index.html")
 CARDS_DIR = os.path.join(ROOT, "assets", "cards")
