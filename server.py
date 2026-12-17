@@ -56,8 +56,8 @@ MAX_RETRY = 2
 
 # symbol -> 中文元信息
 META = {
-    "^VIX": {"key": "sp", "name": "标普500", "index": "VIX", "desc": "标普500期权反推的波动率，衡量未来30天预期波动。"},
-    "^VXN": {"key": "nasdaq", "name": "纳指100", "index": "VXN", "desc": "纳斯达克100期权反推的波动率，衡量未来30天预期波动。"},
+    "^VIX": {"key": "sp", "name": "标普500", "index": "VIX"},
+    "^VXN": {"key": "nasdaq", "name": "纳指100", "index": "VXN"},
 }
 LEVELS = [
     (15, "极度乐观", "#7B8794", "市场情绪极度乐观，波动率处于历史低位，需警惕风险积累。"),
@@ -155,8 +155,6 @@ def build_one(symbol):
         "lowerThan10y": round(100 - d10, 1) if d10 is not None else None,
         "samples": {"d10": len(closes), "d3": min(756, len(closes)), "d1": min(252, len(closes))},
         "source": "Yahoo Finance（延迟约 15 分钟）",
-        "desc": info["desc"],
-        "disclaimer": "反映市场情绪强弱，不预测指数涨跌；仅供参考，不构成投资建议。",
     }
 
 

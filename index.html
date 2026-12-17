@@ -98,7 +98,8 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .heat-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .heat-hd .t{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.01em}
 .heat-hd .t em{font-style:normal;color:var(--gold)}
-.heat-date{font-size:12px;color:var(--paper-3);letter-spacing:.04em;font-family:var(--sans);font-weight:400}
+.heat-date{display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right;font-size:12px;color:var(--paper-3);letter-spacing:.04em;font-family:var(--sans);font-weight:400;line-height:1.3}
+.heat-date .heat-upd{font-size:12px;color:var(--paper-3)}
 .heat-gauge{position:relative;margin:16px auto 4px;max-width:300px}
 .heat-gauge svg{display:block;width:100%;height:auto;overflow:visible}
 .heat-gauge .g-temp{font-family:var(--serif);font-weight:700;fill:var(--paper)}
@@ -142,8 +143,6 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .s-pct b{color:var(--gold)}
 .s-pct-sub{margin-top:8px;font-size:12px;color:var(--paper-2)}
 .s-note{margin-top:16px;padding:12px 14px;background:var(--ink-850);border-left:2px solid var(--gold);font-size:13px;line-height:1.6;color:var(--paper)}
-.s-desc{margin-top:14px;font-size:12px;line-height:1.6;color:var(--paper-3)}
-.s-src{margin-top:12px;font-size:12px;color:var(--paper-3);line-height:1.5;border-top:1px solid var(--line);padding-top:10px}
 .s-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--paper-3)}
 .s-status .dot{width:6px;height:6px;border-radius:50%;background:var(--paper-3)}
 .s-status.live .dot{background:var(--down)}
@@ -620,7 +619,7 @@ function normalizeItem(x){
     date: x.date || "", level: x.level || band.name, color: x.color || band.color,
     note: x.note || "", percentile1y: x.percentile1y, percentile3y: x.percentile3y,
     percentile10y: x.percentile10y, lowerThan10y: x.lowerThan10y,
-    source: x.source || "Yahoo Finance", desc: x.desc || "", disclaimer: x.disclaimer || ""
+    source: x.source || "Yahoo Finance"
   };
 }
 function cacheToMap(o){
@@ -708,6 +707,14 @@ function fmtPct(v){
 }
 function pad2(n){ return (n<10?"0":"") + n; }
 function fmtDate(d){ return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate()); }
+/* 抓取时间：ISO(UTC) → 本地「今天 HH:MM」或「MM-DD HH:MM」 */
+function fmtUpdate(ts){
+  if(!ts) return "";
+  var d = new Date(ts);
+  if(isNaN(d.getTime())) return "";
+  var label = (fmtDate(d) === fmtDate(new Date())) ? "今天" : fmtDate(d).slice(5);
+  return label + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
 function parseDate(s){ var p = String(s).split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
 function today(){ return fmtDate(new Date()); }
 
@@ -845,6 +852,7 @@ function renderHeat(){
   var el = document.getElementById("heatBlock");
   if(!el) return;
   var d = (heatLive && heatLive.data && heatLive.data[heatKey]) || null;
+  var upd = fmtUpdate(heatLive && heatLive.ts);
   var onN = heatKey === "nasdaq";
   var tabs = '<div class="heat-tabs" role="tablist">' +
     '<button type="button" class="' + (onN?"on":"") + '" data-heat="nasdaq" role="tab" aria-selected="' + onN + '">纳指100</button>' +
@@ -853,7 +861,8 @@ function renderHeat(){
   var head = '<div class="heat-card">' + tabs +
              '<div class="heat-hd"><span class="t">温度计 · <em>' +
              (onN ? "纳指100" : "标普500") + '</em></span>' +
-             '<span class="heat-date num">' + (d ? "数据截至 " + esc(d.date) : "") + '</span></div>';
+             '<span class="heat-date num">' + (d ? "数据截至 " + esc(d.date) : "") +
+             (upd ? '<span class="heat-upd">更新于 ' + esc(upd) + '</span>' : '') + '</span></div>';
   if(!d){
     el.innerHTML = head + '<div class="heat-todo">温度数据待连接 · 连接数据源后自动显示</div></div>';
     return;
@@ -971,12 +980,9 @@ function renderSent(){
       html += '<div class="s-pct-sub">手动配置无分位数据；连接数据源可查看十年分位。</div>';
     }
 
-    /* 解读 + 说明 + 来源 */
+    /* 解读 */
     var note = d ? d.note : (band ? band.note : "连接数据源后将显示基于分位的情绪解读。");
     html += '<div class="s-note">' + esc(note) + '</div>';
-    if(d && d.desc) html += '<p class="s-desc">' + esc(idx) + ' 由' + esc(nm) + '期权价格反推，衡量未来 30 天的预期波动。它反映的是市场有多慌，不预测指数往哪走。</p>';
-    html += '<div class="s-src">数据来源：' + esc(d ? d.source : "手动配置") +
-            '　·　' + esc(d ? d.disclaimer : "仅供参考，不构成投资建议。") + '</div>';
     html += '</div>';
   }
   document.getElementById("sentBlock").innerHTML = html;

@@ -215,6 +215,14 @@ setGroup('温度计');
   ok('T-H1', '温度计渲染：温度/档位名/五档弧文字/改名', passRender,
     `温度=${naTemp} 档位=${naLevel} 弧文字=${bands.join('/')} 标题="${title}"`);
 
+  // 抓取时间：数据截至下方显示「更新于」，ISO(UTC) → 本地 HH:MM，不编造
+  const updText = (await page.locator('#heatBlock .heat-hd .heat-upd').textContent() || '').trim();
+  const dueText = (await page.locator('#heatBlock .heat-hd .heat-date').textContent() || '').trim();
+  const passUpd = /^更新于\s*(今天|\d{2}-\d{2})\s+\d{2}:\d{2}$/.test(updText) &&
+    /^数据截至\s*2026-12-16/.test(dueText) && !/NaN|undefined|Invalid/.test(updText);
+  ok('T-H1b', '抓取时间：数据截至+更新于（本地时间、不编造）', passUpd,
+    `日期行="${dueText}" 更新行="${updText}"`);
+
   // 操作建议：乐观档用截图原文，无旧解读/阈值说明残留
   const passRead = /当前市场情绪高涨，建议积极布局，稳步增持/.test(advice) &&
     !/异动|反转|温度值/.test(advice) && await page.locator('#heatBlock .heat-read, #heatBlock .heat-rules').count() === 0;
@@ -796,7 +804,7 @@ setGroup('整体');
     '.chart .cap', '.detail th', '.detail td', '.ck .n .k', '.btn-o', '.btn-t', '.src', '.tab button .n',
     '.card-head .date', '.card-head .today', '.sec-h .n', '.sec-h .act', '#kIdx',
     '.s-card .s-sub', '.s-card .s-cur .k', '.s-card .s-judge .k', '.s-card .s-judge .m',
-    '.s-card .s-cur .chg', '.s-band .s-labels span', '.s-pct-sub', '.s-src', '.s-status'];
+    '.s-card .s-cur .chg', '.s-band .s-labels span', '.s-pct-sub', '.s-status'];
   const fonts = await page.evaluate(sel => {
     const out = [];
     for (const s of sel) {
