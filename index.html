@@ -81,6 +81,22 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .sum .r b{font-family:var(--serif);font-size:19px;color:var(--gold);font-weight:700;margin:0 2px}
 .sum .r .sep{color:var(--paper-3);margin:0 6px}
 
+/* ---------- 额度配置（单日可投，两指数一起） ---------- */
+.qcfg{margin:22px var(--pad) 0;padding:16px 0 4px;border-top:1px solid var(--line-2)}
+.qcfg-hd{display:flex;align-items:baseline;gap:12px;margin-bottom:2px}
+.qcfg-hd .n{font-family:var(--serif);font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.06em}
+.qcfg-hd .t{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.01em}
+.qcfg-hd .ln{flex:1}
+.qcfg-hint{font-size:12px;color:var(--paper-3);line-height:1.5;margin-bottom:6px}
+.qcfg-row{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}
+.qcfg-row .lbl{flex:none;width:104px;font-size:13px;color:var(--paper-2);letter-spacing:.02em}
+.qcfg-row .in{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0}
+.qcfg-row input{flex:1;min-width:0;width:100%;text-align:right;font-family:var(--serif);font-size:20px;font-weight:700;
+  color:var(--paper);padding:6px 0;border-bottom:1px solid transparent;background:transparent}
+.qcfg-row input::placeholder{color:var(--paper-3);font-weight:400;font-family:var(--sans);font-size:14px}
+.qcfg-row input:focus{border-bottom-color:var(--gold)}
+.qcfg-row .unit{flex:none;font-size:12px;color:var(--paper-3);min-width:14px;text-align:right}
+
 /* ---------- 首页指数 Tab ---------- */
 .idx-tabs{display:flex;align-items:center;justify-content:space-between;margin:0 var(--pad)}
 .idx-tabs .seg{flex:1;margin:20px 0 0}
@@ -364,6 +380,8 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
       <p class="sub">场外基金单日限购明细 · 数据日期 <span class="num" id="hDate2">—</span></p>
     </header>
 
+    <div class="qcfg" id="qcfgBlock"></div>
+
     <div class="idx-tabs">
       <div class="seg idx-seg" id="idxSeg" role="tablist">
         <button type="button" class="on" data-idx="nasdaq" role="tab" aria-selected="true">纳指100</button>
@@ -532,6 +550,7 @@ var CARDS = [{"title": "用纪律对抗人性", "file": "card-1.jpg", "src": "da
 
 /* ============ 种子数据 ============ */
 var SEED = {
+  cap: {nasdaq: "845", sp: "120"},   /* 单日可投额度（可配置，两指数放一起） */
   nasdaq: {
     name: "纳指100",
     rows: [
@@ -727,6 +746,10 @@ function loadQuota(){
     if(!raw) return clone(SEED);
     var o = JSON.parse(raw);
     if(!o || !o.nasdaq || !o.sp || !Array.isArray(o.nasdaq.rows) || !Array.isArray(o.sp.rows)) return clone(SEED);
+    /* 兼容旧数据：无 cap 时用当前明细累加值初始化，保持界面数值不跳变 */
+    if(!o.cap || typeof o.cap !== "object"){
+      o.cap = { nasdaq: String(totals(o.nasdaq).total), sp: String(totals(o.sp).total) };
+    }
     return o;
   }catch(e){ return clone(SEED); }
 }
@@ -988,16 +1011,31 @@ function renderSent(){
   document.getElementById("sentBlock").innerHTML = html;
 }
 
+/* 额度配置卡片：纳指100 / 标普500 单日可投，放一起、可直接编辑 */
+function renderQcfg(){
+  var c = quota.cap || {nasdaq:"", sp:""};
+  var html = '<div class="qcfg-hd"><span class="t">额度配置 · 单日可投</span><span class="ln"></span></div>';
+  html += '<p class="qcfg-hint">纳指100 / 标普500 单日可投额度，可直接修改，自动保存。</p>';
+  html += '<div class="qcfg-row"><label class="lbl" for="qcfg-nasdaq">纳指100</label>' +
+          '<span class="in"><input id="qcfg-nasdaq" type="text" data-cap="nasdaq" inputmode="decimal" autocomplete="off" ' +
+          'value="' + esc(c.nasdaq == null ? "" : c.nasdaq) + '" placeholder="待配置"><span class="unit">元</span></span></div>';
+  html += '<div class="qcfg-row"><label class="lbl" for="qcfg-sp">标普500</label>' +
+          '<span class="in"><input id="qcfg-sp" type="text" data-cap="sp" inputmode="decimal" autocomplete="off" ' +
+          'value="' + esc(c.sp == null ? "" : c.sp) + '" placeholder="待配置"><span class="unit">元</span></span></div>';
+  document.getElementById("qcfgBlock").innerHTML = html;
+}
+
 function renderHome(){
   var d = today();
   document.getElementById("hDate2").textContent = d;
   document.getElementById("kDate").textContent = d;
 
+  renderQcfg();
+
   var html = "";
   var groups = [["01",quota.nasdaq],["02",quota.sp]];
   for(var g=0; g<groups.length; g++){
     var no = groups[g][0], grp = groups[g][1];
-    var t = totals(grp);
     html += '<div class="pane"><div class="sec"><div class="sec-h"><span class="n">' + no + '</span>' +
             '<span class="t">' + esc(grp.name) + ' · 各家额度</span><span class="ln"></span></div>';
     html += '<table class="tbl"><colgroup><col class="c-fund"><col class="c-total"><col class="c-d"><col class="c-a"><col class="c-fee"></colgroup>' +
@@ -1010,10 +1048,7 @@ function renderHome(){
               '<td>' + cellHTML(r.agent, r.agentNote) + '</td>' +
               '<td>' + (r.fee ? '<span class="v num">' + esc(r.fee) + '</span>' : '<span class="todo">待配置</span>') + '</td></tr>';
     }
-    html += '</tbody></table>';
-    html += '<div class="sum"><div class="l">' + esc(grp.name) + ' 单日可投</div>' +
-            '<div class="r"><b class="num">' + fmtInt(t.total) + '</b>元<span class="sep">·</span>直销 <b class="num">' + fmtInt(t.direct) +
-            '</b>元<span class="sep">·</span>代销 <b class="num">' + fmtInt(t.agent) + '</b>元</div></div></div></div>';
+    html += '</tbody></table></div></div>';
   }
   document.getElementById("idxTrack").innerHTML = html;
   setIdx(idxCur, false);
@@ -1076,7 +1111,15 @@ var cfgArmed = false, cfgTimer = null;
 
 function renderSheet(){
   var html = '<p class="hint">渠道备注未能辨认的单元格默认留空，可在此补充。数值支持区间写法（如 20–190）与非数值状态（如 共用）。</p>';
-  var groups = [["nasdaq","01",quota.nasdaq],["sp","02",quota.sp]];
+  /* 单日可投额度：两指数放一起配置，与首页额度配置卡片同步 */
+  var cp = quota.cap || {nasdaq:"", sp:""};
+  html += '<div class="grp"><div class="gh"><span class="n">01</span><span class="t">单日可投额度配置</span></div>' +
+          '<p class="hint">纳指100 / 标普500 单日可投总额，与首页「额度配置」一致，修改即时保存。留空显示「待配置」。</p>' +
+          '<div class="g">' +
+            '<div class="f full"><label>纳指100 单日可投（元）</label><input type="text" data-cap="nasdaq" value="' + esc(cp.nasdaq == null ? "" : cp.nasdaq) + '" autocomplete="off" inputmode="decimal" placeholder="待配置"></div>' +
+            '<div class="f full"><label>标普500 单日可投（元）</label><input type="text" data-cap="sp" value="' + esc(cp.sp == null ? "" : cp.sp) + '" autocomplete="off" inputmode="decimal" placeholder="待配置"></div>' +
+          '</div></div>';
+  var groups = [["nasdaq","02",quota.nasdaq],["sp","03",quota.sp]];
   for(var g=0; g<groups.length; g++){
     var key = groups[g][0], no = groups[g][1], grp = groups[g][2];
     html += '<div class="grp"><div class="gh"><span class="n">' + no + '</span><span class="t">' + esc(grp.name) + '</span></div>';
@@ -1095,7 +1138,7 @@ function renderSheet(){
     html += '<button class="add" type="button" data-add="' + key + '">＋ 新增一行</button></div>';
   }
   /* 市场情绪（手动兜底） */
-  html += '<div class="grp"><div class="gh"><span class="n">03</span><span class="t">市场情绪 · 手动兜底</span></div>' +
+  html += '<div class="grp"><div class="gh"><span class="n">04</span><span class="t">市场情绪 · 手动兜底</span></div>' +
           '<p class="hint">正常情况自动读取 VIX/VXN 真实数据；数据源未连接时可在此手动填入当前波动率数值作为兜底。留空为「待配置」。</p>' +
           '<div class="g">' +
             '<div class="f full"><label>纳指 VXN（手动）</label><input type="text" data-sent="nasdaq" value="' + esc(sent.nasdaq) + '" autocomplete="off" inputmode="decimal" placeholder="如 32.04"></div>' +
@@ -1136,12 +1179,32 @@ function closeSheet(){
 document.getElementById("sClose").addEventListener("click", closeSheet);
 document.getElementById("sDone").addEventListener("click", closeSheet);
 document.getElementById("openCfg").addEventListener("click", openSheet);
+/* 首页额度配置卡片：直接编辑即保存，不重渲染（避免输入框失焦） */
+document.getElementById("qcfgBlock").addEventListener("input", function(e){
+  var t = e.target;
+  if(!t || t.tagName !== "INPUT") return;
+  var key = t.getAttribute("data-cap");
+  if(key !== "nasdaq" && key !== "sp") return;
+  if(!quota.cap) quota.cap = {};
+  quota.cap[key] = t.value;
+  saveQuota();
+});
 document.getElementById("sheet").addEventListener("click", function(e){
   if(e.target === this) closeSheet();
 });
 document.getElementById("sBody").addEventListener("input", function(e){
   var t = e.target;
   if(!t || t.tagName !== "INPUT") return;
+  var ck = t.getAttribute("data-cap");
+  if(ck === "nasdaq" || ck === "sp"){
+    if(!quota.cap) quota.cap = {};
+    quota.cap[ck] = t.value;
+    saveQuota();
+    /* 同步首页配置卡片对应输入框，不重渲染 sheet（避免失焦） */
+    var mirror = document.getElementById("qcfg-" + ck);
+    if(mirror) mirror.value = t.value;
+    return;
+  }
   var sk = t.getAttribute("data-sent");
   if(sk){
     sent[sk] = t.value;

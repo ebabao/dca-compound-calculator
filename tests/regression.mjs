@@ -110,15 +110,14 @@ setGroup('基础');
 {
   const blocks = page.locator('#idxTrack .sec');
   const rows = await page.locator('#idxTrack .tbl tbody tr').count();
-  const sums = await page.locator('#idxTrack .sum').allInnerTexts();
-  const m1 = sums[0].match(/(\d[\d,]*)\s*元.*?(\d[\d,]*)\s*元.*?(\d[\d,]*)\s*元/);
-  const m2 = sums[1] ? sums[1].match(/(\d[\d,]*)\s*元.*?(\d[\d,]*)\s*元.*?(\d[\d,]*)\s*元/) : null;
-  const v1 = m1 ? m1.slice(1, 4).map(s => parseInt(s.replace(/,/g, ''), 10)) : null;
-  const v2 = m2 ? m2.slice(1, 4).map(s => parseInt(s.replace(/,/g, ''), 10)) : null;
+  // 单日可投已改为统一额度配置卡片（两指数放一起、可编辑）
+  const capN = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
+  const capS = await page.locator('#qcfgBlock input[data-cap="sp"]').inputValue();
+  const oldSum = await page.locator('#idxTrack .sum').count();
   const pass = (await blocks.count()) === 2 && rows === 11 &&
-    v1 && v1[0] === 845 && v1[1] === 630 && v1[2] === 215 &&
-    v2 && v2[0] === 120 && v2[1] === 0 && v2[2] === 120;
-  ok('T02', '首页默认数据与汇总', pass, `区块=${await blocks.count()} 行=${rows} 纳指=${v1} 标普=${v2}`);
+    capN === '845' && capS === '120' && oldSum === 0;
+  ok('T02', '首页默认数据 + 统一额度配置卡片', pass,
+    `区块=${await blocks.count()} 行=${rows} 纳指可投=${capN} 标普可投=${capS} 旧汇总行=${oldSum}`);
 }
 
 /* ============ T03 首页报头移位 / 提示条移除 / 计算器报头移除 ============ */
@@ -335,13 +334,13 @@ const MOCK_SENT = [
 }
 /* T-S4 改情绪不影响额度汇总 */
 {
-  const sumBefore = await page.locator('#idxTrack .sum').first().innerText();
+  const sumBefore = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
   await page.click('#openCfg'); await page.waitForSelector('#sheet.on');
   await page.locator('#sBody input[data-sent="nasdaq"]').fill('10');
   await page.waitForTimeout(100);
   await page.click('#sDone');
-  const sumAfter = await page.locator('#idxTrack .sum').first().innerText();
-  ok('T-S4', '改情绪不影响额度汇总', sumBefore===sumAfter, `汇总一致=${sumBefore===sumAfter}`);
+  const sumAfter = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
+  ok('T-S4', '改情绪不影响额度配置', sumBefore===sumAfter, `额度一致=${sumBefore===sumAfter}`);
 }
 /* T-S5 非法值待配置 + 跨天日期更新（手动降级） */
 {
@@ -393,17 +392,34 @@ setGroup('首页配置');
 {
   await page.click('#openCfg');
   await page.waitForSelector('#sheet.on');
-  const firstTotal = page.locator('#sBody .row[data-g="nasdaq"][data-i="0"] input[data-k="total"]');
-  await firstTotal.fill('320');
+  const capInput = page.locator('#sBody input[data-cap="nasdaq"]');
+  await capInput.fill('320');
   await page.waitForTimeout(120);
-  const sumAfter = await page.locator('#idxTrack .sum').first().innerText();
-  const recalc = /945/.test(sumAfter);
+  // 首页配置卡片同步（不关闭 sheet 也应即时同步）
+  const homeSynced = (await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue()) === '320';
   await page.click('#sDone');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
-  const sumReload = await page.locator('#idxTrack .sum').first().innerText();
-  const persisted = /945/.test(sumReload);
-  ok('T05', '额度编辑 → 汇总重算 → 刷新持久化', recalc && persisted, `编辑后=${recalc} 刷新后=${persisted}`);
+  const persisted = (await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue()) === '320';
+  ok('T05', '单日可投额度可配置 → 首页同步 → 刷新持久化', homeSynced && persisted,
+    `首页同步=${homeSynced} 刷新后=320:${persisted}`);
+}
+
+/* ============ T05b 首页额度卡片直接编辑即保存 ============ */
+{
+  const inp = page.locator('#qcfgBlock input[data-cap="sp"]');
+  await inp.fill('999');
+  await page.waitForTimeout(120);
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(300);
+  const v = await page.locator('#qcfgBlock input[data-cap="sp"]').inputValue();
+  const pass = v === '999';
+  ok('T05b', '首页额度卡片直接编辑即保存', pass, `刷新后=999:${pass}`);
+  // 还原为默认，避免影响后续测试
+  await page.click('#openCfg'); await page.waitForSelector('#sheet.on');
+  await page.click('#sReset'); await page.waitForTimeout(80);
+  await page.click('#sReset'); await page.waitForTimeout(120);
+  await page.click('#sDone'); await page.waitForTimeout(80);
 }
 
 /* ============ T06 重置默认 ============ */
@@ -415,13 +431,15 @@ setGroup('首页配置');
   const armed = await page.locator('#sReset').innerText();
   await page.click('#sReset');
   await page.waitForTimeout(150);
-  const sum = await page.locator('#idxTrack .sum').first().innerText();
+  const capN = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
   await page.click('#sDone');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
-  const sum2 = await page.locator('#idxTrack .sum').first().innerText();
-  const pass = /确认重置/.test(armed) && /845/.test(sum) && /845/.test(sum2);
-  ok('T06', '重置为默认数据（二次确认）', pass, `提示="${armed.trim()}" 汇总=${/845/.test(sum2)}`);
+  const capN2 = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
+  const capS2 = await page.locator('#qcfgBlock input[data-cap="sp"]').inputValue();
+  const pass = /确认重置/.test(armed) && capN === '845' && capN2 === '845' && capS2 === '120';
+  ok('T06', '重置为默认数据（二次确认，含额度配置）', pass,
+    `提示="${armed.trim()}" 纳指=${capN2} 标普=${capS2}`);
 }
 
 /* ============ T07 缺失字段 ============ */
@@ -800,7 +818,7 @@ setGroup('整体');
   }, tapSelectors);
 
   const fontSelectors = ['.tbl th', '.tbl td', '.tbl .n', '.tbl .todo',
-    '.sum .l', '.field label', '.field .unit', '.err', '.res .cell .k', '.res .cell .u', '.chart .lg span',
+    '.qcfg-hint', '.qcfg-row .lbl', '.qcfg-row .unit', '.field label', '.field .unit', '.err', '.res .cell .k', '.res .cell .u', '.chart .lg span',
     '.chart .cap', '.detail th', '.detail td', '.ck .n .k', '.btn-o', '.btn-t', '.src', '.tab button .n',
     '.card-head .date', '.card-head .today', '.sec-h .n', '.sec-h .act', '#kIdx',
     '.s-card .s-sub', '.s-card .s-cur .k', '.s-card .s-judge .k', '.s-card .s-judge .m',
