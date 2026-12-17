@@ -6,9 +6,9 @@
       "name": "标普500",
       "index": "VIX",
       "symbol": "^VIX",
-      "value": 22.26,
-      "change": -1.51,
-      "changePct": -6.35,
+      "value": 22.24,
+      "change": -1.53,
+      "changePct": -6.44,
       "date": "2026-12-17",
       "level": "正常",
       "color": "#C8A45C",
@@ -48,6 +48,6 @@
       "source": "Yahoo Finance（延迟约 15 分钟）"
     }
   ],
-  "ts": "2026-12-17T09:26:18.943963+00:00",
+  "ts": "2026-12-17T09:27:51.232728+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance（延迟约15分钟）"
 }
