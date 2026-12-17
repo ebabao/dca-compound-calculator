@@ -288,6 +288,38 @@ const MOCK_SENT = [
     `卡=${cards} ${title} 值=${cur} 档=${judge} 指针=${markLeft}% 状态=${status} 报错=${errs.length}`);
   await c.close();
 }
+/* T-S1b 表头日期取两指数中较新者；各卡片标注各自真实数据日（VXN/VIX 上游可能不同步） */
+{
+  const c = await browser.newContext({ viewport:{width:390,height:844}, locale:'zh-CN' });
+  await c.route('**/api/sentiment**', r => r.abort());
+  const p = await c.newPage();
+  const errs=[]; p.on('pageerror', e=>errs.push(e.message));
+  await p.goto(PAGE, {waitUntil:'load'});
+  await p.waitForTimeout(200);
+  // VXN(纳指)=12-16, VIX(标普)=12-17：表头应取较新的 12-17
+  await p.evaluate(() => {
+    window.sentLive = {
+      nasdaq: {key:'nasdaq',name:'纳指100',index:'VXN',value:30.5,change:0,changePct:0,date:'2026-12-16',level:'恐慌',color:'#D4553F',note:'测试',percentile10y:88,percentile3y:90,percentile1y:91,lowerThan10y:12},
+      sp:     {key:'sp',name:'标普500',index:'VIX',value:21.88,change:0,changePct:0,date:'2026-12-17',level:'正常',color:'#C8A45C',note:'测试',percentile10y:84,percentile3y:85,percentile1y:86,lowerThan10y:16}
+    };
+    window.renderSent();
+  });
+  const head = await p.locator('#sentBlock .sent-date').innerText();
+  const sub0 = await p.locator('#sentBlock .s-card').nth(0).locator('.s-sub').innerText();
+  const sub1 = await p.locator('#sentBlock .s-card').nth(1).locator('.s-sub').innerText();
+  // 反向 VXN=12-17, VIX=12-16：表头仍应取较新的 12-17
+  await p.evaluate(() => {
+    window.sentLive.nasdaq.date = '2026-12-17';
+    window.sentLive.sp.date = '2026-12-16';
+    window.renderSent();
+  });
+  const headRev = await p.locator('#sentBlock .sent-date').innerText();
+  const pass = head==='2026-12-17' && /数据 12-16/.test(sub0) && /数据 12-17/.test(sub1) &&
+    headRev==='2026-12-17' && errs.length===0;
+  ok('T-S1b', '表头取较新数据日 + 各卡片标注自身数据日', pass,
+    `表头=${head}(反向${headRev}) 卡0="${sub0.trim()}" 卡1="${sub1.trim()}" 报错=${errs.length}`);
+  await c.close();
+}
 /* T-S2 接口失败降级：手动填值定档/配色/指针/注解 */
 {
   const c = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, locale:'zh-CN' });

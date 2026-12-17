@@ -952,8 +952,13 @@ function statusHtml(){
 }
 function renderSent(){
   var items = [["nasdaq","纳指100","VXN"],["sp","标普500","VIX"]];
+  /* 表头取两个指数中较新的数据日（VXN/VIX 上游更新可能不同步，取最新避免显示旧日期） */
   var headDate = "";
-  if(sentLive && sentLive.nasdaq && sentLive.nasdaq.date) headDate = sentLive.nasdaq.date;
+  if(sentLive){
+    var da = sentLive.nasdaq && sentLive.nasdaq.date, db = sentLive.sp && sentLive.sp.date;
+    if(da && db) headDate = da > db ? da : db;
+    else headDate = da || db || "";
+  }
   var html = '<div class="sec-h"><span class="n">03</span><span class="t">市场情绪</span><span class="ln"></span>' +
              '<span class="sent-date num">' + esc(headDate || today()) + '</span></div>';
   for(var i=0;i<items.length;i++){
@@ -967,7 +972,8 @@ function renderSent(){
 
     html += '<div class="s-card">';
     html += '<div class="s-hd"><span class="s-title">恐慌指数 <em>' + idx + '</em></span>' + statusHtml() + '</div>';
-    html += '<p class="s-sub">市场情绪 · 相对过去十年慌到什么程度 · ' + esc(nm) + '</p>';
+    html += '<p class="s-sub">市场情绪 · 相对过去十年慌到什么程度 · ' + esc(nm) +
+            (d && d.date ? ' · 数据 ' + esc(d.date.slice(5)) : '') + '</p>';
 
     /* 当前值 + 较上交易日 / 规则判定 */
     html += '<div class="s-main"><div class="s-cur"><div class="k">当前</div>';
