@@ -35,14 +35,17 @@ jobs:
       - name: 抓取并生成 data/heat.json（市场热度）
         run: python3 scripts/fetch_heat.py
 
-      - name: 提交数据变更
+      - name: 重建 index.html（注入卡片 base64，产出单文件成品）
+        run: python3 build_index.py
+
+      - name: 提交数据与成品变更
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/sentiment.json data/heat.json
+          git add data/sentiment.json data/heat.json index.html
           if git diff --cached --quiet; then
-            echo "数据无变化，跳过提交"
+            echo "数据/成品无变化，跳过提交"
           else
-            git commit -m "chore: 更新市场情绪/热度数据 $(date -u +%Y-%m-%dT%H:%MZ)"
+            git commit -m "chore: 更新市场情绪/热度数据并重建 index.html $(date -u +%Y-%m-%dT%H:%MZ)"
             git push
           fi
