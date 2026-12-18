@@ -40,7 +40,7 @@ jobs:
         continue-on-error: true
         run: python3 scripts/fetch_dashboard.py
 
-      - name: 重建 index.html（注入卡片 base64，产出单文件成品）
+      - name: 重建 index.html（金句内置+模板渲染，无图片，产出单文件成品）
         run: python3 build_index.py
 
       - name: 提交数据与成品变更

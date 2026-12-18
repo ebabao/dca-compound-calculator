@@ -777,39 +777,61 @@ await page.click('.tab button[data-v="check"]');
     `卡片=${total} 主题tab=${themeCnt} 日期="${dateTxt}" 每日一张=${dailyOk} 序号=${idx1}→${idx2}→${idx3}→${idx4}→${idx5}→${idx6} 自动=${before === after}`);
 }
 
-/* ============ T16 分享图片 ============ */
+/* ============ T16 卡片模板渲染 + 分享图片（html2canvas 生成 PNG） ============ */
 {
-  const res = await page.evaluate(async () => {
-    const c = curCard();
-    if (!c || !c.src) return { err: 'no card' };
-    const blob = dataToBlob(c.src);
-    const img = new Image();
-    const ok = await new Promise(r => { img.onload = () => r(true); img.onerror = () => r(false); img.src = c.src; });
-    return { size: blob.size, type: blob.type, w: img.naturalWidth, h: img.naturalHeight, ok, title: c.title };
+  // 卡片为 DOM 模板渲染：金句高亮 em、署名、期号、无 img
+  const tpl = await page.evaluate(() => {
+    const card = document.querySelector('#track .qcard');
+    if (!card) return { err: 'no card' };
+    return {
+      hasImg: !!card.querySelector('img'),
+      quoteEm: card.querySelectorAll('.qc-quote em').length,
+      sign: card.querySelector('.qc-sign') && card.querySelector('.qc-sign').textContent,
+      brand: card.querySelector('.qc-brand') && card.querySelector('.qc-brand').textContent,
+      kicker: card.querySelector('.qc-kicker') && card.querySelector('.qc-kicker').textContent,
+      quote: card.querySelector('.qc-quote') && card.querySelector('.qc-quote').textContent
+    };
   });
+  // 点击分享：html2canvas 异步截取当前卡片 DOM → PNG 预览
+  await page.evaluate(() => { window.__shareResult = ''; });
   await page.click('#kShare');
-  await page.waitForTimeout(500);
-  const modalOn = await page.locator('#modal.on').count();
-  const shareRes = await page.evaluate(() => window.__shareResult || '');
+  await page.waitForFunction(() => /fallback|native|error/.test(window.__shareResult || ''), { timeout: 30000 }).catch(() => {});
+  const share = await page.evaluate(() => {
+    const img = document.getElementById('mImg');
+    const src = img.src || '';
+    return {
+      result: window.__shareResult || '',
+      modalOn: document.getElementById('modal').classList.contains('on'),
+      isPng: src.startsWith('data:image/png'),
+      len: src.length,
+      dl: document.getElementById('mDl').getAttribute('download')
+    };
+  });
   const srcText = await page.locator('.src').innerText();
-  const pass = res.ok && res.size > 40000 && res.w >= 1000 && res.h > res.w && modalOn === 1 &&
-    /fallback/.test(shareRes) && /远足复利组合实盘/.test(srcText);
-  ok('T16', '分享图片非空、可渲染、降级预览、含署名', pass,
-    `size=${(res.size / 1024).toFixed(0)}KB ${res.w}x${res.h} 降级=${shareRes} 署名=${/远足复利组合实盘/.test(srcText)}`);
+  const pass = !tpl.err && !tpl.hasImg && tpl.quoteEm >= 1 && /远足/.test(tpl.sign || '') &&
+    /远足复利组合实盘/.test(tpl.brand || '') && /定投|复利|价值/.test(tpl.kicker || '') &&
+    /对抗人性|考人性|停止扣款/.test(tpl.quote || '') &&
+    share.result === 'fallback' && share.modalOn && share.isPng && share.len > 20000 &&
+    /^card-\d+\.png$/.test(share.dl || '') && /远足复利组合实盘/.test(srcText);
+  ok('T16', '卡片模板渲染（金句高亮/署名/期号）+ 分享生成 PNG 预览', pass,
+    `无图片=${!tpl.hasImg} 高亮em=${tpl.quoteEm} PNG=${share.isPng} 预览=${share.modalOn} 降级=${share.result} 署名=${/远足复利组合实盘/.test(srcText)}`);
   await page.click('#mClose');
 }
 
-/* ============ T17 卡片缺失 ============ */
+/* ============ T17 卡片数据缺失降级占位 ============ */
 {
-  const res = await page.evaluate(async () => {
-    const img = document.querySelector('#track img');
-    const slide = img.parentNode;
-    img.dispatchEvent(new Event('error'));
-    await new Promise(r => setTimeout(r, 80));
-    return { text: slide.innerText, hasImg: !!slide.querySelector('img') };
+  const res = await page.evaluate(() => {
+    const backup = CARDS.slice();
+    CARDS.length = 0;
+    renderCards();
+    const ph = document.querySelector('#track .ph');
+    const text = ph ? ph.innerText : '';
+    CARDS.push.apply(CARDS, backup);
+    renderCards();
+    return { text, restored: document.querySelectorAll('#track .qcard').length };
   });
-  const pass = /卡片加载失败/.test(res.text) && !res.hasImg;
-  ok('T17', '卡片资源缺失显示占位卡', pass, res.text.replace(/\s+/g, ' '));
+  const pass = /卡片内容缺失/.test(res.text) && res.restored === 9;
+  ok('T17', '卡片数据缺失时显示占位、恢复后正常渲染', pass, `${res.text.replace(/\s+/g, ' ')} 恢复=${res.restored}张`);
   await page.reload({ waitUntil: 'load' });
   await page.click('.tab button[data-v="check"]');
   await page.waitForTimeout(250);
