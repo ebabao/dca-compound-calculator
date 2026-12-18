@@ -760,11 +760,17 @@ if(_cacheInit){ sentLive = cacheToMap(_cacheInit); liveStatus = "cache"; }
 var dashLive = null;                   /* {ok,ts,source,data:{nasdaq,sp}} */
 var dashKey = "nasdaq";                /* 独立 Tab：nasdaq / sp（不跟随额度/情绪 Tab） */
 var DASH_API = "data/dashboard.json";                       /* 同域静态 JSON（Pages + Actions） */
-var DASH_CACHE_KEY = "dashboard_live_cache";
+var DASH_CACHE_KEY = "dashboard_live_cache_v2";
 function loadDashCache(){
   try{
+    /* 清除旧版三因子缓存：结构不兼容（缺 f4/f5/bands），会让渲染崩溃卡在待连接 */
+    try{ localStorage.removeItem("dashboard_live_cache"); }catch(e){}
     var o = JSON.parse(localStorage.getItem(DASH_CACHE_KEY));
-    if(o && o.ok && o.data && o.data.nasdaq && o.data.sp) return o;
+    /* 五因子结构校验：f1..f5 必须齐备且带 bands 数组，旧结构/残缺数据一律丢弃 */
+    if(o && o.ok && o.data && o.data.nasdaq && o.data.sp &&
+       o.data.nasdaq.f1 && o.data.nasdaq.f1.bands &&
+       o.data.nasdaq.f5 && o.data.nasdaq.f5.bands &&
+       o.data.sp.f1 && o.data.sp.f1.bands) return o;
   }catch(e){}
   return null;
 }
@@ -1148,7 +1154,8 @@ function fgiLabel(v){
 /* 单个因子卡：标题 + 权重 + 数值/评分 + 说明 + 完整分档区间表 */
 function dashFactorCard(f){
   var h = '<div class="dash-factor">';
-  if(!f){
+  /* 容错：因子缺失或结构残缺（如旧版缓存无 bands）时安全降级，避免整块渲染中断 */
+  if(!f || !f.bands || !f.bands.length){
     h += '<div class="df-hd"><span class="df-label">因子</span><span class="df-weight">待连接</span></div>' +
          '<div class="df-body"><div class="df-val" style="font-size:15px;color:var(--paper-3)">数据缺失，已从评分中剔除</div></div></div>';
     return h;
