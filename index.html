@@ -164,43 +164,73 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .s-status.live .dot{background:var(--down)}
 .s-status.err .dot{background:var(--up)}
 
-/* ---------- 五维情绪仪表盘 ---------- */
+/* ---------- 五维情绪仪表盘（墨金风 · 复刻参考图分档表结构） ---------- */
 .dash{margin:34px var(--pad) 0}
 .dash-card{border-top:1px solid var(--line-2)}
-.dash-tabs{display:flex;gap:8px;margin:16px 0 4px;padding:3px;background:var(--ink-900);border:1px solid var(--line)}
+.dash-tabs{display:flex;gap:8px;margin:16px 0 0;padding:3px;background:var(--ink-900);border:1px solid var(--line)}
 .dash-tabs button{flex:1;min-height:44px;font-size:14px;color:var(--paper-3);letter-spacing:.02em}
 .dash-tabs button.on{color:var(--ink-900);font-weight:600;background:var(--gold)}
-.dash-meta{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:12px;color:var(--paper-3);line-height:1.4}
-.dash-grid{display:grid;grid-template-columns:1fr 1fr;margin-top:18px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
-.dash-fcard{min-width:0;padding:14px 12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
-.dash-fcard .fh{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.dash-fcard .ft{font-family:var(--serif);font-size:15px;font-weight:700}
-.dash-fcard .fw{flex:none;font-size:11px;color:var(--gold);letter-spacing:.06em}
-.dash-fcard .fv{margin-top:10px;font-family:var(--serif);font-size:26px;font-weight:700;line-height:1}
-.dash-fcard .fv .u{font-family:var(--sans);font-size:12px;color:var(--paper-3);font-weight:400;margin-left:2px}
-.dash-fcard .fk{margin-top:6px;font-size:12px;color:var(--paper-2);line-height:1.4}
-.dash-fcard .fb{margin-top:12px}
-.dash-fcard .fact{margin-top:9px;font-size:12px;color:var(--gold);line-height:1.4}
-.dash-fcard.todo .fv{font-family:var(--sans);font-size:15px;color:var(--paper-3)}
-.dash-contrib{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
-.dash-contrib .ch{font-size:12px;color:var(--paper-3);letter-spacing:.04em;margin-bottom:10px}
-.dash-cbar{display:flex;height:8px;gap:2px}
-.dash-cseg{height:100%;border-radius:1px}
-.dash-clegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:9px;font-size:12px;color:var(--paper-2)}
-.dash-clegend i{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:middle}
-.dash-score{margin-top:22px;padding:18px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line);display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.dash-score .big{font-family:var(--serif);font-size:34px;font-weight:700;line-height:1;color:var(--gold)}
-.dash-score .big .den{font-size:15px;color:var(--paper-3);font-weight:400}
-.dash-score .info{text-align:right}
-.dash-score .band{font-family:var(--serif);font-size:18px;font-weight:700}
-.dash-score .streak{font-size:12px;color:var(--paper-3);margin-top:6px}
-.dash-mult{margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px solid var(--line-2)}
-.dash-mult .lbl{font-size:13px;color:var(--paper-2)}
-.dash-mult .base{font-size:12px;color:var(--paper-3);margin-top:5px}
-.dash-mult .num{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold);white-space:nowrap}
+/* 报头：标题 / 副标题 / 三标签 */
+.dash-hero{margin-top:20px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.dash-hero .dh-title{font-family:var(--serif);font-size:19px;font-weight:700;line-height:1.35;letter-spacing:.01em}
+.dash-hero .dh-title em{font-style:normal;color:var(--gold)}
+.dash-hero .dh-sub{margin-top:7px;font-size:12px;color:var(--paper-3);line-height:1.5;letter-spacing:.02em}
+.dash-hero .dh-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dash-hero .dh-tag{font-size:11.5px;color:var(--paper-2);letter-spacing:.03em;padding:5px 10px;border:1px solid var(--line);background:var(--ink-900);white-space:nowrap}
+.dash-hero .dh-tag b{font-family:var(--serif);color:var(--paper);font-weight:700}
+/* 主卡：指数名 + ticker + 收盘 */
+.dash-panel{margin-top:16px;padding:16px 16px 15px;border:1px solid var(--line-2);background:var(--ink-900)}
+.dash-panel .dp-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dash-panel .dp-name{font-family:var(--serif);font-size:17px;font-weight:700}
+.dash-panel .dp-close{font-family:var(--serif);font-size:16px;font-weight:700;white-space:nowrap}
+.dash-panel .dp-close .pct{font-size:12px;margin-left:6px}
+.dash-panel .dp-tick{margin-top:4px;font-size:12px;color:var(--paper-3);letter-spacing:.08em}
+/* 因子卡：竖排，每卡含完整分档区间表 */
+.dash-factor{margin-top:16px;border:1px solid var(--line)}
+.dash-factor .df-hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);background:var(--ink-900)}
+.dash-factor .df-label{font-family:var(--serif);font-size:15px;font-weight:700}
+.dash-factor .df-weight{font-size:11px;color:var(--gold);letter-spacing:.06em;white-space:nowrap}
+.dash-factor .df-body{padding:13px 14px 12px}
+.dash-factor .df-valrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.dash-factor .df-val{font-family:var(--serif);font-size:28px;font-weight:700;line-height:1}
+.dash-factor .df-score{font-family:var(--serif);font-size:14px;color:var(--paper-2);white-space:nowrap}
+.dash-factor .df-score b{font-size:19px;color:var(--paper);font-weight:700}
+.dash-factor .df-note{margin-top:8px;font-size:11.5px;color:var(--paper-3);line-height:1.5}
+/* 分档表 */
+.df-bands{margin-top:12px;border-top:1px solid var(--line)}
+.df-band{display:grid;grid-template-columns:74px 1fr auto;align-items:center;gap:6px;padding:7px 8px;border-bottom:1px solid var(--line);font-size:12px;color:var(--paper-3);position:relative}
+.df-band:last-child{border-bottom:none}
+.df-band .br{font-family:var(--sans);font-size:11.5px;color:var(--paper-3);letter-spacing:.01em;white-space:nowrap}
+.df-band .bn{color:var(--paper-2)}
+.df-band .ba{text-align:right;font-size:11.5px;white-space:nowrap;color:var(--paper-3)}
+.df-band.on{background:rgba(200,164,92,.10)}
+.df-band.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold)}
+.df-band.on .br,.df-band.on .bn{color:var(--paper);font-weight:600}
+.df-band.on .ba{font-weight:700}
+.df-band.on.tone-buy .ba{color:#D4553F}
+.df-band.on.tone-add .ba{color:#D98A5A}
+.df-band.on.tone-hold .ba{color:var(--gold)}
+.df-band.on.tone-cut .ba{color:#8FA3B5}
+.df-band.on.tone-stop .ba{color:#6B7C8C}
+.df-band.todo{color:var(--paper-3);font-size:12px}
+/* 综合评分区 */
+.dash-final{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-2)}
+.dash-final .fn-hd{font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.02em}
+.dash-final .fn-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:10px}
+.dash-final .fn-big{font-family:var(--serif);font-size:38px;font-weight:700;line-height:1;color:var(--gold)}
+.dash-final .fn-big .den{font-size:15px;color:var(--paper-3);font-weight:400}
+.dash-final .fn-band{text-align:right;font-family:var(--serif);font-size:18px;font-weight:700}
+.dash-final .fn-conf{margin-top:12px;font-size:12px;color:var(--paper-2);line-height:1.6}
+.dash-final .fn-ma{margin-top:8px;font-size:11.5px;color:var(--paper-3);line-height:1.6}
+/* 建议倍数（视觉焦点，细线框非实心） */
+.dash-mult{margin-top:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border:1px solid var(--line-2)}
+.dash-mult .lbl{font-size:13px;color:var(--paper)}
+.dash-mult .lbl .sub{display:block;font-size:11px;color:var(--paper-3);margin-top:4px}
+.dash-mult .num{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--gold);white-space:nowrap}
 .dash-exit{margin-top:16px;padding:12px 14px;background:var(--ink-900);border-left:2px solid var(--up);font-size:13px;line-height:1.6;color:var(--paper)}
+.dash-formula{margin-top:16px;padding:12px 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--paper-2);line-height:1.6}
+.dash-note{margin-top:8px;font-size:11px;color:var(--paper-3);line-height:1.55}
 .dash-todo{margin-top:18px;padding:24px 0;border-top:1px solid var(--line);text-align:center;color:var(--paper-3);font-size:13px;line-height:1.6}
-.dash-note{margin-top:14px;font-size:12px;color:var(--paper-3);line-height:1.5}
 
 /* ---------- 计算器 ---------- */
 .seg{display:flex;gap:26px;margin:24px var(--pad) 0;border-bottom:1px solid var(--line)}
@@ -1087,20 +1117,21 @@ function renderSent(){
 }
 
 /* ============ 五维情绪仪表盘渲染 ============ */
-/* 综合评分 → 档位（越高越该加仓） */
+/* 档位与倍数：优先用服务端下发值；此处仅作前端兜底/校验，口径与 server.py 一致 */
 var DASH_BANDS = [
-  {min:80, name:"恐慌情绪区", color:"#D4553F", action:"市场低迷、波动偏高，定投加倍，积累廉价筹码"},
-  {min:60, name:"中性偏恐慌", color:"#D98A5A", action:"情绪偏冷，适度加大定投节奏"},
-  {min:40, name:"中性",       color:"#C8A45C", action:"情绪中性，按基准定投、均衡配置"},
-  {min:20, name:"中性偏贪婪", color:"#5C7C93", action:"情绪偏热，减少定投、保留弹药"},
-  {min:-1e9,name:"贪婪过热区", color:"#3E6FB0", action:"市场过热，暂停新增、分批止盈兑现"}
+  {min:80, name:"恐慌重仓区", color:"#D4553F"},
+  {min:65, name:"恐慌加仓区", color:"#D98A5A"},
+  {min:50, name:"积极加仓区", color:"#D9A54C"},
+  {min:35, name:"中性均衡区", color:"#C8A45C"},
+  {min:20, name:"谨慎减仓区", color:"#5C7C93"},
+  {min:-1e9,name:"过热止盈区", color:"#3E6FB0"}
 ];
-var MULT_POINTS = [[10,0.3],[25,0.5],[40,1.0],[55,1.5],[70,2.0],[85,3.0]];
+var MULT_POINTS = [[10,0.3],[25,0.5],[40,1.0],[55,1.3],[65,1.5],[80,2.0],[90,2.5],[100,3.0]];
 function dashBandOf(score){
   for(var i=0;i<DASH_BANDS.length;i++) if(score >= DASH_BANDS[i].min) return DASH_BANDS[i];
   return DASH_BANDS[DASH_BANDS.length-1];
 }
-/* 连续倍数分段线性插值（前端兜底/校验，与服务端 server.py:multiplier_of 一致） */
+/* 连续倍数分段线性插值（前端兜底，与服务端 server.py:multiplier_of 一致） */
 function multOf(score){
   var s = Math.max(MULT_POINTS[0][0], Math.min(MULT_POINTS[MULT_POINTS.length-1][0], score));
   for(var i=0;i<MULT_POINTS.length-1;i++){
@@ -1109,36 +1140,36 @@ function multOf(score){
   }
   return MULT_POINTS[MULT_POINTS.length-1][1];
 }
-/* 因子卡：小标题 + 权重角标 + 数值大字 + 五档细条 + 档位动作小字 */
-function dashFactorCard(title, weightTag, f, type){
-  var h = '<div class="dash-fcard">';
-  h += '<div class="fh"><span class="ft">' + title + '</span><span class="fw">' + esc(weightTag) + '</span></div>';
-  if(!f){
-    h += '<div class="fv" style="font-size:15px;font-family:var(--sans);color:var(--paper-3)">待连接</div>';
-    h += '<div class="fk">因子数据缺失，已从评分中剔除</div>';
-    return h + dashMiniBand(null) + '</div>';
-  }
-  var sc = (typeof f.score === "number" && isFinite(f.score)) ? f.score : null;
-  h += '<div class="fv num">' + (sc !== null ? sc.toFixed(1) : "—") + '<span class="u">/100</span></div>';
-  var k = "";
-  if(type === "f1") k = "ERP " + (f.erp != null ? f.erp.toFixed(2) + "%" : "—") + " · 分位 " + (f.erpPct != null ? f.erpPct + "%" : "—");
-  else if(type === "f2") k = "距高点 " + (f.dd != null ? f.dd.toFixed(2) + "%" : "—") + " · " + (f.maBelow ? "处 200DMA 下方" : "处 200DMA 上方");
-  else if(type === "f3") k = "VIX/VXN " + (f.vix != null ? f.vix.toFixed(2) : "—") + " · z " + (f.z != null ? f.z.toFixed(2) : "—");
-  h += '<div class="fk">' + esc(k) + '</div>';
-  h += dashMiniBand(sc);
-  if(type === "f1" && f.band) h += '<div class="fact">' + esc(f.band + " · " + (f.action || "")) + '</div>';
-  if(type === "f2") h += '<div class="fact">' + esc(f.maBelow ? "跌破均线 → 释放加仓弹性" : "站上均线 → 增长动能确认") + '</div>';
-  if(type === "f3") h += '<div class="fact">' + esc(f.pullback ? "恐慌回落后确认 · 满额加仓信号" : "恐慌突升未回落 · 部分加分") + '</div>';
-  return h + '</div>';
+/* FGI 数值 → 中文档（辅助标签用） */
+function fgiLabel(v){
+  if(v==null) return "—";
+  return v<25?"极度恐惧":v<45?"恐惧":v<55?"中性":v<75?"贪婪":"极度贪婪";
 }
-/* 五档细条 + 指针（分数 0–100 → 位置，越高越靠暖色端） */
-function dashMiniBand(score){
-  var colors = ["#3E6FB0","#5C7C93","#C8A45C","#D98A5A","#D4553F"];
-  var segs = "";
-  for(var i=0;i<5;i++) segs += '<div class="s-seg" style="background:' + colors[i] + '"></div>';
-  var mark = score !== null ? '<div class="s-mark" style="left:' + Math.max(0,Math.min(100,score)).toFixed(2) + '%"></div>'
-                            : '<div class="s-mark todo"></div>';
-  return '<div class="s-band"><div class="s-segs">' + segs + '</div>' + mark + '</div>';
+/* 单个因子卡：标题 + 权重 + 数值/评分 + 说明 + 完整分档区间表 */
+function dashFactorCard(f){
+  var h = '<div class="dash-factor">';
+  if(!f){
+    h += '<div class="df-hd"><span class="df-label">因子</span><span class="df-weight">待连接</span></div>' +
+         '<div class="df-body"><div class="df-val" style="font-size:15px;color:var(--paper-3)">数据缺失，已从评分中剔除</div></div></div>';
+    return h;
+  }
+  h += '<div class="df-hd"><span class="df-label">' + esc(f.label) + '</span>' +
+       '<span class="df-weight">' + esc(f.tag) + ' · ' + f.weight + '%</span></div>';
+  h += '<div class="df-body">';
+  h += '<div class="df-valrow"><span class="df-val num">' + esc(f.display) + '</span>' +
+       '<span class="df-score"><b class="num">' + (f.score!=null?f.score.toFixed(1):"—") + '</b> /100</span></div>';
+  if(f.note) h += '<div class="df-note">' + esc(f.note) + '</div>';
+  h += '<div class="df-bands">';
+  for(var i=0;i<f.bands.length;i++){
+    var b = f.bands[i];
+    var on = (i === f.active);
+    h += '<div class="df-band' + (on?' on tone-' + b.tone:'') + '">' +
+         '<span class="br num">' + esc(b.range) + '</span>' +
+         '<span class="bn">' + esc(b.name) + '</span>' +
+         '<span class="ba">' + esc(b.action) + '</span></div>';
+  }
+  h += '</div></div></div>';
+  return h;
 }
 function renderDashboard(){
   var el = document.getElementById("dashBlock");
@@ -1153,63 +1184,65 @@ function renderDashboard(){
              '<span class="sent-date num">' + (d ? esc(d.date) : "") + '</span></div>';
   if(!d){
     el.innerHTML = '<div class="dash-card">' + head + tabs +
-      '<div class="dash-todo">仪表盘数据待连接 · 连接数据源后自动显示三因子评分、定投倍数与止盈提示</div></div>';
+      '<div class="dash-todo">仪表盘数据待连接 · 连接数据源后自动显示五因子评分、分档区间与定投倍数</div></div>';
     return;
   }
-  var html = '<div class="dash-card">' + head + tabs;
-  var upd = fmtUpdate(dashLive && dashLive.ts);
-  var srcShort = String(dashLive.source || "—").split("（")[0].split("·")[0].trim(); /* 精简展示，完整口径见 JSON */
-  html += '<div class="dash-meta"><span>数据源 · ' + esc(srcShort) + '</span>' +
-          '<span>' + (upd ? "更新于 " + esc(upd) : "") + '</span></div>';
 
-  /* 因子卡 2×2：估值锚 / 趋势维 / 情绪维 / 辅助气泡 */
-  html += '<div class="dash-grid">';
-  html += dashFactorCard("估值锚", "35%", d.f1, "f1");
-  html += dashFactorCard("趋势维", "35%", d.f2, "f2");
-  html += dashFactorCard("情绪维", "30%", d.f3, "f3");
-  /* 第四卡：辅助气泡（FGI / 市场广度，不计权） */
-  html += '<div class="dash-fcard"><div class="fh"><span class="ft">辅助确认</span><span class="fw">不计权</span></div>';
-  var aux = [];
-  if(d.f3 && d.f3.fgi != null){ var fg = d.f3.fgi; aux.push("FGI " + fg + "（" + (fg < 25 ? "极度恐惧" : fg < 45 ? "恐惧" : fg < 55 ? "中性" : fg < 75 ? "贪婪" : "极度贪婪") + "）"); }
-  if(d.f2 && d.f2.breadth != null) aux.push("广度 " + d.f2.breadth + "%");
-  if(aux.length) html += '<div class="fv" style="font-size:16px;font-family:var(--sans);line-height:1.4">' + esc(aux.join("　·　")) + '</div>';
-  else html += '<div class="fv" style="font-size:15px;font-family:var(--sans);color:var(--paper-3)">暂无辅助数据</div>';
-  html += '<div class="fk">FGI 与市场广度仅作定性参考，不计入综合评分</div></div>';
+  var upd = fmtUpdate(dashLive && dashLive.ts);
+  var idx = d.index || {};
+  var meta = d.meta || {};
+  var html = '<div class="dash-card">' + head + tabs;
+
+  /* 报头：标题 + 副标题 + 三标签 */
+  html += '<div class="dash-hero">';
+  html += '<div class="dh-title"><em>' + esc(idx.name || "—") + '</em> · 五维定投情绪仪表盘日报</div>';
+  html += '<div class="dh-sub">五因子非等权架构 / 估值·利率锚 / 趋势广度 / 情绪波动</div>';
+  html += '<div class="dh-tags">';
+  html += '<span class="dh-tag">' + esc(d.date) + ' 基准 · 美股收盘</span>';
+  html += '<span class="dh-tag">US10Y <b class="num">' + (meta.ust10y!=null?meta.ust10y.toFixed(2):"—") + '%</b></span>';
+  html += '<span class="dh-tag">FGI <b class="num">' + (meta.fgi!=null?meta.fgi.toFixed(0):"—") + '</b> · ' +
+          esc(fgiLabel(meta.fgi)) + '</span>';
+  html += '</div></div>';
+
+  /* 主卡：指数名 + ticker + 收盘 */
+  var chg = idx.changePct;
+  var chgCls = (chg!=null && chg<0) ? "down" : "up";
+  html += '<div class="dash-panel"><div class="dp-top">' +
+          '<span class="dp-name">' + esc(idx.name || "—") + ' · 定投情绪仪表盘</span>' +
+          '<span class="dp-close num">' + (idx.close!=null?Number(idx.close).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"—") +
+          (chg!=null?'<span class="pct ' + chgCls + '">' + (chg>=0?"+":"") + chg.toFixed(2) + '%</span>':'') + '</span>' +
+          '</div><div class="dp-tick">' + esc(idx.ticker || "—") + '</div></div>';
+
+  /* 五个因子卡，每卡带完整分档表 + 当前档高亮 */
+  html += dashFactorCard(d.f1) + dashFactorCard(d.f2) + dashFactorCard(d.f3) +
+          dashFactorCard(d.f4) + dashFactorCard(d.f5);
+
+  /* 综合评分区 */
+  var comp = d.composite;
+  var band = d.band || (comp != null ? dashBandOf(comp) : null);
+  var bandColor = band ? band.color : "var(--paper-3)";
+  html += '<div class="dash-final"><div class="fn-hd">三支柱加权综合评分</div>';
+  html += '<div class="fn-row"><div class="fn-big num">' + (comp != null ? comp.toFixed(2) : "—") + '<span class="den"> /100</span></div>' +
+          '<div class="fn-band" style="color:' + bandColor + '">' + (band ? esc(band.name) : "待连接") + '</div></div>';
+  if(d.confidence) html += '<div class="fn-conf">信号置信度 · ' + esc(d.confidence) + '</div>';
+  if(d.maNote) html += '<div class="fn-ma">' + esc(d.maNote) + '</div>';
+  if(d.maClamp) html += '<div class="fn-ma">' + esc(d.maClamp) + '</div>';
   html += '</div>';
 
-  /* 三因子贡献条 */
-  if(d.weights && Object.keys(d.weights).length){
-    html += '<div class="dash-contrib"><div class="ch">三因子权重（缺失因子剔除后重归一化）</div><div class="dash-cbar">';
-    var wc = [["f1","估值","#C8A45C"],["f2","趋势","#5C7C93"],["f3","情绪","#D4553F"]];
-    for(var wi=0;wi<wc.length;wi++){
-      var wv = d.weights[wc[wi][0]];
-      if(wv != null) html += '<div class="dash-cseg" style="width:' + (wv*100).toFixed(2) + '%;background:' + wc[wi][2] + '" title="' + wc[wi][1] + ' ' + (wv*100).toFixed(0) + '%"></div>';
-    }
-    html += '</div><div class="dash-clegend">';
-    for(var wl=0;wl<wc.length;wl++){
-      var wvl = d.weights[wc[wl][0]];
-      if(wvl != null) html += '<span><i style="background:' + wc[wl][2] + '"></i>' + wc[wl][1] + ' ' + (wvl*100).toFixed(0) + '%</span>';
-    }
-    html += '</div></div>';
-  }
-
-  /* 综合评分 + 档位 + 连续天数 */
-  var comp = d.composite;
-  var band = comp != null ? dashBandOf(comp) : null;
-  html += '<div class="dash-score"><div class="big num">' + (comp != null ? comp.toFixed(2) : "—") + '<span class="den"> /100</span></div>' +
-          '<div class="info"><div class="band" style="color:' + (band ? band.color : "var(--paper-3)") + '">' + (band ? esc(band.name) : "待连接") + '</div>' +
-          '<div class="streak">' + (band && d.streak ? "已连续 " + d.streak + " 个交易日维持" + esc(band.name) : "—") + '</div></div></div>';
-
-  /* 定投倍数（视觉焦点，细线框、不用实心按钮） */
+  /* 建议倍数（视觉焦点，细线框） */
   var mult = d.multiplier != null ? d.multiplier : (comp != null ? multOf(comp) : null);
-  html += '<div class="dash-mult"><div><div class="lbl">建议定投倍数</div>' +
-          '<div class="base">基准 1.00x · Missing ' + (d.missing ? d.missing.length : 0) + ' 项已剔除</div></div>' +
+  html += '<div class="dash-mult"><div class="lbl">建议定投倍数' +
+          '<span class="sub">' + (band ? esc(band.name) + ' · ' : '') + '基准定投倍数系数' +
+          (d.missing && d.missing.length ? ' · ' + d.missing.length + ' 项缺失已剔除' : '') + '</span></div>' +
           '<div class="num">' + (mult != null ? mult.toFixed(2) + "x" : "—") + '</div></div>';
 
   /* 止盈提示（仅高估区出现） */
   if(d.exitHint) html += '<div class="dash-exit">' + esc(d.exitHint) + '</div>';
 
-  html += '<p class="dash-note">仪表盘为定投节奏调节工具，评分与倍数仅供参考，不构成投资建议。</p>';
+  /* 评分公式 + 免责 */
+  if(d.formula) html += '<div class="dash-formula">' + esc(d.formula) + '</div>';
+  if(d.disclaimer) html += '<div class="dash-note">' + esc(d.disclaimer) + '</div>';
+  if(upd) html += '<div class="dash-note">更新于 ' + esc(upd) + '</div>';
   html += '</div>';
   el.innerHTML = html;
 }

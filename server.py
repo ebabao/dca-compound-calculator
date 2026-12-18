@@ -3,22 +3,23 @@
 """
 市场情绪数据源服务
 ==================
-为「定投复利计算器」提供 VIX / VXN 恐慌指数的真实数据接口。
+为「定投复利计算器」提供 VIX / VXN 恐慌指数的真实数据接口，
+以及「五维定投情绪仪表盘」的五因子真实数据（复刻参考图日报结构）。
 
-数据源：Yahoo Finance 公开 chart 接口（^VIX 标普500波动率 / ^VXN 纳指100波动率）
+数据源：Yahoo Finance 公开 chart 接口（^VIX/^VXN/^NDX/^SPX/^TNX）、
+        CNN Fear & Greed、Finviz（%above 200DMA 市场宽度）、Wind MCP 校准 PE 锚点。
 接口：
   GET /api/sentiment          —— 返回纳指100(VXN)与标普500(VIX)的情绪数据
   GET /api/sentiment?symbol=^VIX —— 只取单个指数
+  GET /api/dashboard          —— 实时构建五因子仪表盘数据（本地调试）
   GET /api/health             —— 健康检查（含缓存状态）
+  GET /api/refresh            —— 强制刷新情绪缓存
 
-计算口径（全部基于 Yahoo 日线收盘序列）：
-  - 当前值 = 最新一个交易日收盘
-  - 较上一交易日 = 当前 - 上一交易日收盘，含点数与百分比
-  - 十年分位 = 当前值在过去十年全部日线样本中的百分位（0-100，越高越"贵"/越慌）
-  - 近1年分位 / 近3年分位 = 同理，取最近 252 / 756 个交易日样本
-  - "比过去十年 X% 的时间都低" = 100 - 十年分位（当前值高于过去十年 X% 的时间）
-  - 五档判定：按 VIX 绝对水平划分（数值越高越恐慌）
-      0-15 极度乐观 / 15-20 偏乐观 / 20-25 正常 / 25-30 谨慎 / 30+ 恐慌
+计算口径（全部基于真实数据，绝不编造）：
+  - 情绪：当前值 = 最新交易日收盘；分位 = 当前值在过去 N 年日线样本中的百分位。
+  - 仪表盘：五因子 PE(35%) / DD(20%) / VIX-VXN(15%) / FGI(15%) / MB(15%)，
+    每因子输出 0–100 分、完整分档区间表与当前档；综合评分按五因子加权，
+    缺失因子剔除后重归一化；倍数用分段线性连续插值。
 
 运行：
   pip install fastapi uvicorn requests
@@ -31,6 +32,7 @@
 
 import json
 import math
+import re
 import time
 from datetime import datetime, timezone, timedelta
 
@@ -208,39 +210,173 @@ def refresh():
 
 
 # ==============================================================================
-# 五维定投情绪仪表盘（三正交因子）
+# 五维定投情绪仪表盘（复刻参考图：PE / DD / VIX-VXN / FGI / MB 五因子）
 # ------------------------------------------------------------------------------
-# 五维去重为三因子：F1 估值锚 / F2 趋势维 / F3 情绪维。
-# 数据策略（混合方案）：
-#   - PE(TTM) 为慢变量，用 Wind MCP 校准锚点（2026-12-17），定期人工校准；
-#   - UST10Y / 指数K线 / VIX-VXN 为快变量，用 Yahoo 公开源实时更新；
-#   - FGI（CNN）与市场广度仅作辅助气泡，不计入评分，缺失即隐藏。
-# 全部基于真实数据或真实校准锚点，任何因子缺失则剔除并重归一化，绝不编造。
+# 复刻参考图「纳斯达克100 / 标普500 · 五维定投情绪仪表盘日报」的信息结构与分档，
+# 权重对齐参考图：估值利率锚 35% / 趋势回顾 DD 20% / 波动率 15% / 市场情绪 FGI 15% / 市场广度 MB 15%。
+# 每因子输出 0–100 分 + 完整分档区间表（含当前档），综合评分按五因子加权，
+# 缺失因子剔除后对存在因子重归一化；倍数用分段线性连续插值，绝不编造。
+# 数据策略（混合）：PE 用 Wind MCP 校准锚点（慢变量）；指数K线/波动率/UST10Y 用 Yahoo；
+# FGI 用 CNN 公开接口；MB 用 Finviz 真实 %above 200DMA。
 # ==============================================================================
 
-PE_ANCHOR = {"nasdaq": 24.25, "sp": 21.46}          # Wind MCP get_index_fundamentals 2026-12-17 校准
+PE_ANCHOR = {"nasdaq": 24.25, "sp": 21.46}          # Wind MCP get_index_fundamentals 校准
 PE_ANCHOR_NOTE = "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量"
-UST10Y_ANCHOR = 4.99                                # Wind EDB G0000891 2026-12-17；^TNX 实测 4.97 同量级，直接作百分比
+UST10Y_ANCHOR = 4.99                                # Wind EDB G0000891；^TNX 实测同量级
 IDX_SYMBOL = {"nasdaq": "^NDX", "sp": "^SPX"}
 VOL_SYMBOL = {"nasdaq": "^VXN", "sp": "^VIX"}
-W_BASE = [0.35, 0.35, 0.30]                         # F1/F2/F3 基准权重
-LAMBDA = 0.5                                        # 向等权收缩系数
-MULT_POINTS = [(10, 0.3), (25, 0.5), (40, 1.0), (55, 1.5), (70, 2.0), (85, 3.0)]
-DASH_BANDS = [
-    (80,  "恐慌情绪区",   "#D4553F", "市场低迷、波动偏高，定投加倍，积累廉价筹码"),
-    (60,  "中性偏恐慌",   "#D98A5A", "情绪偏冷，适度加大定投节奏"),
-    (40,  "中性",         "#C8A45C", "情绪中性，按基准定投、均衡配置"),
-    (20,  "中性偏贪婪",   "#5C7C93", "情绪偏热，减少定投、保留弹药"),
-    (-1e9,"贪婪过热区",   "#3E6FB0", "市场过热，暂停新增、分批止盈兑现"),
-]
-F1_BANDS = [(80, "显著低估", "加倍"), (60, "合理偏低", "正常偏加"), (40, "合理中枢", "正常"),
-            (20, "偏高/警惕", "减量"), (-1e9, "极度泡沫", "暂停/减仓")]
+IDX_META = {
+    "nasdaq": {"name": "纳斯达克100", "ticker": "QQQM / NDX", "mbIndex": "$$NDTH"},
+    "sp":     {"name": "标普500",     "ticker": "VOO / SPX",  "mbIndex": "$$S5TH"},
+}
 FGI_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
-_fgi_cache = {"value": None, "ts": 0}
+FINVIZ_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
+FINVIZ_SCREENER = "https://finviz.com/screener.ashx?v=111&f={f}"
+
+# 五因子基准权重（复刻参考图，合计 100%）
+W_FIVE = {"f1": 0.35, "f2": 0.20, "f3": 0.15, "f4": 0.15, "f5": 0.15}
+
+# 综合评分档位（复刻参考图语义：分越高越恐慌/越该加仓）
+DASH_BANDS = [
+    (80,  "恐慌重仓区", "#D4553F", "市场极度恐慌，重仓买入，积累廉价筹码"),
+    (65,  "恐慌加仓区", "#D98A5A", "市场恐慌，加大定投，积累廉价筹码"),
+    (50,  "积极加仓区", "#D9A54C", "情绪偏冷，积极加仓，稳步增持"),
+    (35,  "中性均衡区", "#C8A45C", "情绪中性，按基准定投、均衡配置"),
+    (20,  "谨慎减仓区", "#5C7C93", "情绪偏热，减少定投、保留弹药"),
+    (-1e9,"过热止盈区", "#3E6FB0", "市场过热，暂停新增、分批止盈兑现"),
+]
+# 分段线性连续倍数（贴合参考图：65→1.5x，80→2x，越高越加）
+MULT_POINTS = [(10, 0.3), (25, 0.5), (40, 1.0), (55, 1.3), (65, 1.5),
+               (80, 2.0), (90, 2.5), (100, 3.0)]
+FORMULA = "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)"
+MA_CLAMP = "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x"
+
+# 分档区间表：完全复刻参考图。每项 {range,name,action,tone,lo,hi}
+#   tone: buy(深加仓) / add(加仓) / hold(正常) / cut(减量) / stop(暂停)
+#   lo/hi: 判定当前值落入哪档的区间（lo <= value < hi）；仅服务端用，不展示。
+#   DD 展示顺序为"高位→深坑"（value 由高到低），其余因子为 value 由低到高。
+_B = lambda rng, name, action, tone, lo, hi: {"range": rng, "name": name, "action": action,
+                                              "tone": tone, "lo": lo, "hi": hi}
+BANDS = {
+    "nasdaq": {
+        "f1": [  # PE 市盈率(TTM) — 纳指阈值
+            _B("< 20",   "显著低估", "加倍 2.0x",   "buy",  -1e9, 20),
+            _B("20~28",  "合理偏低", "正常 1.0x",   "hold", 20, 28),
+            _B("28~35",  "合理偏高", "正常 1.0x",   "hold", 28, 35),
+            _B("35~40",  "高估/警惕","减量 0.5x",   "cut",  35, 40),
+            _B("> 40",   "极度泡沫", "暂停定投",     "stop", 40, 1e9),
+        ],
+        "f2": [  # DD 历史高点回撤 — 纳指阈值（展示：高位→深坑）
+            _B("0 ~ -5%",     "高位缓势",      "正常 1.0x", "hold", -5, 1e9),
+            _B("-5% ~ -10%",  "常规回调",      "正常 1.0x", "hold", -10, -5),
+            _B("-10% ~ -20%", "深度回调·黄金区","加仓 2.0x", "buy",  -20, -10),
+            _B("-20% ~ -30%", "熊市深坑",      "重仓 3.0x", "buy",  -30, -20),
+            _B("≤ -30%",      "极端坑",        "满仓 3.0x", "buy",  -1e9, -30),
+        ],
+        "f3": [  # VXN 恐慌指数 — 纳指阈值
+            _B("< 15",  "低波动·警惕泡沫", "减量 0.5x", "cut",  -1e9, 15),
+            _B("15~20", "偏低波动",        "正常 1.0x", "hold", 15, 20),
+            _B("20~25", "正常波动",        "正常 1.0x", "hold", 20, 25),
+            _B("25~30", "恐慌上升",        "加仓 1.5x", "add",  25, 30),
+            _B("30~35", "高恐慌",          "加仓 2.0x", "buy",  30, 35),
+            _B("≥ 35",  "极端恐慌",        "重仓 2.0x", "buy",  35, 1e9),
+        ],
+        "f5": [  # MB 市场广度 — 纳指阈值
+            _B("< 25%",   "极端冰点", "重仓 2.0x", "buy",  -1e9, 25),
+            _B("25%~45%", "广度走弱", "加仓 1.5x", "add",  25, 45),
+            _B("45%~65%", "健康均衡", "正常 1.0x", "hold", 45, 65),
+            _B("65%~80%", "强势扩散", "正常 1.0x", "hold", 65, 80),
+            _B("> 80%",   "广度过热", "减量 0.5x", "cut",  80, 1e9),
+        ],
+    },
+    "sp": {
+        "f1": [  # PE 市盈率(TTM) — 标普阈值
+            _B("< 17",  "显著低估", "加仓 2.0x",   "buy",  -1e9, 17),
+            _B("17~22", "合理低估", "加仓 1.5x",   "add",  17, 22),
+            _B("22~26", "合理中枢", "正常 1.0x",   "hold", 22, 26),
+            _B("26~30", "偏高/警惕","减量 0.5x",   "cut",  26, 30),
+            _B("> 30",  "极度泡沫", "暂停定投",     "stop", 30, 1e9),
+        ],
+        "f2": [  # DD 历史高点回撤 — 标普阈值（展示：高位→深坑）
+            _B("0 ~ -3%",    "高位缓势",   "正常 1.0x", "hold", -3, 1e9),
+            _B("-3% ~ -8%",  "常规回调",   "正常 1.0x", "hold", -8, -3),
+            _B("-8% ~ -15%", "技术性回调区","加仓 1.5x", "add",  -15, -8),
+            _B("-15% ~ -22%","深度回调",   "加仓 2.0x", "buy",  -22, -15),
+            _B("≤ -22%",     "熊市坑",     "重仓 2.5x", "buy",  -1e9, -22),
+        ],
+        "f3": [  # VIX 恐慌指数 — 标普阈值
+            _B("< 13",  "低波动·警惕泡沫", "减量 0.5x", "cut",  -1e9, 13),
+            _B("13~17", "偏低波动",        "正常 1.0x", "hold", 13, 17),
+            _B("17~21", "正常波动",        "正常 1.0x", "hold", 17, 21),
+            _B("21~26", "恐慌上升",        "加仓 1.5x", "add",  21, 26),
+            _B("26~32", "高恐慌",          "加仓 2.0x", "buy",  26, 32),
+            _B("≥ 32",  "极端恐慌",        "重仓 2.0x", "buy",  32, 1e9),
+        ],
+        "f5": [  # MB 市场广度 — 标普阈值
+            _B("< 30%",   "极端冰点", "重仓 2.0x", "buy",  -1e9, 30),
+            _B("30%~50%", "广度走弱", "加仓 1.5x", "add",  30, 50),
+            _B("50%~70%", "健康均衡", "正常 1.0x", "hold", 50, 70),
+            _B("70%~85%", "强势扩散", "正常 1.0x", "hold", 70, 85),
+            _B("> 85%",   "广度过热", "减量 0.5x", "cut",  85, 1e9),
+        ],
+    },
+}
+# FGI 分档（两指数相同）
+BANDS_FGI = [
+    _B("0~25",   "极度恐惧", "加仓 2.0x", "buy",  -1e9, 25),
+    _B("25~40",  "恐惧",     "加仓 1.5x", "add",  25, 40),
+    _B("40~55",  "中性",     "正常 1.0x", "hold", 40, 55),
+    _B("55~75",  "贪婪",     "减量 0.5x", "cut",  55, 75),
+    _B("75~100", "极度贪婪", "暂停定投",   "stop", 75, 1e9),
+]
+
+# score 映射锚点：[(value, score), ...]，按 value 升序；越高分=越该加仓。
+# 通过分段线性插值把真实 value 映射到 0–100，方向与分档动作一致。
+SCORE_ANCHORS = {
+    "nasdaq": {
+        "f1": [(15, 95), (20, 82), (28, 52), (35, 30), (40, 15), (50, 3)],
+        "f2": [(-30, 99), (-20, 93), (-16, 86), (-10, 66), (-5, 40), (0, 22)],
+        "f3": [(10, 5), (15, 15), (20, 32), (25, 50), (30, 72), (35, 88), (45, 98)],
+        "f5": [(0, 98), (25, 86), (45, 66), (65, 46), (80, 28), (100, 8)],
+    },
+    "sp": {
+        "f1": [(12, 95), (17, 82), (22, 55), (26, 38), (30, 18), (42, 3)],
+        "f2": [(-22, 97), (-15, 88), (-11, 76), (-8, 66), (-3, 40), (0, 22)],
+        "f3": [(10, 5), (13, 15), (17, 32), (21, 50), (26, 72), (32, 88), (45, 98)],
+        "f5": [(0, 98), (25, 86), (45, 66), (65, 46), (80, 28), (100, 8)],
+    },
+}
+SCORE_ANCHORS_FGI = [(0, 98), (25, 82), (40, 62), (55, 45), (75, 25), (100, 6)]
 
 
 def clamp(x, lo, hi):
     return max(lo, min(hi, x))
+
+
+def score_from(value, anchors):
+    """按锚点分段线性插值，把真实 value 映射为 0–100 分（越高越该加仓）。"""
+    if value is None:
+        return None
+    if value <= anchors[0][0]:
+        return round(anchors[0][1], 2)
+    for i in range(len(anchors) - 1):
+        x0, y0 = anchors[i]
+        x1, y1 = anchors[i + 1]
+        if value <= x1:
+            if x1 == x0:
+                return round(y1, 2)
+            return round(y0 + (y1 - y0) * (value - x0) / (x1 - x0), 2)
+    return round(anchors[-1][1], 2)
+
+
+def active_of(value, bands):
+    """返回当前值落入分档表的索引；未命中返回 None。"""
+    if value is None:
+        return None
+    for i, b in enumerate(bands):
+        if b["lo"] <= value < b["hi"]:
+            return i
+    return None
 
 
 def dash_band(score):
@@ -248,13 +384,6 @@ def dash_band(score):
         if score >= lo:
             return {"name": name, "color": color, "action": action}
     return {"name": DASH_BANDS[-1][1], "color": DASH_BANDS[-1][2], "action": DASH_BANDS[-1][3]}
-
-
-def f1_band(pct):
-    for lo, name, action in F1_BANDS:
-        if pct >= lo:
-            return {"name": name, "action": action}
-    return {"name": F1_BANDS[-1][1], "action": F1_BANDS[-1][2]}
 
 
 def multiplier_of(score):
@@ -270,94 +399,47 @@ def multiplier_of(score):
     return round(MULT_POINTS[-1][1], 2)
 
 
+_fgi_cache = {"value": None, "ts": 0}
+
+
 def fetch_fgi():
-    """CNN 恐惧贪婪指数（辅助气泡，非 MCP）。失败返回 None，不编造。"""
+    """CNN 恐惧贪婪指数。失败返回 None，不编造；重试上限 MAX_RETRY 次。"""
     now = time.time()
     if _fgi_cache["value"] is not None and now - _fgi_cache["ts"] < 3600:
         return _fgi_cache["value"]
-    try:
-        r = requests.get(FGI_URL, headers=UA, timeout=12)
+    for attempt in range(MAX_RETRY + 1):
+        try:
+            r = requests.get(FGI_URL, headers=UA, timeout=12)
+            r.raise_for_status()
+            score = r.json().get("fear_and_greed", {}).get("score")
+            v = round(float(score), 2) if score is not None else None
+            if v is not None:
+                _fgi_cache.update(value=v, ts=now)
+                return v
+        except Exception:
+            pass
+        if attempt < MAX_RETRY:
+            time.sleep(0.8 * (attempt + 1))
+    return _fgi_cache["value"]
+
+
+def fetch_breadth():
+    """Finviz 真实 %above 200DMA 市场宽度。返回 {nasdaq, sp}，失败返回 None，绝不编造。"""
+    def cnt(f):
+        r = requests.get(FINVIZ_SCREENER.format(f=f), headers=FINVIZ_UA, timeout=12)
         r.raise_for_status()
-        score = r.json().get("fear_and_greed", {}).get("score")
-        v = round(float(score), 2) if score is not None else None
-        if v is not None:
-            _fgi_cache.update(value=v, ts=now)
-        return v
+        m = re.search(r"#1 / ([0-9,]+) Total", r.text)
+        return int(m.group(1).replace(",", "")) if m else None
+    out = {}
+    try:
+        for key, idx in (("nasdaq", "idx_ndx"), ("sp", "idx_sp500")):
+            tot = cnt(idx)
+            above = cnt(idx + ",ta_sma200_pa")
+            if tot and above is not None and above <= tot:
+                out[key] = round(above / tot * 100, 2)
     except Exception:
-        return _fgi_cache["value"]
-
-
-def f_valuation(pe, ust_series, ust_cur):
-    """F1：ERP = 盈利收益率 − UST10Y；用当前盈利收益率锚定的 ERP 历史序列取分位。"""
-    if not pe or pe <= 0 or not ust_series:
-        return None
-    ey = 100.0 / pe
-    erp_series = [ey - u for u in ust_series]
-    erp_cur = ey - ust_cur
-    pct = pct_rank(erp_series, erp_cur)
-    if pct is None:
-        return None
-    band = f1_band(pct)
-    return {"pe": pe, "ey": round(ey, 2), "erp": round(erp_cur, 2),
-            "erpPct": pct, "score": pct, "band": band["name"], "action": band["action"]}
-
-
-def f_trend(closes):
-    """F2：回撤分位 + 200DMA 偏离，两项等权；广度降为辅助气泡不计权。"""
-    if not closes or len(closes) < 210:
-        return None
-    cur = closes[-1]
-    win = closes[-252:] if len(closes) >= 252 else closes
-    hi52 = max(win)
-    dd = cur / hi52 - 1 if hi52 else 0.0
-    # 历史回撤序列（滚动 252 日高点），当前回撤越深 → 分位越高
-    dd_series = []
-    for i in range(251, len(closes)):
-        m = max(closes[i - 251:i + 1])
-        if m:
-            dd_series.append(closes[i] / m - 1)
-    s_dd = round(100 - pct_rank(dd_series, dd), 2) if dd_series else round(clamp(-dd / 0.30 * 100, 0, 100), 2)
-    ma200 = sum(closes[-200:]) / 200.0
-    dev = cur / ma200 - 1 if ma200 else 0.0
-    s_ma = round(clamp(50 - dev * 250, 0, 100), 2)   # 均线下方偏离越大分越高
-    score = round((s_dd + s_ma) / 2.0, 2)
-    return {"dd": round(dd * 100, 2), "hi52": round(hi52, 2), "close": round(cur, 2),
-            "ma200": round(ma200, 2), "maBelow": cur < ma200,
-            "s_dd": s_dd, "s_ma": s_ma, "score": score}
-
-
-def f_emotion(vol_series, fgi=None):
-    """F3：VIX/VXN 的 z-score + 回落确认；FGI 仅辅助不计权。"""
-    if not vol_series or len(vol_series) < 30:
-        return None
-    cur = vol_series[-1]
-    win = vol_series[-252:] if len(vol_series) >= 252 else vol_series
-    mean = sum(win) / len(win)
-    var = sum((x - mean) ** 2 for x in win) / len(win)
-    sd = math.sqrt(var) or 1e-9
-    z = (cur - mean) / sd
-    s_vol = clamp((z + 2) / 4.0 * 100, 0, 100)
-    prev3 = vol_series[-4] if len(vol_series) >= 4 else vol_series[0]
-    pullback = cur < prev3
-    factor = 1.0 if pullback else 0.7                 # 未回落只给部分分
-    return {"vix": round(cur, 2), "z": round(z, 2), "pullback": pullback,
-            "sVol": round(s_vol, 2), "score": round(s_vol * factor, 2), "fgi": fgi}
-
-
-def composite_of(scores):
-    """收缩加权；缺失因子剔除后对存在因子重归一化。返回 (composite, weights)。"""
-    order = ["f1", "f2", "f3"]
-    keys = [k for k in order if scores.get(k) is not None]
-    if not keys:
-        return None, {}
-    wf = {}
-    for k in keys:
-        base = W_BASE[order.index(k)]
-        wf[k] = LAMBDA * base + (1 - LAMBDA) * (1.0 / 3)
-    tot = sum(wf.values())
-    comp = sum(wf[k] / tot * scores[k] for k in keys)
-    weights = {k: round(wf[k] / tot, 4) for k in keys}
-    return round(comp, 2), weights
+        pass
+    return out or None
 
 
 def _series_date(raw):
@@ -370,59 +452,128 @@ def _series_date(raw):
     return ""
 
 
+def _factor(key, fid, label, tag, value, display, note, anchors, bands, decimals=2):
+    """统一构造一个因子对象；缺失 value 时返回带 missing 标记的占位。"""
+    if value is None:
+        return None
+    sc = score_from(value, anchors)
+    active = active_of(value, bands)
+    return {
+        "key": fid, "label": label, "tag": tag, "weight": int(W_FIVE[fid] * 100),
+        "value": round(value, decimals if decimals else 0),
+        "display": display, "score": sc,
+        "note": note,
+        "bands": [{k: b[k] for k in ("range", "name", "action", "tone")} for b in bands],
+        "active": active,
+    }
+
+
 def build_dashboard(prev_hist=None):
-    """构建 dashboard 数据。prev_hist: {key: [{date, band}, ...]}，用于连续天数回溯。"""
+    """构建五因子仪表盘数据。prev_hist: {key: [{date, band}, ...]}，用于连续天数回溯。"""
     prev_hist = prev_hist or {}
-    hist_source = []
+    sources = []
+
+    # 公共快变量：UST10Y
+    ust_cur = UST10Y_ANCHOR
     try:
         ust_raw = fetch_symbol("^TNX", "10y")
         ust_series = [c for c in ust_raw["closes"] if c > 0]
-        ust_cur = ust_series[-1] if ust_series else UST10Y_ANCHOR
+        if ust_series:
+            ust_cur = ust_series[-1]
     except Exception as e:
-        ust_series, ust_cur = [], UST10Y_ANCHOR
-        hist_source.append("UST10Y 使用 Wind 校准锚点（抓取失败：%s）" % e)
+        sources.append("UST10Y 使用 Wind 校准锚点（抓取失败：%s）" % e)
+
+    # 辅助气泡：FGI、市场广度
     fgi = fetch_fgi()
+    breadth = fetch_breadth()
+    if breadth is None:
+        sources.append("市场广度 MB 抓取失败，因子剔除并重归一化")
 
     data = {}
     for key in ("nasdaq", "sp"):
         missing = []
-        # F1 估值锚
-        if ust_series:
-            f1 = f_valuation(PE_ANCHOR[key], ust_series, ust_cur)
-        else:
-            f1 = f_valuation(PE_ANCHOR[key], [UST10Y_ANCHOR], UST10Y_ANCHOR)
+        im = IDX_META[key]
+
+        # F1 估值利率锚（PE 绝对值分档 + ERP 展示）
+        pe = PE_ANCHOR.get(key)
+        ey = round(100.0 / pe, 2) if pe and pe > 0 else None
+        erp = round(ey - ust_cur, 2) if ey is not None else None
+        f1 = _factor(key, "f1", "PE 市盈率 (TTM)", "估值利率锚", pe,
+                     ("%.2f" % pe) if pe else "—",
+                     ("盈利收益率 %.2f%% − US10Y %.2f%%　ERP %+.2f%%" % (ey, ust_cur, erp)) if ey is not None else "—",
+                     SCORE_ANCHORS[key]["f1"], BANDS[key]["f1"])
         if f1 is None:
             missing.append("f1")
-        # F2 趋势维
-        idx_date = ""
+
+        # F2 趋势回顾（DD 历史高点回撤）
+        idx_close = None
+        hi52 = None
+        ma200 = None
+        dd = None
+        change_pct = None
         try:
             idx_raw = fetch_symbol(IDX_SYMBOL[key], "5y")
-            f2 = f_trend(idx_raw["closes"])
+            closes = idx_raw["closes"]
+            idx_close = closes[-1]
+            prev = closes[-2]
+            change_pct = round((idx_close - prev) / prev * 100, 2) if prev else 0.0
+            win = closes[-252:] if len(closes) >= 252 else closes
+            hi52 = max(win)
+            dd = round((idx_close / hi52 - 1) * 100, 2) if hi52 else None
+            ma200 = round(sum(closes[-200:]) / 200.0, 2)
             idx_date = _series_date(idx_raw)
         except Exception:
-            f2, idx_date = None, ""
+            idx_date = ""
+        f2 = _factor(key, "f2", "DD 历史高点回撤", "趋势回顾", dd,
+                     ("%+.2f%%" % dd) if dd is not None else "—",
+                     ("收盘 %s vs 52周高点 %s" % (format(idx_close, ",.2f"), format(hi52, ",.2f"))) if dd is not None else "—",
+                     SCORE_ANCHORS[key]["f2"], BANDS[key]["f2"])
         if f2 is None:
             missing.append("f2")
-        # F3 情绪维
+
+        # F3 波动率（VIX / VXN 绝对值）
+        vol_date = ""
         try:
             vol_raw = fetch_symbol(VOL_SYMBOL[key], "10y")
-            f3 = f_emotion(vol_raw["closes"], fgi)
+            vol = vol_raw["closes"][-1]
             vol_date = _series_date(vol_raw)
         except Exception:
-            f3, vol_date = None, ""
+            vol = None
+        f3 = _factor(key, "f3", ("VXN 恐慌指数" if key == "nasdaq" else "VIX 恐慌指数"), "波动率",
+                     vol, ("%.2f" % vol) if vol is not None else "—", "",
+                     SCORE_ANCHORS[key]["f3"], BANDS[key]["f3"])
         if f3 is None:
             missing.append("f3")
 
-        scores = {"f1": f1["score"] if f1 else None,
-                  "f2": f2["score"] if f2 else None,
-                  "f3": f3["score"] if f3 else None}
-        comp, weights = composite_of(scores)
+        # F4 市场情绪（FGI）
+        f4 = _factor(key, "f4", "FGI 恐惧贪婪指数", "市场情绪", fgi,
+                     ("%.2f" % fgi) if fgi is not None else "—", "",
+                     SCORE_ANCHORS_FGI, BANDS_FGI)
+        if f4 is None:
+            missing.append("f4")
+
+        # F5 市场广度（%above 200DMA）
+        mbv = breadth.get(key) if breadth else None
+        f5 = _factor(key, "f5", "MB 市场宽度", "市场广度", mbv,
+                     ("%.2f%%" % mbv) if mbv is not None else "—",
+                     ("成分股站上200日均线比例：监控指数内部结构性强弱（指标 %s）" % im["mbIndex"]) if mbv is not None else "—",
+                     SCORE_ANCHORS[key]["f5"], BANDS[key]["f5"])
+        if f5 is None:
+            missing.append("f5")
+
+        # 综合评分：五因子加权，缺失剔除后重归一化
+        facs = {"f1": f1, "f2": f2, "f3": f3, "f4": f4, "f5": f5}
+        present = [k for k in ("f1", "f2", "f3", "f4", "f5") if facs[k] and facs[k].get("score") is not None]
+        comp = None
+        weights = {}
+        if present:
+            tot = sum(W_FIVE[k] for k in present)
+            comp = round(sum(facs[k]["score"] * W_FIVE[k] / tot for k in present), 2)
+            weights = {k: round(W_FIVE[k] / tot, 4) for k in present}
+
         date = idx_date or vol_date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
         band = dash_band(comp) if comp is not None else None
         multiplier = multiplier_of(comp) if comp is not None else None
-        exit_hint = ""
-        if f1 and comp is not None and f1["score"] < 20 and comp < 25:
-            exit_hint = "估值过热，建议分批止盈 / 暂停新增"
 
         # 连续天数：按历史档位序列回溯（同档连续计数）
         hist = list(prev_hist.get(key) or [])
@@ -439,15 +590,37 @@ def build_dashboard(prev_hist=None):
         else:
             streak = 0
 
+        # 止盈提示：估值过热（F1 分<20）且综合<25
+        exit_hint = ""
+        if f1 and comp is not None and f1["score"] < 20 and comp < 25:
+            exit_hint = "估值过热，建议分批止盈 / 暂停新增"
+
+        ma_note = ""
+        if idx_close is not None and ma200:
+            dev = round((idx_close / ma200 - 1) * 100, 2)
+            ma_note = "建仓 %s vs 200D SMA %s (%+.2f%%)" % (
+                format(idx_close, ",.2f"), format(ma200, ",.2f"), dev)
+
+        disclaimer = ("数据基于 %s 收盘价。PE 与 MB 采用同看板同一口径统计；"
+                      "不同数据接口可能造成读数差异。仅供参考，不构成任何投资建议。" % date)
+
         data[key] = {
             "date": date,
-            "f1": f1, "f2": f2, "f3": f3,
+            "index": {"name": im["name"], "ticker": im["ticker"],
+                      "close": idx_close, "changePct": change_pct},
+            "meta": {"ust10y": round(ust_cur, 2), "fgi": fgi, "breadth": mbv},
+            "f1": f1, "f2": f2, "f3": f3, "f4": f4, "f5": f5,
             "composite": comp,
             "band": band,
-            "multiplier": multiplier,
-            "weights": weights,
             "streak": streak,
+            "confidence": ("已连续 %d 个交易日维持「%s」" % (streak, band["name"])) if band and streak else "—",
+            "maNote": ma_note,
+            "maClamp": MA_CLAMP,
+            "multiplier": multiplier,
+            "formula": FORMULA,
+            "disclaimer": disclaimer,
             "exitHint": exit_hint,
+            "weights": weights,
             "missing": missing,
         }
         data[key]["_hist"] = hist
@@ -455,18 +628,18 @@ def build_dashboard(prev_hist=None):
     payload = {
         "ok": True,
         "ts": datetime.now(timezone.utc).isoformat(),
-        "source": "GitHub Actions 定时抓取 · Yahoo Finance（PE 用 Wind MCP 校准锚点）",
+        "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
         "peNote": PE_ANCHOR_NOTE,
         "data": data,
     }
-    if hist_source:
-        payload["notes"] = hist_source
+    if sources:
+        payload["notes"] = sources
     return payload
 
 
 @app.get("/api/dashboard")
 def dashboard_api():
-    """本地调试接口：实时构建仪表盘数据。"""
+    """本地调试接口：实时构建五因子仪表盘数据。"""
     try:
         return build_dashboard()
     except Exception as e:

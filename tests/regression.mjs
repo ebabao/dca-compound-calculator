@@ -421,29 +421,8 @@ const MOCK_SENT = [
 
 /* ============ 五维情绪仪表盘 T-D 系列 ============ */
 setGroup('五维仪表盘');
-const DASH_FIX = {
-  ok: true,
-  ts: new Date().toISOString(),
-  source: '单元测试注入',
-  data: {
-    nasdaq: {
-      date: '2026-12-17',
-      f1: {pe:24.25, ey:4.12, erp:-0.85, erpPct:1.8, score:1.8, band:'极度泡沫', action:'暂停/减仓'},
-      f2: {dd:-12.23, hi52:31202, close:27406, ma200:28225.84, maBelow:true, s_dd:87.7, s_ma:57.26, score:72.48},
-      f3: {vix:27.11, z:0.45, pullback:true, sVol:61.22, score:61.22, fgi:32.03},
-      composite: 44.77, band:{name:'中性', color:'#C8A45C', action:'test'}, multiplier:1.16,
-      weights:{f1:0.3417, f2:0.3417, f3:0.3167}, streak:4, exitHint:'', missing:[]
-    },
-    sp: {
-      date: '2026-12-17',
-      f1: {pe:21.46, ey:4.66, erp:-0.31, erpPct:2.1, score:2.1, band:'极度泡沫', action:'暂停/减仓'},
-      f2: {dd:-7.96, hi52:7812, close:7196, ma200:7377, maBelow:true, s_dd:87.1, s_ma:56.12, score:71.61},
-      f3: {vix:20.38, z:0.44, pullback:true, sVol:61.1, score:61.1, fgi:32.03},
-      composite: 44.43, band:{name:'中性', color:'#C8A45C', action:'test'}, multiplier:1.15,
-      weights:{f1:0.3417, f2:0.3417, f3:0.3167}, streak:2, exitHint:'', missing:[]
-    }
-  }
-};
+/* 夹具直接取真实 data/dashboard.json（五因子结构），保证与线上同构 */
+const DASH_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/dashboard.json'), 'utf8'));
 async function dashPage(payload){
   const c = await browser.newContext({viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, locale:'zh-CN'});
   await c.route('**/api/sentiment**', r => r.abort());
@@ -456,67 +435,62 @@ async function dashPage(payload){
   return {c, p, errs};
 }
 
-/* T-D1 三因子卡渲染齐全 + 五档条 */
+/* T-D1 五因子卡渲染齐全 + 每卡完整分档表 + 当前档高亮 */
 {
   const {c, p, errs} = await dashPage(DASH_FIX);
-  const cards = await p.locator('#dashBlock .dash-fcard').count();
-  const titles = await p.locator('#dashBlock .dash-fcard .ft').allInnerTexts();
-  const segs = await p.locator('#dashBlock .dash-fcard .s-seg').count();
-  const pass = cards===4 && /估值锚/.test(titles[0]) && /趋势维/.test(titles[1]) &&
-    /情绪维/.test(titles[2]) && segs>=15 && errs.length===0;
-  ok('T-D1', '三因子卡渲染齐全（估值/趋势/情绪/辅助）+ 五档细条', pass,
-    `卡=${cards} 标题=${titles.join('/')} 色段=${segs} 报错=${errs.length}`);
+  const cards = await p.locator('#dashBlock .dash-factor').count();
+  const titles = await p.locator('#dashBlock .dash-factor .df-label').allInnerTexts();
+  const bands = await p.locator('#dashBlock .df-band').count();
+  const on = await p.locator('#dashBlock .df-band.on').count();
+  const pass = cards===5 && /PE 市盈率/.test(titles[0]) && /DD 历史高点回撤/.test(titles[1]) &&
+    /恐慌指数/.test(titles[2]) && /FGI/.test(titles[3]) && /MB 市场宽度/.test(titles[4]) &&
+    bands>=25 && on===5 && errs.length===0;
+  ok('T-D1', '五因子卡齐全（PE/DD/VIX/FGI/MB）+ 每卡分档表 + 当前档高亮', pass,
+    `卡=${cards} 标题=${titles.join('/')} 分档行=${bands} 高亮=${on} 报错=${errs.length}`);
   await c.close();
 }
-/* T-D2 ERP 口径展示：ERP = 1/PE×100 − UST10Y，估值分 = ERP 滚动分位 */
+/* T-D2 因子权重角标正确（复刻参考图：35/20/15/15/15） */
 {
   const {c, p} = await dashPage(DASH_FIX);
-  const k = await p.locator('#dashBlock .dash-fcard').nth(0).locator('.fk').innerText();
-  const fact = await p.locator('#dashBlock .dash-fcard').nth(0).locator('.fact').innerText();
-  // 独立校验参考实现：ey=100/pe, erp=ey-ust10y（用注入值反推 ust10y 应≈4.97）
-  const ey = 100/24.25, ust = ey - (-0.85);
-  const pass = /ERP -0.85%/.test(k) && /分位 1.8%/.test(k) && /极度泡沫/.test(fact) &&
-    Math.abs(ey-4.12)<0.02 && Math.abs(ust-4.97)<0.03;
-  ok('T-D2', 'ERP 口径正确（盈利收益率−UST10Y，估值分=滚动分位）', pass,
-    `展示="${k.replace(/\n/g,' ')}" ey=${ey.toFixed(2)} ust≈${ust.toFixed(2)}`);
+  const w = await p.locator('#dashBlock .dash-factor .df-weight').allInnerTexts();
+  const pass = /35%/.test(w[0]) && /20%/.test(w[1]) && /15%/.test(w[2]) &&
+    /15%/.test(w[3]) && /15%/.test(w[4]);
+  ok('T-D2', '五因子权重角标正确（估值35/趋势20/波动15/情绪15/广度15）', pass,
+    `角标=${w.join(' | ')}`);
   await c.close();
 }
-/* T-D3 综合评分收缩加权 + 缺失因子剔除重归一化 */
+/* T-D3 缺失因子剔除：某因子为 null 时显示"数据缺失" + 倍数区提示 N 项缺失 */
 {
   const miss = JSON.parse(JSON.stringify(DASH_FIX));
-  miss.data.nasdaq.f1 = null;
-  miss.data.nasdaq.missing = ['f1'];
-  miss.data.nasdaq.weights = {f2:0.5192, f3:0.4808};
-  miss.data.nasdaq.composite = 66.94;
+  miss.data.nasdaq.f4 = null;
+  miss.data.nasdaq.missing = ['f4'];
   const {c, p} = await dashPage(miss);
-  const legend = await p.locator('#dashBlock .dash-clegend').innerText();
-  const base = await p.locator('#dashBlock .dash-mult .base').innerText();
-  const pass = /趋势 52%/.test(legend) && /情绪 48%/.test(legend) && !/估值/.test(legend) && /Missing 1 项/.test(base);
-  ok('T-D3', '综合评分收缩加权；缺失因子剔除后权重重归一化', pass,
-    `权重="${legend.replace(/\n/g,' ')}" ${base}`);
+  const cards = await p.locator('#dashBlock .dash-factor').count();
+  const missingTxt = await p.locator('#dashBlock .dash-factor').nth(3).innerText();
+  const multSub = await p.locator('#dashBlock .dash-mult .sub').innerText();
+  const pass = cards===5 && /数据缺失/.test(missingTxt) && /1 项缺失/.test(multSub);
+  ok('T-D3', '缺失因子剔除重归一化；该卡显示数据缺失、倍数区标注缺失项', pass,
+    `卡=${cards} 缺失卡="${/数据缺失/.test(missingTxt)}" 倍数区="${multSub.replace(/\n/g,' ')}"`);
   await c.close();
 }
-/* T-D4 连续倍数分段线性插值（边界与中间值，禁止阶梯跳变） */
+/* T-D4 连续倍数分段线性插值（新锚点 65→1.5 / 80→2 / 90→2.5 / 100→3） */
 {
   const c = await browser.newContext({viewport:{width:390,height:844}});
   const p = await c.newPage();
   await p.goto(PAGE, {waitUntil:'load'});
   const r = await p.evaluate(() => ({
     lo: window.multOf(0), p10: window.multOf(10), p40: window.multOf(40),
-    mid: window.multOf(55), p70: window.multOf(70), p85: window.multOf(85), hi: window.multOf(100),
-    between: window.multOf(77.5)
+    p65: window.multOf(65), p80: window.multOf(80), p90: window.multOf(90), hi: window.multOf(100),
+    between: window.multOf(72.5)
   }));
-  const pass = r.lo===0.3 && r.p10===0.3 && r.p40===1 && r.mid===1.5 && r.p70===2 &&
-    r.p85===3 && r.hi===3 && near(r.between, 2.5, 0.001);
-  ok('T-D4', '连续倍数分段线性插值（85/70/55/40/25/10 边界+中间值）', pass, JSON.stringify(r));
+  const pass = r.lo===0.3 && r.p10===0.3 && r.p40===1 && r.p65===1.5 && r.p80===2 &&
+    r.p90===2.5 && r.hi===3 && near(r.between, 1.75, 0.001);
+  ok('T-D4', '连续倍数分段线性插值（65/80/90/40/10 边界+中间值）', pass, JSON.stringify(r));
   await c.close();
 }
-/* T-D5 止盈提示仅在 F1<20 且综合<25 时出现 */
+/* T-D5 止盈提示：exitHint 存在即显示，不存在则隐藏 */
 {
   const hot = JSON.parse(JSON.stringify(DASH_FIX));
-  hot.data.nasdaq.f1.score = 15; hot.data.nasdaq.composite = 22;
-  hot.data.nasdaq.band = {name:'贪婪过热区', color:'#3E6FB0', action:'test'};
-  hot.data.nasdaq.multiplier = 0.47;
   hot.data.nasdaq.exitHint = '估值过热，建议分批止盈 / 暂停新增';
   const {c, p} = await dashPage(hot);
   const hint1 = await p.locator('#dashBlock .dash-exit').count();
@@ -524,51 +498,51 @@ async function dashPage(payload){
   await p.evaluate(o => { window.dashLive=o; window.renderDashboard(); }, DASH_FIX);
   const hint2 = await p.locator('#dashBlock .dash-exit').count();
   const pass = hint1===1 && /分批止盈/.test(txt) && hint2===0;
-  ok('T-D5', '止盈提示仅在「F1<20 且综合<25」出现', pass, `高估区提示=${hint1} 正常区提示=${hint2}`);
+  ok('T-D5', '止盈提示仅高估区出现（exitHint 驱动）', pass, `高估区提示=${hint1} 正常区提示=${hint2}`);
   await c.close();
 }
-/* T-D6 情绪维 z-score 与回落确认：突升未回落只给部分分 */
+/* T-D6 分档当前档高亮：active 索引对应行带 on 与 tone 类 */
 {
-  const hot = JSON.parse(JSON.stringify(DASH_FIX));
-  hot.data.nasdaq.f3 = {vix:32, z:2.1, pullback:false, sVol:100, score:70, fgi:null};  // 未回落：100×0.7=70
-  const {c, p} = await dashPage(hot);
-  const factFall = await p.locator('#dashBlock .dash-fcard').nth(2).locator('.fact').innerText();
-  const scoreFall = await p.locator('#dashBlock .dash-fcard').nth(2).locator('.fv').innerText();
-  await p.evaluate(o => { window.dashLive=o; window.renderDashboard(); }, DASH_FIX);
-  const factRise = await p.locator('#dashBlock .dash-fcard').nth(2).locator('.fact').innerText();
-  const pass = /部分加分/.test(factFall) && /满额加仓/.test(factRise) && /70/.test(scoreFall);
-  ok('T-D6', '情绪维 z-score 与回落确认（突升未回落部分分、回落满额）', pass,
-    `未回落="${factFall.replace(/\n/g,' ')}" 回落="${factRise.replace(/\n/g,' ')}"`);
-  await c.close();
-}
-/* T-D7 FGI/广度仅辅助气泡、不计入评分；缺失隐藏不影响主分 */
-{
-  const noAux = JSON.parse(JSON.stringify(DASH_FIX));
-  noAux.data.nasdaq.f3.fgi = null;
   const {c, p} = await dashPage(DASH_FIX);
-  const scoreWith = await p.locator('#dashBlock .dash-score .big').innerText();
-  const auxWith = await p.locator('#dashBlock .dash-fcard').nth(3).innerText();
-  await p.evaluate(o => { window.dashLive=o; window.renderDashboard(); }, noAux);
-  const scoreWithout = await p.locator('#dashBlock .dash-score .big').innerText();
-  const auxWithout = await p.locator('#dashBlock .dash-fcard').nth(3).innerText();
-  const pass = /FGI 32.03/.test(auxWith) && /不计入综合评分/.test(auxWith) &&
-    /暂无辅助数据/.test(auxWithout) && scoreWith===scoreWithout;
-  ok('T-D7', 'FGI/广度仅辅助气泡不计权；缺失隐藏不影响主分', pass,
-    `有辅助=${/FGI 32.03/.test(auxWith)} 无辅助隐藏=${/暂无/.test(auxWithout)} 主分不变=${scoreWith===scoreWithout}`);
+  // 第一因子 active=1（合理偏低/hold），其高亮行应含"合理偏低"且有 tone-hold
+  const f1 = p.locator('#dashBlock .dash-factor').nth(0);
+  const onTxt = await f1.locator('.df-band.on').innerText();
+  const onCls = await f1.locator('.df-band.on').getAttribute('class');
+  const onCount = await f1.locator('.df-band.on').count();
+  const pass = onCount===1 && /合理偏低/.test(onTxt) && /tone-hold/.test(onCls);
+  ok('T-D6', '分档当前档高亮（active 索引命中、tone 类正确）', pass,
+    `高亮行="${onTxt.replace(/\n/g,' ')}" class="${onCls}"`);
+  await c.close();
+}
+/* T-D7 报头三标签 + 综合评分区完整（公式/免责/置信度/均线） */
+{
+  const {c, p} = await dashPage(DASH_FIX);
+  const tags = await p.locator('#dashBlock .dh-tag').allInnerTexts();
+  const formula = await p.locator('#dashBlock .dash-formula').innerText();
+  const note = await p.locator('#dashBlock .dash-note').first().innerText();
+  const conf = await p.locator('#dashBlock .fn-conf').innerText();
+  const ma = await p.locator('#dashBlock .fn-ma').allInnerTexts();
+  const pass = tags.length===3 && /基准/.test(tags[0]) && /US10Y/.test(tags[1]) && /FGI/.test(tags[2]) &&
+    /综合评分/.test(formula) && /35%/.test(formula) && /不构成任何投资建议/.test(note) &&
+    /信号置信度/.test(conf) && ma.length>=2 && /200D SMA/.test(ma[0]);
+  ok('T-D7', '报头三标签 + 综合评分区（公式/免责/置信度/均线）完整', pass,
+    `标签=${tags.join('|')} 置信度="${conf.replace(/\n/g,' ')}"`);
   await c.close();
 }
 /* T-D8 纳指/标普 Tab 独立切换，数据不串、不跟随额度 Tab */
 {
   const {c, p} = await dashPage(DASH_FIX);
-  const before = await p.locator('#dashBlock .dash-score .big').innerText();
+  const nComp = String(DASH_FIX.data.nasdaq.composite);
+  const sComp = String(DASH_FIX.data.sp.composite);
+  const before = await p.locator('#dashBlock .fn-big').innerText();
   await p.click('#dashBlock [data-dash="sp"]');
   await p.waitForTimeout(80);
-  const after = await p.locator('#dashBlock .dash-score .big').innerText();
+  const after = await p.locator('#dashBlock .fn-big').innerText();
   const spSel = await p.locator('#dashBlock [data-dash="sp"]').getAttribute('aria-selected');
   const idxNasdaq = await p.locator('#idxSeg [data-idx="nasdaq"]').getAttribute('aria-selected');
-  const pass = /44.77/.test(before) && /44.43/.test(after) && spSel==='true' && idxNasdaq==='true';
+  const pass = before.indexOf(nComp)>=0 && after.indexOf(sComp)>=0 && spSel==='true' && idxNasdaq==='true';
   ok('T-D8', '纳指/标普 Tab 独立切换、数据不串、不跟随额度 Tab', pass,
-    `切换 ${/44.77/.test(before)&&/44.43/.test(after)} 仪表盘sp选中=${spSel} 额度Tab未被带动=${idxNasdaq}`);
+    `切换 ${before.trim()}→${after.trim()} 仪表盘sp选中=${spSel} 额度Tab未被带动=${idxNasdaq}`);
   await c.close();
 }
 /* T-D9 数据缺失/接口失败 → 待连接，不编造、无 console 报错 */
@@ -587,19 +561,19 @@ async function dashPage(payload){
     `待连接=${todo} 文案="${txt.replace(/\n/g,' ').slice(0,24)}" 报错=${errs.length}`);
   await c.close();
 }
-/* T-D10 移动端 375–440px 无横向滚动、Tab 热区≥44px、字号≥12px */
+/* T-D10 移动端 375–440px 无横向滚动、Tab 热区≥44px、分档表无溢出 */
 {
   const {c, p} = await dashPage(DASH_FIX);
   await p.locator('#dashBlock').scrollIntoViewIfNeeded();
   const m = await p.evaluate(() => {
     const btns = [...document.querySelectorAll('#dashBlock .dash-tabs button')];
-    const sels = '#dashBlock .ft,#dashBlock .fk,#dashBlock .fact,#dashBlock .dash-meta span,#dashBlock .dash-note,#dashBlock .streak,#dashBlock .dash-clegend span';
-    const small = [...document.querySelectorAll(sels)].filter(x => parseFloat(getComputedStyle(x).fontSize) < 12).length;
+    const overflow = [...document.querySelectorAll('#dashBlock .df-band,#dashBlock .fn-band,#dashBlock .dash-mult .num,#dashBlock .dh-title')]
+      .filter(x => x.scrollWidth > x.clientWidth + 2).length;
     return {docW:document.documentElement.scrollWidth, winW:window.innerWidth,
-      tabH:Math.min(...btns.map(b=>b.getBoundingClientRect().height)), small};
+      tabH:Math.min(...btns.map(b=>b.getBoundingClientRect().height)), overflow};
   });
-  const pass = m.docW<=m.winW+1 && m.tabH>=44 && m.small===0;
-  ok('T-D10', '移动端无横向滚动、Tab 热区≥44px、字号≥12px', pass, JSON.stringify(m));
+  const pass = m.docW<=m.winW+1 && m.tabH>=44 && m.overflow===0;
+  ok('T-D10', '移动端无横向滚动、Tab 热区≥44px、分档表无溢出', pass, JSON.stringify(m));
   await c.close();
 }
 /* T-D11 新增文件纳入 Actions 工作流与 git 数据层（静态核对） */

@@ -67,6 +67,13 @@ def main():
             k, x["date"], x["composite"],
             x["band"]["name"] if x["band"] else "—",
             x["multiplier"], x["streak"], x["missing"]))
+        for fid in ("f1", "f2", "f3", "f4", "f5"):
+            f = x.get(fid)
+            if f:
+                b = f["bands"][f["active"]] if f["active"] is not None else None
+                print("     %s %-18s val=%-9s score=%-6s %s" % (
+                    fid, f["label"], f["display"], f["score"],
+                    (b["name"] + " " + b["action"]) if b else "—"))
     print("[done] wrote %s" % OUT)
 
 
