@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-18T16:10:45.525390+00:00",
+  "ts": "2026-12-18T21:03:53.644488+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -9,13 +9,13 @@
       "index": {
         "name": "纳斯达克100",
         "ticker": "QQQM / NDX",
-        "close": 27641.41015625,
-        "changePct": 0.86
+        "close": 27826.76171875,
+        "changePct": 1.53
       },
       "meta": {
         "ust10y": 4.98,
-        "fgi": 40.69,
-        "breadth": null
+        "fgi": 40.43,
+        "breadth": 49.5
       },
       "f1": {
         "key": "f1",
@@ -65,10 +65,10 @@
         "label": "DD 历史高点回撤",
         "tag": "趋势回顾",
         "weight": 20,
-        "value": -11.48,
-        "display": "-11.48%",
-        "score": 70.93,
-        "note": "收盘 27,641.41 vs 52周高点 31,224.47",
+        "value": -10.88,
+        "display": "-10.88%",
+        "score": 68.93,
+        "note": "收盘 27,826.76 vs 52周高点 31,224.47",
         "bands": [
           {
             "range": "0 ~ -5%",
@@ -108,9 +108,9 @@
         "label": "VXN 恐慌指数",
         "tag": "波动率",
         "weight": 15,
-        "value": 24.86,
-        "display": "24.86",
-        "score": 49.5,
+        "value": 23.69,
+        "display": "23.69",
+        "score": 45.28,
         "note": "",
         "bands": [
           {
@@ -157,9 +157,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 40.69,
-        "display": "40.69",
-        "score": 61.22,
+        "value": 40.43,
+        "display": "40.43",
+        "score": 61.51,
         "note": "",
         "bands": [
           {
@@ -195,8 +195,50 @@
         ],
         "active": 2
       },
-      "f5": null,
-      "composite": 63.43,
+      "f5": {
+        "key": "f5",
+        "label": "MB 市场宽度",
+        "tag": "市场广度",
+        "weight": 15,
+        "value": 49.5,
+        "display": "49.50%",
+        "score": 61.5,
+        "note": "成分股站上200日均线比例：监控指数内部结构性强弱（指标 $$NDTH）",
+        "bands": [
+          {
+            "range": "< 25%",
+            "name": "极端冰点",
+            "action": "重仓 2.0x",
+            "tone": "buy"
+          },
+          {
+            "range": "25%~45%",
+            "name": "广度走弱",
+            "action": "加仓 1.5x",
+            "tone": "add"
+          },
+          {
+            "range": "45%~65%",
+            "name": "健康均衡",
+            "action": "正常 1.0x",
+            "tone": "hold"
+          },
+          {
+            "range": "65%~80%",
+            "name": "强势扩散",
+            "action": "正常 1.0x",
+            "tone": "hold"
+          },
+          {
+            "range": "> 80%",
+            "name": "广度过热",
+            "action": "减量 0.5x",
+            "tone": "cut"
+          }
+        ],
+        "active": 2
+      },
+      "composite": 62.15,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
@@ -204,21 +246,20 @@
       },
       "streak": 1,
       "confidence": "已连续 1 个交易日维持「积极加仓区」",
-      "maNote": "建仓 27,641.41 vs 200D SMA 28,238.94 (-2.12%)",
+      "maNote": "建仓 27,826.76 vs 200D SMA 28,239.87 (-1.46%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
-      "multiplier": 1.47,
+      "multiplier": 1.44,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
       "disclaimer": "数据基于 2026-12-18 收盘价。PE 与 MB 采用同看板同一口径统计；不同数据接口可能造成读数差异。仅供参考，不构成任何投资建议。",
       "exitHint": "",
       "weights": {
-        "f1": 0.4118,
-        "f2": 0.2353,
-        "f3": 0.1765,
-        "f4": 0.1765
+        "f1": 0.35,
+        "f2": 0.2,
+        "f3": 0.15,
+        "f4": 0.15,
+        "f5": 0.15
       },
-      "missing": [
-        "f5"
-      ],
+      "missing": [],
       "_hist": [
         {
           "date": "2026-12-17",
@@ -235,13 +276,13 @@
       "index": {
         "name": "标普500",
         "ticker": "VOO / SPX",
-        "close": 7270.39990234375,
-        "changePct": 1.03
+        "close": 7299.39990234375,
+        "changePct": 1.43
       },
       "meta": {
         "ust10y": 4.98,
-        "fgi": 40.69,
-        "breadth": null
+        "fgi": 40.43,
+        "breadth": 49.9
       },
       "f1": {
         "key": "f1",
@@ -291,10 +332,10 @@
         "label": "DD 历史高点回撤",
         "tag": "趋势回顾",
         "weight": 20,
-        "value": -7.02,
-        "display": "-7.02%",
-        "score": 60.9,
-        "note": "收盘 7,270.40 vs 52周高点 7,818.93",
+        "value": -6.64,
+        "display": "-6.64%",
+        "score": 58.93,
+        "note": "收盘 7,299.40 vs 52周高点 7,818.93",
         "bands": [
           {
             "range": "0 ~ -3%",
@@ -334,9 +375,9 @@
         "label": "VIX 恐慌指数",
         "tag": "波动率",
         "weight": 15,
-        "value": 18.56,
-        "display": "18.56",
-        "score": 39.02,
+        "value": 17.55,
+        "display": "17.55",
+        "score": 34.47,
         "note": "",
         "bands": [
           {
@@ -383,9 +424,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 40.69,
-        "display": "40.69",
-        "score": 61.22,
+        "value": 40.43,
+        "display": "40.43",
+        "score": 61.51,
         "note": "",
         "bands": [
           {
@@ -421,8 +462,50 @@
         ],
         "active": 2
       },
-      "f5": null,
-      "composite": 55.87,
+      "f5": {
+        "key": "f5",
+        "label": "MB 市场宽度",
+        "tag": "市场广度",
+        "weight": 15,
+        "value": 49.9,
+        "display": "49.90%",
+        "score": 61.1,
+        "note": "成分股站上200日均线比例：监控指数内部结构性强弱（指标 $$S5TH）",
+        "bands": [
+          {
+            "range": "< 30%",
+            "name": "极端冰点",
+            "action": "重仓 2.0x",
+            "tone": "buy"
+          },
+          {
+            "range": "30%~50%",
+            "name": "广度走弱",
+            "action": "加仓 1.5x",
+            "tone": "add"
+          },
+          {
+            "range": "50%~70%",
+            "name": "健康均衡",
+            "action": "正常 1.0x",
+            "tone": "hold"
+          },
+          {
+            "range": "70%~85%",
+            "name": "强势扩散",
+            "action": "正常 1.0x",
+            "tone": "hold"
+          },
+          {
+            "range": "> 85%",
+            "name": "广度过热",
+            "action": "减量 0.5x",
+            "tone": "cut"
+          }
+        ],
+        "active": 1
+      },
+      "composite": 55.62,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
@@ -430,21 +513,20 @@
       },
       "streak": 2,
       "confidence": "已连续 2 个交易日维持「积极加仓区」",
-      "maNote": "建仓 7,270.40 vs 200D SMA 7,379.26 (-1.48%)",
+      "maNote": "建仓 7,299.40 vs 200D SMA 7,379.40 (-1.08%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
-      "multiplier": 1.32,
+      "multiplier": 1.31,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
       "disclaimer": "数据基于 2026-12-18 收盘价。PE 与 MB 采用同看板同一口径统计；不同数据接口可能造成读数差异。仅供参考，不构成任何投资建议。",
       "exitHint": "",
       "weights": {
-        "f1": 0.4118,
-        "f2": 0.2353,
-        "f3": 0.1765,
-        "f4": 0.1765
+        "f1": 0.35,
+        "f2": 0.2,
+        "f3": 0.15,
+        "f4": 0.15,
+        "f5": 0.15
       },
-      "missing": [
-        "f5"
-      ],
+      "missing": [],
       "_hist": [
         {
           "date": "2026-12-17",
@@ -456,8 +538,5 @@
         }
       ]
     }
-  },
-  "notes": [
-    "市场广度 MB 抓取失败，因子剔除并重归一化"
-  ]
+  }
 }
