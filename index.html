@@ -264,14 +264,14 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
   padding:var(--sp-2) 0;border-bottom:1px solid var(--g-5)}
 .cmp th:first-child{text-align:left;width:40%}
 .cmp td{font-size:var(--fs-14);padding:var(--sp-3) 0;border-bottom:1px solid var(--g-5);
-  text-align:right;color:var(--g-10)}
+  text-align:right;color:var(--g-10);white-space:nowrap}
 .cmp td:first-child{text-align:left;color:var(--g-11);padding-right:var(--sp-2)}
-.cmp tr.top td{color:var(--brand)}
-.cmp tr.top td:first-child{font-weight:600;border-left:2px solid var(--brand);padding-left:var(--sp-2)}
-.cmp tr.top{background:var(--brand-wash)}
-.cmp td .nm{font-size:var(--fs-14);font-weight:500}
-.cmp td .rt{font-size:var(--fs-11);color:var(--g-8);display:block;margin-top:2px}
-.cmp tr.top td .rt{color:var(--g-9)}
+.cmp tr.hi td{color:var(--brand)}
+.cmp tr.hi td:first-child{font-weight:600;border-left:2px solid var(--brand);padding-left:var(--sp-2)}
+.cmp tr.hi{background:var(--brand-wash)}
+.cmp td .nm{font-size:var(--fs-14);font-weight:500;white-space:nowrap}
+.cmp td .rt{font-size:var(--fs-11);color:var(--g-8);display:block;margin-top:2px;white-space:nowrap}
+.cmp tr.hi td .rt{color:var(--g-9)}
 
 .cells{margin:var(--sp-4) var(--pad) 0;display:grid;grid-template-columns:repeat(2,1fr);gap:var(--sp-3)}
 .cells .c{background:var(--g-2);border-radius:var(--r-6);padding:var(--sp-4);min-height:84px}
@@ -1462,7 +1462,7 @@ function runA(){
     var mult = P>0 ? fv/P : 0;
     var isTop = (i===0);
     if(isTop) top = {pl:pl, fv:fv, mult:mult};
-    h += '<tr'+(isTop?' class="top"':'')+'><td><span class="nm">'+pl.name+'</span><span class="rt">'+pl.sub+'</span></td>' +
+    h += '<tr'+(isTop?' class="hi"':'')+'><td><span class="nm">'+pl.name+'</span><span class="rt">'+pl.sub+'</span></td>' +
          '<td>'+pl.rate.toFixed(2)+'%</td><td>'+fmtMoney(fv)+'</td><td>'+mult.toFixed(1)+'x</td></tr>';
   }
   document.getElementById("a-tbody").innerHTML = h;

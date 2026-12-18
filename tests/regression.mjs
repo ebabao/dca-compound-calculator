@@ -562,6 +562,29 @@ await page.click('.tab button[data-v="calc"]');
     `标题年份=${yearTitle} hero=${hero30.toFixed(0)} 期望≈${exp30.toFixed(0)}`);
   await page.locator('#a-t').fill('20');
   await page.dispatchEvent('#a-t', 'input');
+
+  // T08d：QQQ 高亮行不得被全局 .top 顶栏规则污染成 flex（列宽塌陷/文字错位）
+  const geo = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#a-tbody tr')];
+    const w = tr => [...tr.querySelectorAll('td')].map(td => Math.round(td.getBoundingClientRect().width));
+    const h = tr => Math.round(tr.getBoundingClientRect().height);
+    const hiRow = rows.find(r => r.classList.contains('hi'));
+    const normal = rows.find(r => !r.classList.contains('hi'));
+    return {
+      hiClass: hiRow ? 'hi' : 'none',
+      hiDisplay: hiRow ? getComputedStyle(hiRow).display : '',
+      hiW: hiRow ? w(hiRow) : [],
+      normalW: normal ? w(normal) : [],
+      hiH: hiRow ? h(hiRow) : 0,
+      normalH: normal ? h(normal) : 0
+    };
+  });
+  const sameWidths = geo.hiW.length === 4 && geo.normalW.length === 4 &&
+    geo.hiW.every((v, i) => Math.abs(v - geo.normalW[i]) <= 1);
+  const layoutOk = geo.hiClass === 'hi' && geo.hiDisplay !== 'flex' &&
+    sameWidths && Math.abs(geo.hiH - geo.normalH) <= 2;
+  ok('T08d', 'QQQ高亮行不被顶栏.top规则污染：列宽对齐、无flex塌陷', layoutOk,
+    `class=${geo.hiClass} display=${geo.hiDisplay} 列宽=${geo.hiW.join('/')} 正常=${geo.normalW.join('/')} 行高=${geo.hiH}/${geo.normalH}`);
 }
 
 /* ============ T09 复利滑块极值边界 ============ */
