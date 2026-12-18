@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-18T02:06:51.533601+00:00",
+  "ts": "2026-12-18T09:25:00.339849+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -9,12 +9,12 @@
       "index": {
         "name": "纳斯达克100",
         "ticker": "QQQM / NDX",
-        "close": 27406.294921875,
+        "close": 27406.2890625,
         "changePct": 4.39
       },
       "meta": {
         "ust10y": 4.97,
-        "fgi": 32.03,
+        "fgi": 31.97,
         "breadth": 44.55
       },
       "f1": {
@@ -157,9 +157,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 32.03,
-        "display": "32.03",
-        "score": 72.63,
+        "value": 31.97,
+        "display": "31.97",
+        "score": 72.71,
         "note": "",
         "bands": [
           {
@@ -238,7 +238,7 @@
         ],
         "active": 1
       },
-      "composite": 67.56,
+      "composite": 67.57,
       "band": {
         "name": "恐慌加仓区",
         "color": "#D98A5A",
@@ -277,7 +277,7 @@
       },
       "meta": {
         "ust10y": 4.97,
-        "fgi": 32.03,
+        "fgi": 31.97,
         "breadth": 46.92
       },
       "f1": {
@@ -371,9 +371,9 @@
         "label": "VIX 恐慌指数",
         "tag": "波动率",
         "weight": 15,
-        "value": 20.38,
-        "display": "20.38",
-        "score": 47.21,
+        "value": 21.03,
+        "display": "21.03",
+        "score": 50.13,
         "note": "",
         "bands": [
           {
@@ -413,16 +413,16 @@
             "tone": "buy"
           }
         ],
-        "active": 2
+        "active": 3
       },
       "f4": {
         "key": "f4",
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 32.03,
-        "display": "32.03",
-        "score": 72.63,
+        "value": 31.97,
+        "display": "31.97",
+        "score": 72.71,
         "note": "",
         "bands": [
           {
@@ -501,7 +501,7 @@
         ],
         "active": 1
       },
-      "composite": 61.02,
+      "composite": 61.47,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
@@ -511,7 +511,7 @@
       "confidence": "已连续 1 个交易日维持「积极加仓区」",
       "maNote": "建仓 7,196.60 vs 200D SMA 7,377.06 (-2.45%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
-      "multiplier": 1.42,
+      "multiplier": 1.43,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
       "disclaimer": "数据基于 2026-12-17 收盘价。PE 与 MB 采用同看板同一口径统计；不同数据接口可能造成读数差异。仅供参考，不构成任何投资建议。",
       "exitHint": "",
