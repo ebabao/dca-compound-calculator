@@ -845,6 +845,38 @@ await page.click('.tab button[data-v="check"]');
 }
 
 /* ============ T18 零外部依赖 ============ */
+/* ============ 首页整页导出图片 T-E 系列 ============ */
+setGroup('首页导出图片');
+/* T-E1 分享按钮与内联库存在 */
+{
+  const btn = await page.locator('#homeShare').count();
+  const lib = await page.evaluate(() => typeof html2canvas === 'function');
+  ok('T-E1', '首页分享图片按钮存在且 html2canvas 已内联', btn === 1 && lib, `按钮=${btn} 库=${lib}`);
+}
+/* T-E2 点击导出生成 PNG 并打开预览（file:// 场景） */
+{
+  const c = await browser.newContext({viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, locale:'zh-CN'});
+  const p = await c.newPage();
+  const errs = [];
+  p.on('pageerror', e => errs.push(String(e)));
+  await p.goto(PAGE, {waitUntil:'load'});
+  await p.waitForTimeout(400);
+  await p.click('#homeShare');
+  await p.waitForFunction(() => window.__homeExportResult != null, {timeout:60000}).catch(()=>{});
+  const r = await p.evaluate(() => ({
+    result: window.__homeExportResult,
+    err: window.__homeExportError || '',
+    modalOn: document.getElementById('modal').classList.contains('on'),
+    imgPrefix: (document.getElementById('mImg').src || '').slice(0, 22),
+    dlName: document.getElementById('mDl').getAttribute('download'),
+    btnTxt: document.getElementById('homeShare').textContent
+  }));
+  const pass = r.result === 'ok' && r.modalOn && r.imgPrefix.startsWith('data:image/png') &&
+    /^home-\d{4}-\d{2}-\d{2}\.png$/.test(r.dlName || '') && r.btnTxt === '分享图片' && errs.length === 0;
+  ok('T-E2', '点击导出整页 PNG 并打开预览（file:// 场景）', pass, JSON.stringify(r) + ' errs=' + errs.length);
+  await c.close();
+}
+
 setGroup('整体');
 {
   const pass = requests.length === 0 && consoleErrors.length === 0 && pageErrors.length === 0;
