@@ -958,7 +958,6 @@ function renderDashboard(){
   /* 报头：标题 + 副标题 + 三标签 */
   html += '<div class="dash-hero">';
   html += '<div class="dh-title"><em>' + esc(idx.name || "—") + '</em> · 智能定投情绪仪表盘日报</div>';
-  html += '<div class="dh-sub">五因子非等权架构 / 估值·利率锚 / 趋势广度 / 情绪波动</div>';
   html += '<div class="dh-tags">';
   html += '<span class="dh-tag">' + esc(d.date) + ' 基准 · 美股收盘</span>';
   html += '<span class="dh-tag">US10Y <b class="num">' + (meta.ust10y!=null?meta.ust10y.toFixed(2):"—") + '%</b></span>';
