@@ -153,12 +153,8 @@ setGroup('基础');
 
 /* ============ T04 日期 ============ */
 {
-  const d = new Date();
-  const pad = n => (n < 10 ? '0' : '') + n;
-  const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const cnt = await page.locator('#hDate, #hDate2').count();
-  const k = (await page.locator('#kDate').innerText()).trim();
-  ok('T04', '打卡顶栏日期为当天系统日期，首页旧日期节点已移除', cnt === 0 && k === today, `旧日期节点=${cnt} 打卡日期=${k}`);
+  const cnt = await page.locator('#hDate, #hDate2, #kDate').count();
+  ok('T04', '顶栏日期节点已移除（用户要求去掉今日打卡顶部日期）', cnt === 0, `日期节点=${cnt}`);
 }
 
 /* ============ T04b 统一指数 Tab：同时驱动温度计 / 额度 / 智能定投 ============ */
@@ -749,12 +745,8 @@ await page.click('.tab button[data-v="check"]');
   const slides = await page.locator('#track .slide').count();
   const passStruct = total === 9 && slides === 9 && themeCnt === 0;
 
-  // 顶栏日期为当天日期；卡片冗余日期行已移除
-  const d = new Date();
-  const pad = n => (n < 10 ? '0' : '') + n;
-  const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const dateTxt = (await page.locator('#kDate').innerText()).trim();
-  const passDate = dateTxt === todayIso && (await page.locator('#kCardDate, #kToday').count()) === 0;
+  // 顶栏日期节点已去掉；卡片冗余日期行也已移除
+  const passDate = (await page.locator('#kDate, #kCardDate, #kToday').count()) === 0;
 
   // 每日一张：按当年第几天取模定位
   const dailyOk = await page.evaluate(() => {
@@ -816,8 +808,8 @@ await page.click('.tab button[data-v="check"]');
   const pass = passStruct && passDate && dailyOk && dot2 === 1 &&
     idx1 === '1 / 9' && idx2 === '2 / 9' && idx3 === '3 / 9' && idx4 === '2 / 9' &&
     idx5 === '3 / 9' && idx6 === '4 / 9' && before === after;
-  ok('T15', '单系列 9 张轮播 + 当天日期 + 每日一张（按钮/键盘/触摸/拖拽/无自动）', pass,
-    `卡片=${total} 主题tab=${themeCnt} 日期="${dateTxt}" 每日一张=${dailyOk} 序号=${idx1}→${idx2}→${idx3}→${idx4}→${idx5}→${idx6} 自动=${before === after}`);
+  ok('T15', '单系列 9 张轮播 + 顶栏无日期 + 每日一张（按钮/键盘/触摸/拖拽/无自动）', pass,
+    `卡片=${total} 主题tab=${themeCnt} 无日期=${passDate} 每日一张=${dailyOk} 序号=${idx1}→${idx2}→${idx3}→${idx4}→${idx5}→${idx6} 自动=${before === after}`);
 }
 
 /* ============ T16 卡片模板渲染 + 分享图片（html2canvas 生成 PNG） ============ */
@@ -897,21 +889,20 @@ await page.click('.tab button[data-v="check"]');
   await page2.reload({ waitUntil: 'load' });
   await page2.click('.tab button[data-v="check"]');
   await page2.waitForTimeout(200);
-  const d1 = await page2.locator('#kDate').innerText();
   const btn0 = await page2.locator('#kBtn').innerText();
   await page2.click('#kBtn');
   await page2.waitForTimeout(150);
   const btn1 = await page2.locator('#kBtn').innerText();
   await page2.clock.fastForward(26 * 3600 * 1000);
   await page2.waitForTimeout(300);
-  const d2 = await page2.locator('#kDate').innerText();
   const btn2 = await page2.locator('#kBtn').innerText();
   const disabled2 = await page2.locator('#kBtn').isDisabled();
   const streak2 = await page2.locator('#kStreak').innerText();
-  const pass = d1 === '2026-12-15' && /今日打卡/.test(btn0) && btn1 === '已打卡' && d2 === '2026-12-16' &&
-    btn2 === '今日打卡' && !disabled2 && streak2 === '1' && errs2.length === 0;
-  ok('T14', '跨天自动刷新日期与打卡状态', pass,
-    `${d1}→${d2} 按钮=${btn0}→${btn1}→${btn2} 连续=${streak2}`);
+  const noDate = await page2.locator('#kDate').count();
+  const pass = /今日打卡/.test(btn0) && btn1 === '已打卡' &&
+    btn2 === '今日打卡' && !disabled2 && streak2 === '1' && noDate === 0 && errs2.length === 0;
+  ok('T14', '跨天自动刷新打卡状态（顶栏日期已去掉）', pass,
+    `按钮=${btn0}→${btn1}→${btn2} 连续=${streak2} 日期节点=${noDate}`);
   await page2.close();
 }
 

@@ -512,7 +512,6 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
   <section class="view" id="v-check">
     <header class="top">
       <span class="t">今日打卡</span>
-      <span class="x num" id="kDate">—</span>
     </header>
 
     <div class="ck">
@@ -1213,8 +1212,6 @@ function bindCfgEntry(){
 }
 
 function renderHome(){
-  var el = document.getElementById("kDate");
-  if(el) el.textContent = today();
   renderHeat();
   renderQuota();
   renderDashboard();
