@@ -108,43 +108,47 @@ setGroup('基础');
 
 /* ============ T02 首页默认数据 ============ */
 {
-  const blocks = page.locator('#idxTrack .sec');
-  const rows = await page.locator('#idxTrack .tbl tbody tr').count();
-  // 单日可投已改为统一额度配置卡片（两指数放一起、可编辑）
-  const capN = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
-  const capS = await page.locator('#qcfgBlock input[data-cap="sp"]').inputValue();
-  const oldSum = await page.locator('#idxTrack .sum').count();
-  const pass = (await blocks.count()) === 2 && rows === 11 &&
-    capN === '845' && capS === '120' && oldSum === 0;
-  ok('T02', '首页默认数据 + 统一额度配置卡片', pass,
-    `区块=${await blocks.count()} 行=${rows} 纳指可投=${capN} 标普可投=${capS} 旧汇总行=${oldSum}`);
+  // 额度区：单日可投额度卡（两指数只读）+ 限购明细列表行 + 合计可投行
+  const cards = await page.locator('#quotaBlock .qbox').count();
+  const capRows = await page.locator('#quotaBlock .qbox').first().locator('.qrow').count();
+  const capN = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(0).innerText()).trim();
+  const capS = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(1).innerText()).trim();
+  const rows = await page.locator('#quotaBlock .qbox').nth(1).locator('.qrow').count();
+  const sumTxt = (await page.locator('#quotaBlock .qsum .v').innerText()).trim();
+  const oldTbl = await page.locator('#quotaBlock table, #idxTrack').count();
+  const pass = cards === 2 && capRows === 2 && rows === 9 &&
+    capN === '845' && capS === '120' && /^965/.test(sumTxt) && oldTbl === 0;
+  ok('T02', '首页默认数据：只读额度卡 + 限购明细列表行 + 合计可投', pass,
+    `卡片=${cards} 额度行=${capRows} 明细行=${rows} 纳指可投=${capN} 标普可投=${capS} 合计="${sumTxt}" 旧表格=${oldTbl}`);
 }
 
 /* ============ T03 首页报头移位 / 提示条移除 / 计算器报头移除 ============ */
 {
   const tipCnt = await page.locator('#hTip').count();
-  const homeMast = page.locator('#v-home .mast-home');
-  const h1 = (await homeMast.locator('h1').innerText()).trim();
-  const sub = (await homeMast.locator('.sub').innerText()).replace(/\s+/g, ' ').trim();
-  // DOM 顺序：heatBlock < mast-home < idx-tabs
+  const top = page.locator('#v-home > header.top');
+  const title = (await top.locator('.t').innerText()).trim();
+  const shareTxt = (await top.locator('#homeShare').innerText()).trim();
+  // DOM 顺序：顶栏 < 统一Tab < 温度计 < 额度 < 智能定投
   const order = await page.evaluate(() => {
-    const heat = document.querySelector('#heatBlock');
-    const mast = document.querySelector('#v-home .mast-home');
-    const tabs = document.querySelector('.idx-tabs');
-    return !!(heat && mast && tabs) &&
-      !!(heat.compareDocumentPosition(mast) & Node.DOCUMENT_POSITION_FOLLOWING) &&
-      !!(mast.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const ids = ['#v-home > header.top', '#idxSeg', '#heatBlock', '#quotaBlock', '#dashBlock'];
+    const els = ids.map(s => document.querySelector(s));
+    if (els.some(e => !e)) return false;
+    for (let i = 0; i < els.length - 1; i++) {
+      if (!(els[i].compareDocumentPosition(els[i+1]) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+    }
+    return true;
   });
-  // 字号优化：主标题 < 30px，副标题 < 13px
-  const h1Size = parseFloat(await homeMast.locator('h1').evaluate(el => getComputedStyle(el).fontSize));
-  const subSize = parseFloat(await homeMast.locator('.sub').evaluate(el => getComputedStyle(el).fontSize));
+  // 统一 Tab：仅一个分段控件（温度计/智能定投不再各自带 Tab）
+  const segCnt = await page.locator('#v-home .seg').count();
+  const oldTabs = await page.locator('.heat-tabs, .dash-tabs, .idx-tabs').count();
+  const titleSize = parseFloat(await top.locator('.t').evaluate(el => getComputedStyle(el).fontSize));
   // 计算器报头已移除，子 Tab 仍存在
   const calcMast = await page.locator('#v-calc .mast').count();
   const calcSeg = await page.locator('#calcSeg').isVisible().catch(() => false);
-  const pass = tipCnt === 0 && /额度速览/.test(h1) && /限购明细/.test(sub) && /数据日期/.test(sub) &&
-    order && h1Size < 30 && subSize < 13 && calcMast === 0;
-  ok('T03', '首页报头移位+提示条移除+计算器报头移除+字号优化', pass,
-    `提示条=${tipCnt} 报头顺序=${order} 标题="${h1}"(h1=${h1Size}px) 副标题字号=${subSize}px 计算器报头=${calcMast} 子Tab=${calcSeg}`);
+  const pass = tipCnt === 0 && /额度速览/.test(title) && /导出图片/.test(shareTxt) &&
+    order && segCnt === 1 && oldTabs === 0 && titleSize < 30 && calcMast === 0;
+  ok('T03', '首页顶栏置顶+统一指数Tab+旧独立Tab移除+计算器报头移除', pass,
+    `提示条=${tipCnt} 顺序=${order} 标题="${title}"(${titleSize}px) 分享="${shareTxt}" 分段控件=${segCnt} 旧独立Tab=${oldTabs} 计算器报头=${calcMast} 子Tab=${calcSeg}`);
 }
 
 /* ============ T04 日期 ============ */
@@ -152,40 +156,31 @@ setGroup('基础');
   const d = new Date();
   const pad = n => (n < 10 ? '0' : '') + n;
   const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const cnt = await page.locator('#hDate').count();
-  const b = await page.locator('#hDate2').innerText();
-  ok('T04', '日期为当天系统日期，顶部日期行已移除', cnt === 0 && b === today, `顶部日期节点=${cnt} 数据日期=${b}`);
+  const cnt = await page.locator('#hDate, #hDate2').count();
+  const k = (await page.locator('#kDate').innerText()).trim();
+  ok('T04', '打卡顶栏日期为当天系统日期，首页旧日期节点已移除', cnt === 0 && k === today, `旧日期节点=${cnt} 打卡日期=${k}`);
 }
 
-/* ============ T04b 指数 Tab 滑动切换 ============ */
+/* ============ T04b 统一指数 Tab：同时驱动温度计 / 额度 / 智能定投 ============ */
 {
-  const transform0 = await page.locator('#idxTrack').evaluate(el => el.style.transform);
-  const h1 = await page.locator('#idxTrack .pane').nth(0).locator('.sec-h .t').innerText();
-  // 点击切换到标普
+  const capN = (await page.locator('#quotaBlock .qbox').nth(1).locator('.qh .t').innerText()).trim();
   await page.click('#idxSeg button[data-idx="sp"]');
-  await page.waitForTimeout(400);
-  const transform1 = await page.locator('#idxTrack').evaluate(el => el.style.transform);
+  await page.waitForTimeout(300);
+  const capS = (await page.locator('#quotaBlock .qbox').nth(1).locator('.qh .t').innerText()).trim();
   const selSp = await page.locator('#idxSeg button[data-idx="sp"]').getAttribute('aria-selected');
-  // 手势滑回纳指
-  await page.evaluate(() => {
-    const car = document.getElementById('idxCar');
-    const mk = (type, x) => {
-      const t = new Touch({ identifier: 1, target: car, clientX: x, clientY: 300 });
-      car.dispatchEvent(new TouchEvent(type, { touches: type === 'touchend' ? [] : [t], changedTouches: [t], bubbles: true, cancelable: true }));
-    };
-    mk('touchstart', 320); mk('touchmove', 120); mk('touchend', 120);
-  });
-  await page.waitForTimeout(400);
-  const transform2 = await page.locator('#idxTrack').evaluate(el => el.style.transform);
+  const rowsSp = await page.locator('#quotaBlock .qbox').nth(1).locator('.qrow').count();
+  // 切回纳指：温度计/额度/智能定投同步
+  await page.click('#idxSeg button[data-idx="nasdaq"]');
+  await page.waitForTimeout(300);
   const selNa = await page.locator('#idxSeg button[data-idx="nasdaq"]').getAttribute('aria-selected');
-  // 表头不含「近一年」，且指标行已移除
-  const thead = await page.locator('#idxTrack .tbl thead').first().innerText();
-  const metricsCnt = await page.locator('.metrics').count();
-  const pass = /0%|translate3d\(0/.test(transform0) && /-100%/.test(transform1) &&
-    selSp === 'true' && /translate3d\(0/.test(transform2) && selNa === 'true' &&
-    !/近一年/.test(thead) && metricsCnt === 0 && /纳指100/.test(h1);
-  ok('T04b', '纳指/标普 Tab 点击+手势切换；去指标行与近一年列', pass,
-    `位移 ${transform0}→${transform1}→${transform2} 表头="${thead.replace(/\s+/g, ' ')}" 指标行=${metricsCnt}`);
+  const capBack = (await page.locator('#quotaBlock .qbox').nth(1).locator('.qh .t').innerText()).trim();
+  const rowsNa = await page.locator('#quotaBlock .qbox').nth(1).locator('.qrow').count();
+  // 列表行不含「近一年」列；旧表格/指标行已移除
+  const oldTbl = await page.locator('#quotaBlock table, .metrics').count();
+  const pass = /纳指100/.test(capN) && /标普500/.test(capS) && selSp === 'true' &&
+    rowsSp === 2 && selNa === 'true' && /纳指100/.test(capBack) && rowsNa === 9 && oldTbl === 0;
+  ok('T04b', '统一指数Tab：点击切换同时驱动额度/温度计/智能定投', pass,
+    `明细标题 ${capN}(${rowsNa}行)→${capS}(${rowsSp}行)→${capBack} 选中=${selSp}/${selNa} 旧表格=${oldTbl}`);
 }
 
 /* ============ 温度计（渲染/档位文字/独立Tab/精简/降级） ============ */
@@ -201,49 +196,47 @@ setGroup('温度计');
         level:'中性',color:'#C8A45C',note:'市场热度中性，情绪平稳。'},
     }
   };
-  await page.evaluate((o) => { window.heatLive = o; window.setHeatKey('nasdaq'); }, HEAT_FIX);
+  await page.evaluate((o) => { window.heatLive = o; window.setIdx(0); }, HEAT_FIX);
   await page.waitForTimeout(120);
   const naTemp = (await page.locator('#heatBlock .g-temp').textContent()).trim();
-  const naLevel = (await page.locator('#heatBlock .g-level').textContent()).trim();
   const bands = await page.locator('#heatBlock .g-band').allTextContents();
+  const onBand = (await page.locator('#heatBlock .g-band.on').textContent()).trim();
+  const scales = await page.locator('#heatBlock .g-scale').allTextContents();
   const advice = (await page.locator('#heatBlock .heat-advice').textContent()).trim();
   const title = (await page.locator('#heatBlock .heat-hd .t').textContent()).trim();
-  const passRender = naTemp === '90' && naLevel === '乐观' &&
-    bands.join('|') === '谨慎|中性偏谨慎|中性|中性偏乐观|乐观' &&
-    /温度计/.test(title) && !/市场热度/.test(title);
-  ok('T-H1', '温度计渲染：温度/档位名/五档弧文字/改名', passRender,
-    `温度=${naTemp} 档位=${naLevel} 弧文字=${bands.join('/')} 标题="${title}"`);
+  const passRender = naTemp === '90' &&
+    bands.join('|') === '冰点|偏冷|常态|偏热|过热' && onBand === '过热' &&
+    scales.join('|') === '0|100' && /市场温度/.test(title) && !/温度计/.test(title);
+  ok('T-H1', '温度计渲染：温度/五档标签/当前档高亮/0-100刻度/标题', passRender,
+    `温度=${naTemp} 档位标签=${bands.join('/')} 当前档=${onBand} 刻度=${scales.join('/')} 标题="${title}"`);
 
-  // 抓取时间：数据截至下方显示「更新于」，ISO(UTC) → 本地 HH:MM，不编造
-  const updText = (await page.locator('#heatBlock .heat-hd .heat-upd').textContent() || '').trim();
-  const dueText = (await page.locator('#heatBlock .heat-hd .heat-date').textContent() || '').trim();
-  const passUpd = /^更新于\s*(今天|\d{2}-\d{2})\s+\d{2}:\d{2}$/.test(updText) &&
-    /^数据截至\s*2026-12-16/.test(dueText) && !/NaN|undefined|Invalid/.test(updText);
-  ok('T-H1b', '抓取时间：数据截至+更新于（本地时间、不编造）', passUpd,
-    `日期行="${dueText}" 更新行="${updText}"`);
+  // 日期：卡片右上角显示数据日期，不编造
+  const dueText = (await page.locator('#heatBlock .heat-date').textContent() || '').trim();
+  const passUpd = dueText === '2026-12-16' && !/NaN|undefined|Invalid/.test(dueText);
+  ok('T-H1b', '温度计日期：显示数据日期、不编造', passUpd, `日期="${dueText}"`);
 
-  // 操作建议：乐观档用截图原文，无旧解读/阈值说明残留
-  const passRead = /当前市场情绪高涨，建议积极布局，稳步增持/.test(advice) &&
+  // 解读：统一句式「热度 N 处于 X 区间，……」，无旧解读残留
+  const passRead = /解读：热度 90 处于过热区间/.test(advice) &&
     !/异动|反转|温度值/.test(advice) && await page.locator('#heatBlock .heat-read, #heatBlock .heat-rules').count() === 0;
-  ok('T-H2', '档位操作建议：乐观档用截图原文、无旧解读残留', passRead, `建议="${advice}"`);
+  ok('T-H2', '档位解读：统一句式+当前档名+无旧解读残留', passRead, `解读="${advice}"`);
 
   // 精简：无历史曲线/统计/最近异动
   const chartN = await page.locator('#heatBlock .heat-chart, #heatBlock .heat-stat, #heatBlock .heat-ev, #heatBlock .heat-legend').count();
   ok('T-H3', '精简板块：无历史曲线/统计/最近异动/图例', chartN === 0, `残留板块数=${chartN}`);
 
-  // 独立 tab：切标普温度 55、档位中性，不影响首页额度 tab
-  await page.click('#heatBlock [data-heat="sp"]');
+  // 统一 Tab：切标普后温度计同步为 55 / 常态
+  await page.click('#idxSeg button[data-idx="sp"]');
   await page.waitForTimeout(180);
   const spTemp = (await page.locator('#heatBlock .g-temp').textContent()).trim();
-  const spLevel = (await page.locator('#heatBlock .g-level').textContent()).trim();
-  const spTabOn = await page.locator('#heatBlock [data-heat="sp"]').getAttribute('aria-selected');
-  const idxOn = await page.locator('#idxSeg button.on').getAttribute('data-idx');
+  const spBand = (await page.locator('#heatBlock .g-band.on').textContent()).trim();
   const spAdvice = (await page.locator('#heatBlock .heat-advice').textContent()).trim();
-  ok('T-H4', '独立 Tab：标普档位/建议随档位变、不影响额度Tab',
-    spTemp === '55' && spLevel === '中性' && spTabOn === 'true' && idxOn === 'nasdaq' &&
-    /中性/.test(spAdvice) && !/情绪高涨/.test(spAdvice),
-    `标普温度=${spTemp} 档位=${spLevel} 建议="${spAdvice}" 温度tab=${spTabOn} 额度tab=${idxOn}`);
-  await page.click('#heatBlock [data-heat="nasdaq"]');
+  const idxOn = await page.locator('#idxSeg button.on').getAttribute('data-idx');
+  const oldTabs = await page.locator('#heatBlock [data-heat]').count();
+  ok('T-H4', '统一Tab：温度计随指数切换、旧独立Tab已移除',
+    spTemp === '55' && spBand === '常态' && idxOn === 'sp' && oldTabs === 0 &&
+    /常态/.test(spAdvice) && !/过热/.test(spAdvice),
+    `标普温度=${spTemp} 当前档=${spBand} 解读="${spAdvice}" 选中=${idxOn} 旧独立Tab=${oldTabs}`);
+  await page.click('#idxSeg button[data-idx="nasdaq"]');
   await page.waitForTimeout(180);
 
   // 降级：清空数据显示待配置，不编造
@@ -350,35 +343,39 @@ async function dashPage(payload){
     `高亮行="${onTxt.replace(/\n/g,' ')}" class="${onCls}"`);
   await c.close();
 }
-/* T-D7 报头三标签 + 综合评分区完整（公式/免责/置信度/均线） */
+/* T-D7 报头按对比图精简（仅标题+日期）+ 综合评分区完整（公式/免责/置信度/均线） */
 {
   const {c, p} = await dashPage(DASH_FIX);
-  const tags = await p.locator('#dashBlock .dh-tag').allInnerTexts();
+  const hd = (await p.locator('#dashBlock .dash-hd .t').innerText()).trim();
+  const hdDate = (await p.locator('#dashBlock .dash-hd .sent-date').innerText()).trim();
+  const oldHero = await p.locator('#dashBlock .dash-hero, #dashBlock .dash-panel, #dashBlock .dash-tabs, #dashBlock .sec-h .n').count();
   const formula = await p.locator('#dashBlock .dash-formula').innerText();
   const note = await p.locator('#dashBlock .dash-note').first().innerText();
   const conf = await p.locator('#dashBlock .fn-conf').innerText();
   const ma = await p.locator('#dashBlock .fn-ma').allInnerTexts();
-  const pass = tags.length===3 && /基准/.test(tags[0]) && /US10Y/.test(tags[1]) && /FGI/.test(tags[2]) &&
+  const pass = /智能定投/.test(hd) && /^\d{4}-\d{2}-\d{2}$/.test(hdDate) && oldHero === 0 &&
     /综合评分/.test(formula) && /35%/.test(formula) && /不构成任何投资建议/.test(note) &&
     /信号置信度/.test(conf) && ma.length>=2 && /200D SMA/.test(ma[0]);
-  ok('T-D7', '报头三标签 + 综合评分区（公式/免责/置信度/均线）完整', pass,
-    `标签=${tags.join('|')} 置信度="${conf.replace(/\n/g,' ')}"`);
+  ok('T-D7', '报头精简为标题+日期 + 综合评分区（公式/免责/置信度/均线）完整', pass,
+    `标题="${hd}" 日期="${hdDate}" 旧报头节点=${oldHero} 置信度="${conf.replace(/\n/g,' ')}"`);
   await c.close();
 }
-/* T-D8 纳指/标普 Tab 独立切换，数据不串、不跟随额度 Tab */
+/* T-D8 统一指数 Tab：切换后智能定投数据同步、不串 */
 {
   const {c, p} = await dashPage(DASH_FIX);
   const nComp = String(DASH_FIX.data.nasdaq.composite);
   const sComp = String(DASH_FIX.data.sp.composite);
-  const before = await p.locator('#dashBlock .fn-big').innerText();
-  await p.click('#dashBlock [data-dash="sp"]');
+  await p.evaluate(() => window.setIdx(0));
   await p.waitForTimeout(80);
+  const before = await p.locator('#dashBlock .fn-big').innerText();
+  await p.click('#idxSeg button[data-idx="sp"]');
+  await p.waitForTimeout(120);
   const after = await p.locator('#dashBlock .fn-big').innerText();
-  const spSel = await p.locator('#dashBlock [data-dash="sp"]').getAttribute('aria-selected');
-  const idxNasdaq = await p.locator('#idxSeg [data-idx="nasdaq"]').getAttribute('aria-selected');
-  const pass = before.indexOf(nComp)>=0 && after.indexOf(sComp)>=0 && spSel==='true' && idxNasdaq==='true';
-  ok('T-D8', '纳指/标普 Tab 独立切换、数据不串、不跟随额度 Tab', pass,
-    `切换 ${before.trim()}→${after.trim()} 仪表盘sp选中=${spSel} 额度Tab未被带动=${idxNasdaq}`);
+  const spSel = await p.locator('#idxSeg button[data-idx="sp"]').getAttribute('aria-selected');
+  const oldTabs = await p.locator('#dashBlock [data-dash], #dashBlock .dash-tabs').count();
+  const pass = before.indexOf(nComp)>=0 && after.indexOf(sComp)>=0 && spSel==='true' && oldTabs===0;
+  ok('T-D8', '统一指数Tab：智能定投数据同步不串、旧独立Tab已移除', pass,
+    `切换 ${before.trim()}→${after.trim()} 选中=${spSel} 旧独立Tab=${oldTabs}`);
   await c.close();
 }
 /* T-D9 数据缺失/接口失败 → 待连接，不编造、无 console 报错 */
@@ -401,14 +398,14 @@ async function dashPage(payload){
   const {c, p} = await dashPage(DASH_FIX);
   await p.locator('#dashBlock').scrollIntoViewIfNeeded();
   const m = await p.evaluate(() => {
-    const btns = [...document.querySelectorAll('#dashBlock .dash-tabs button')];
-    const overflow = [...document.querySelectorAll('#dashBlock .df-band,#dashBlock .fn-band,#dashBlock .dash-mult .num,#dashBlock .dh-title')]
+    const btns = [...document.querySelectorAll('#idxSeg button')];
+    const overflow = [...document.querySelectorAll('#dashBlock .df-band,#dashBlock .fn-band,#dashBlock .dash-mult .num,#dashBlock .dash-hd .t')]
       .filter(x => x.scrollWidth > x.clientWidth + 2).length;
     return {docW:document.documentElement.scrollWidth, winW:window.innerWidth,
       tabH:Math.min(...btns.map(b=>b.getBoundingClientRect().height)), overflow};
   });
   const pass = m.docW<=m.winW+1 && m.tabH>=44 && m.overflow===0;
-  ok('T-D10', '移动端无横向滚动、Tab 热区≥44px、分档表无溢出', pass, JSON.stringify(m));
+  ok('T-D10', '移动端无横向滚动、统一Tab热区≥44px、分档表无溢出', pass, JSON.stringify(m));
   await c.close();
 }
 /* T-D11 新增文件纳入 Actions 工作流与 git 数据层（静态核对） */
@@ -444,36 +441,39 @@ async function dashPage(payload){
   await c.close();
 }
 
-/* ============ T05 额度编辑与持久化 ============ */
+/* ============ T05 额度编辑（收进配置弹层）与持久化 ============ */
 setGroup('首页配置');
 {
-  await page.click('#openCfg');
+  await page.click('#quotaBlock [data-open-cfg]');
   await page.waitForSelector('#sheet.on');
   const capInput = page.locator('#sBody input[data-cap="nasdaq"]');
   await capInput.fill('320');
-  await page.waitForTimeout(120);
-  // 首页配置卡片同步（不关闭 sheet 也应即时同步）
-  const homeSynced = (await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue()) === '320';
+  await page.waitForTimeout(150);
+  // 首页只读额度卡即时同步（不关闭 sheet 也应同步）
+  const homeSynced = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(0).innerText()).trim() === '320';
+  const readonly = await page.locator('#quotaBlock input').count();
   await page.click('#sDone');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
-  const persisted = (await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue()) === '320';
-  ok('T05', '单日可投额度可配置 → 首页同步 → 刷新持久化', homeSynced && persisted,
-    `首页同步=${homeSynced} 刷新后=320:${persisted}`);
+  const persisted = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(0).innerText()).trim() === '320';
+  ok('T05', '额度在配置弹层编辑 → 首页只读卡同步 → 刷新持久化', homeSynced && persisted && readonly === 0,
+    `首页同步=${homeSynced} 刷新后=320:${persisted} 首页输入框=${readonly}`);
 }
 
-/* ============ T05b 首页额度卡片直接编辑即保存 ============ */
+/* ============ T05b 配置弹层编辑标普额度即保存 ============ */
 {
-  const inp = page.locator('#qcfgBlock input[data-cap="sp"]');
-  await inp.fill('999');
-  await page.waitForTimeout(120);
+  await page.click('#quotaBlock [data-open-cfg]');
+  await page.waitForSelector('#sheet.on');
+  await page.locator('#sBody input[data-cap="sp"]').fill('999');
+  await page.waitForTimeout(150);
+  await page.click('#sDone');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
-  const v = await page.locator('#qcfgBlock input[data-cap="sp"]').inputValue();
+  const v = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(1).innerText()).trim();
   const pass = v === '999';
-  ok('T05b', '首页额度卡片直接编辑即保存', pass, `刷新后=999:${pass}`);
+  ok('T05b', '配置弹层编辑标普额度即保存', pass, `刷新后=999:${pass}`);
   // 还原为默认，避免影响后续测试
-  await page.click('#openCfg'); await page.waitForSelector('#sheet.on');
+  await page.click('#quotaBlock [data-open-cfg]'); await page.waitForSelector('#sheet.on');
   await page.click('#sReset'); await page.waitForTimeout(80);
   await page.click('#sReset'); await page.waitForTimeout(120);
   await page.click('#sDone'); await page.waitForTimeout(80);
@@ -481,19 +481,19 @@ setGroup('首页配置');
 
 /* ============ T06 重置默认 ============ */
 {
-  await page.click('#openCfg');
+  await page.click('#quotaBlock [data-open-cfg]');
   await page.waitForSelector('#sheet.on');
   await page.click('#sReset');
   await page.waitForTimeout(100);
   const armed = await page.locator('#sReset').innerText();
   await page.click('#sReset');
   await page.waitForTimeout(150);
-  const capN = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
+  const capN = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(0).innerText()).trim();
   await page.click('#sDone');
   await page.reload({ waitUntil: 'load' });
   await page.waitForTimeout(300);
-  const capN2 = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
-  const capS2 = await page.locator('#qcfgBlock input[data-cap="sp"]').inputValue();
+  const capN2 = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(0).innerText()).trim();
+  const capS2 = (await page.locator('#quotaBlock .qbox').first().locator('.qrow .v').nth(1).innerText()).trim();
   const pass = /确认重置/.test(armed) && capN === '845' && capN2 === '845' && capS2 === '120';
   ok('T06', '重置为默认数据（二次确认，含额度配置）', pass,
     `提示="${armed.trim()}" 纳指=${capN2} 标普=${capS2}`);
@@ -501,19 +501,22 @@ setGroup('首页配置');
 
 /* ============ T07 缺失字段 ============ */
 {
-  await page.click('#openCfg');
+  await page.click('#quotaBlock [data-open-cfg]');
   await page.waitForSelector('#sheet.on');
   await page.locator('#sBody .row[data-g="nasdaq"][data-i="0"] input[data-k="fee"]').fill('');
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(150);
   await page.click('#sDone');
-  const firstRow = await page.locator('#idxTrack .tbl tbody tr').first().innerText();
-  const hasTodo = /待配置/.test(firstRow);
+  await page.waitForTimeout(120);
+  const firstRow = await page.locator('#quotaBlock .qbox').nth(1).locator('.qrow').first().innerText();
+  // 费率缺失：列表行不显示费率胶囊，不自动补数
+  const hasPill = await page.locator('#quotaBlock .qbox').nth(1).locator('.qrow').first().locator('.pill').count();
   const noAutoFill = !/0\.65%/.test(firstRow);
   // 还原
-  await page.click('#openCfg');
+  await page.click('#quotaBlock [data-open-cfg]');
+  await page.waitForSelector('#sheet.on');
   await page.locator('#sBody .row[data-g="nasdaq"][data-i="0"] input[data-k="fee"]').fill('0.65%');
   await page.click('#sDone');
-  ok('T07', '缺失字段显示「待配置」不自动补数', hasTodo && noAutoFill, `待配置=${hasTodo}`);
+  ok('T07', '缺失字段不显示、不自动补数', hasPill === 0 && noAutoFill, `费率胶囊=${hasPill} 行="${firstRow.replace(/\n/g,' ')}"`);
 }
 
 /* ============ T08 复利增长对比（滑块默认值 + 五方案） ============ */
@@ -707,11 +710,12 @@ await page.click('.tab button[data-v="check"]');
   const slides = await page.locator('#track .slide').count();
   const passStruct = total === 9 && slides === 9 && themeCnt === 0;
 
-  // 日期条为当天日期
+  // 顶栏日期为当天日期；卡片冗余日期行已移除
   const d = new Date();
-  const todayCn = d.getFullYear() + ' 年 ' + (d.getMonth()+1) + ' 月 ' + d.getDate() + ' 日';
-  const dateTxt = await page.locator('#kCardDate').innerText();
-  const passDate = dateTxt.indexOf(todayCn) === 0 && /星期[日一二三四五六]/.test(dateTxt);
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const todayIso = `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const dateTxt = (await page.locator('#kDate').innerText()).trim();
+  const passDate = dateTxt === todayIso && (await page.locator('#kCardDate, #kToday').count()) === 0;
 
   // 每日一张：按当年第几天取模定位
   const dailyOk = await page.evaluate(() => {
@@ -894,7 +898,7 @@ setGroup('首页导出图片');
     btnTxt: document.getElementById('homeShare').textContent
   }));
   const pass = r.result === 'ok' && r.modalOn && r.imgPrefix.startsWith('data:image/png') &&
-    /^home-\d{4}-\d{2}-\d{2}\.png$/.test(r.dlName || '') && r.btnTxt === '分享图片' && errs.length === 0;
+    /^home-\d{4}-\d{2}-\d{2}\.png$/.test(r.dlName || '') && r.btnTxt === '导出图片' && errs.length === 0;
   ok('T-E2', '点击导出整页 PNG 并打开预览（file:// 场景）', pass, JSON.stringify(r) + ' errs=' + errs.length);
   await c.close();
 }
@@ -916,7 +920,7 @@ setGroup('整体');
   }));
   const noOverflow = overflow.sw <= overflow.cw + 1;
 
-  const tapSelectors = ['.tab button', '#kBtn', '#kShare', '#kNext', '.seg button', '#openCfg', '#idxSeg button'];
+  const tapSelectors = ['.tab button', '#kBtn', '#kShare', '#kNext', '.seg button', '#quotaBlock [data-open-cfg]', '#idxSeg button', '#homeShare'];
   const tap = await page.evaluate(sel => {
     const out = [];
     for (const s of sel) {
@@ -928,10 +932,10 @@ setGroup('整体');
     return out;
   }, tapSelectors);
 
-  const fontSelectors = ['.tbl th', '.tbl td', '.tbl .n', '.tbl .todo',
-    '.qcfg-hint', '.qcfg-row .lbl', '.qcfg-row .unit', '.field label', '.field .unit', '.err', '.res .cell .k', '.res .cell .u', '.chart .lg span',
-    '.chart .cap', '.detail th', '.detail td', '.ck .n .k', '.btn-o', '.btn-t', '.src', '.tab button .n',
-    '.card-head .date', '.card-head .today', '.sec-h .n', '.sec-h .act', '#kIdx'];
+  const fontSelectors = ['.qbox .qh', '.qbox .qh .t', '.qrow .l .nt', '.qrow .r .v', '.qbox .pill', '.qsum .l', '.qsum .v small',
+    '.field label', '.field .unit', '.err', '.res .cell .k', '.res .cell .u', '.chart .lg span',
+    '.chart .cap', '.detail th', '.detail td', '.ck .n .k', '.btn-o', '.btn-t', '.src',
+    '.top .t', '.top .x', '.prog', '.df-prog', '.sec-h .n', '.sec-h .act', '#kIdx'];
   const fonts = await page.evaluate(sel => {
     const out = [];
     for (const s of sel) {

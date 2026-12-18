@@ -65,11 +65,6 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .mast .date{font-size:var(--fs-12);color:var(--g-8)}
 .mast h1{margin-top:var(--sp-5);font-size:var(--fs-20);line-height:1.3;font-weight:600}
 .mast .sub{margin-top:var(--sp-2);font-size:var(--fs-12);color:var(--g-9);line-height:1.5}
-.mast-home{padding-top:0;margin-top:var(--sp-6)}
-.mast-home .mh-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}
-.mast-home h1{margin-top:0;font-size:var(--fs-20);line-height:1.3;font-weight:600}
-.mast-home .sub{margin-top:var(--sp-2);font-size:var(--fs-12);color:var(--g-8)}
-.mast-home .home-share{flex:none;min-height:44px;padding:0 var(--sp-3);font-size:var(--fs-12)}
 
 /* ---------- 区块 ---------- */
 .sec{margin:var(--sp-6) var(--pad) 0}
@@ -86,110 +81,69 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
   border-radius:var(--r-4);transition:background-color .12s var(--ease),color .12s var(--ease)}
 .seg button.on{color:var(--g-12);font-weight:600;background:var(--g-4)}
 
-/* ---------- 行情列表行（额度表） ---------- */
-.tbl{width:100%;border-collapse:collapse;table-layout:fixed}
-.tbl th{font-size:var(--fs-12);font-weight:500;color:var(--g-8);text-align:right;
-  padding:var(--sp-2) 0 var(--sp-2) var(--sp-2);line-height:1.3;white-space:nowrap}
-.tbl th:first-child{text-align:left;padding-left:0}
-.tbl td{font-size:var(--fs-14);padding:var(--sp-3) 0 var(--sp-3) var(--sp-2);
-  border-top:1px solid var(--g-5);text-align:right;vertical-align:top;line-height:1.3;color:var(--g-11)}
-.tbl td:first-child{text-align:left;padding-left:0;font-weight:600}
-.tbl .c-fund{width:20%} .tbl .c-total{width:22%} .tbl .c-d{width:20%}
-.tbl .c-a{width:22%} .tbl .c-fee{width:16%}
-.tbl .v{display:block;font-size:var(--fs-14);font-weight:500}
-.tbl .n{display:block;margin-top:var(--sp-1);font-size:var(--fs-12);line-height:1.3;color:var(--g-8);font-weight:400;word-break:break-word}
-.tbl .txt{color:var(--g-9);font-size:var(--fs-12);line-height:1.3;font-weight:400}
-.tbl .todo{color:var(--g-8);font-size:var(--fs-12)}
-.tbl .pill{display:inline-block;padding:2px var(--sp-2);background:var(--g-3);border-radius:var(--r-2);
+/* ---------- 顶栏（首页：标题 + 导出图片） ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);
+  min-height:48px;padding:0 var(--pad);border-bottom:1px solid var(--g-5)}
+.top .t{font-size:var(--fs-16);font-weight:500}
+.top .x{min-height:44px;padding:0 var(--sp-2);font-size:var(--fs-12);color:var(--g-8)}
+
+/* ---------- 额度区：只读列表行 + 合计行 ---------- */
+.quota{margin:var(--sp-4) var(--pad) 0}
+.qbox{margin-top:var(--sp-3);background:var(--g-2);border-radius:var(--r-6);overflow:hidden}
+.qbox:first-child{margin-top:0}
+.qbox .qh{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);
+  min-height:44px;padding:0 var(--sp-4);font-size:var(--fs-12);color:var(--g-8)}
+.qbox .qh .t{color:var(--g-11);font-size:var(--fs-14);font-weight:500}
+.qbox .qh .u{display:flex;align-items:center;gap:var(--sp-1)}
+.qbox .qh .cfg{min-height:44px;padding:0 var(--sp-2);font-size:var(--fs-12);color:var(--brand)}
+.qrow{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);
+  padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--g-5)}
+.qrow .l{min-width:0}
+.qrow .l .nm{font-size:var(--fs-14);font-weight:600;color:var(--g-12)}
+.qrow .l .nt{margin-top:var(--sp-1);font-size:var(--fs-12);color:var(--g-8);line-height:1.4}
+.qrow .r{flex:none;text-align:right}
+.qrow .r .v{font-size:var(--fs-16);font-weight:600;color:var(--g-12)}
+.qrow .r .s{margin-top:var(--sp-1);display:flex;justify-content:flex-end}
+.qrow .todo{color:var(--g-8);font-size:var(--fs-14);font-weight:400}
+.qbox .pill{display:inline-block;padding:2px var(--sp-2);background:var(--g-3);border-radius:var(--r-2);
   font-size:var(--fs-12);color:var(--g-10);line-height:1.4;white-space:nowrap}
-
-/* ---------- 额度配置 ---------- */
-.qcfg{margin:var(--sp-5) var(--pad) 0;padding:var(--sp-4) 0 var(--sp-1);border-top:1px solid var(--g-5)}
-.qcfg-hd{display:flex;align-items:baseline;gap:var(--sp-3);margin-bottom:var(--sp-1)}
-.qcfg-hd .t{font-size:var(--fs-16);font-weight:600}
-.qcfg-hd .ln{flex:1}
-.qcfg-hint{font-size:var(--fs-12);color:var(--g-8);line-height:1.5;margin-bottom:var(--sp-2)}
-.qcfg-row{display:flex;align-items:center;gap:var(--sp-3);min-height:52px;border-bottom:1px solid var(--g-5)}
-.qcfg-row .lbl{flex:none;width:96px;font-size:var(--fs-14);color:var(--g-9)}
-.qcfg-row .in{flex:1;display:flex;align-items:center;gap:var(--sp-2);min-width:0}
-.qcfg-row input{flex:1;min-width:0;width:100%;text-align:right;font-size:var(--fs-20);font-weight:600;
-  color:var(--g-12);height:44px;padding:0 var(--sp-3);background:var(--g-3);
-  border:1px solid var(--g-6);border-radius:var(--r-4)}
-.qcfg-row input::placeholder{color:var(--g-8);font-weight:400;font-size:var(--fs-14)}
-.qcfg-row input:focus{border-color:var(--brand)}
-.qcfg-row .unit{flex:none;font-size:var(--fs-12);color:var(--g-8);min-width:14px;text-align:right}
-
-/* ---------- 首页指数 Tab ---------- */
-.idx-tabs{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin:0 var(--pad)}
-.idx-tabs .seg{flex:1;margin:var(--sp-5) 0 0}
-.idx-tabs .idx-cfg{flex:none;margin-top:var(--sp-5);font-size:var(--fs-12);color:var(--brand);
-  min-height:44px;padding:0 var(--sp-2)}
-.idx-car{margin:0;overflow:hidden;touch-action:pan-y}
-.idx-car .track{display:flex;transition:transform .28s var(--ease);will-change:transform}
-.idx-car .track.drag{transition:none}
-.idx-car .pane{flex:0 0 100%;min-width:0;padding:0 var(--pad)}
-.idx-car .pane .sec{margin-top:var(--sp-5)}
-.idx-car .pane .sec-h .act{display:none}
+.qsum{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);
+  padding:var(--sp-4);background:var(--g-3);border-top:1px solid var(--g-5)}
+.qsum .l{font-size:var(--fs-14);color:var(--g-10)}
+.qsum .l small{margin-left:var(--sp-2);font-size:var(--fs-12);color:var(--g-8);font-weight:400}
+.qsum .v{font-size:var(--fs-20);font-weight:600;color:var(--brand)}
+.qsum .v small{margin-left:var(--sp-1);font-size:var(--fs-12);color:var(--g-8);font-weight:400}
 
 /* ---------- 市场热度温度计 ---------- */
-.heat{margin:0 var(--pad)}
-.heat-card{margin-top:var(--sp-5);padding:var(--sp-4) 0 var(--sp-1);border-top:1px solid var(--g-5)}
+.heat{margin:var(--sp-4) var(--pad) 0}
+.heat-card{padding:var(--sp-4);background:var(--g-2);border-radius:var(--r-6)}
 .heat-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
-.heat-hd .t{font-size:var(--fs-16);font-weight:600}
-.heat-hd .t em{font-style:normal;color:var(--brand)}
-.heat-date{display:flex;flex-direction:column;align-items:flex-end;gap:var(--sp-1);text-align:right;
-  font-size:var(--fs-11);color:var(--g-8);line-height:1.3}
-.heat-date .heat-upd{font-size:var(--fs-10);color:var(--g-8)}
-.heat-gauge{position:relative;margin:var(--sp-4) auto var(--sp-1);max-width:300px}
+.heat-hd .t{font-size:var(--fs-16);font-weight:500}
+.heat-date{font-size:var(--fs-12);color:var(--g-8);white-space:nowrap}
+.heat-gauge{position:relative;margin:var(--sp-2) auto 0;max-width:350px}
 .heat-gauge svg{display:block;width:100%;height:auto;overflow:visible}
 .heat-gauge .g-temp{font-family:var(--sans);font-size:var(--fs-40);font-weight:600;fill:var(--g-12)}
-.heat-gauge .g-unit{font-family:var(--sans);font-size:var(--fs-14);fill:var(--g-8)}
-.heat-gauge .g-level{font-family:var(--sans);font-size:var(--fs-14);font-weight:600}
-.heat-gauge .g-scale{font-family:var(--sans);font-size:var(--fs-10);fill:var(--g-8)}
-.heat-gauge .g-band{font-family:var(--sans);font-size:var(--fs-12);font-weight:500;fill:var(--g-8)}
-.heat-tabs{display:flex;gap:var(--sp-1);margin:0 0 var(--sp-1);padding:var(--sp-1);
-  background:var(--g-2);border-radius:var(--r-4)}
-.heat-tabs button{flex:1;min-height:44px;font-size:var(--fs-14);color:var(--g-9);border-radius:var(--r-4);
-  transition:background-color .12s var(--ease),color .12s var(--ease)}
-.heat-tabs button.on{color:var(--g-12);font-weight:600;background:var(--g-4)}
-.heat-advice{margin-top:var(--sp-3);padding:var(--sp-2) 0 var(--sp-2) var(--sp-3);
-  border-left:3px solid var(--g-6);font-size:var(--fs-12);line-height:1.5;color:var(--g-9);text-align:left}
-.heat-advice b{color:var(--g-11);font-weight:500}
-.heat-todo{margin-top:var(--sp-4);padding:var(--sp-4) 0;border-top:1px solid var(--g-5);
-  color:var(--g-8);font-size:var(--fs-12);line-height:1.5}
+.heat-gauge .g-scale{font-family:var(--sans);font-size:var(--fs-11);fill:var(--g-8)}
+.heat-gauge .g-band{font-family:var(--sans);font-size:var(--fs-11);font-weight:400;fill:var(--g-8)}
+.heat-gauge .g-band.on{font-weight:600;fill:var(--g-12)}
+.heat-advice{margin-top:var(--sp-3);padding-left:var(--sp-3);border-left:3px solid var(--up);
+  font-size:var(--fs-12);line-height:1.5;color:var(--g-9);text-align:left}
+.heat-advice b{color:var(--g-12);font-weight:500}
+.heat-todo{margin-top:var(--sp-4);color:var(--g-8);font-size:var(--fs-12);line-height:1.5}
 .heat-todo .retry{margin-top:var(--sp-2);min-height:44px;padding:0 var(--sp-3);border:1px solid var(--g-6);
   border-radius:var(--r-4);color:var(--g-10);font-size:var(--fs-12)}
 .sent-date{font-size:var(--fs-12);color:var(--g-8)}
 
 /* ---------- 智能定投 ---------- */
-.dash{margin:var(--sp-6) var(--pad) 0}
-.dash-card{border-top:1px solid var(--g-5)}
-.dash-tabs{display:flex;gap:var(--sp-1);margin:var(--sp-4) 0 0;padding:var(--sp-1);
-  background:var(--g-2);border-radius:var(--r-4)}
-.dash-tabs button{flex:1;min-height:44px;font-size:var(--fs-14);color:var(--g-9);border-radius:var(--r-4);
-  transition:background-color .12s var(--ease),color .12s var(--ease)}
-.dash-tabs button.on{color:var(--g-12);font-weight:600;background:var(--g-4)}
-.dash-hero{margin-top:var(--sp-5);padding-bottom:var(--sp-4);border-bottom:1px solid var(--g-5)}
-.dash-hero .dh-title{font-size:var(--fs-16);font-weight:600;line-height:1.4}
-.dash-hero .dh-title em{font-style:normal;color:var(--brand)}
-.dash-hero .dh-tags{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);margin-top:var(--sp-2)}
-.dash-hero .dh-tag{font-size:var(--fs-11);color:var(--g-8);white-space:nowrap}
-.dash-hero .dh-tag b{color:var(--g-10);font-weight:600}
-.dash-panel{margin-top:var(--sp-4);padding:var(--sp-4);background:var(--g-2);border-radius:var(--r-6)}
-.dash-panel .dp-top{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2)}
-.dash-panel .dp-name{font-size:var(--fs-16);font-weight:600;min-width:0}
-.dash-panel .dp-close{font-size:var(--fs-20);font-weight:600;white-space:nowrap}
-.dash-panel .dp-close .pct{display:inline-block;margin-left:var(--sp-2);padding:2px var(--sp-2);
-  border-radius:var(--r-2);font-size:var(--fs-12);font-weight:600}
-.dash-panel .dp-close .pct.up{background:var(--up-wash)}
-.dash-panel .dp-close .pct.down{background:var(--down-wash)}
-.dash-panel .dp-tick{margin-top:var(--sp-1);font-size:var(--fs-11);color:var(--g-8)}
+.dash{margin:var(--sp-5) var(--pad) 0}
+.dash-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
+.dash-hd .t{font-size:var(--fs-16);font-weight:500}
 
-/* 因子卡：横向滑动切换（一次只看一个因子） */
-.df-car{margin-top:var(--sp-3);overflow:hidden;touch-action:pan-y}
+/* 因子卡：横向滑动切换（切换效果对齐打卡轮播：卡片带边距、露出邻卡） */
+.df-car{margin:var(--sp-3) calc(var(--pad) * -1) 0;overflow:hidden;touch-action:pan-y}
 .df-car .df-track{display:flex;transition:transform .28s var(--ease);will-change:transform}
 .df-car .df-track.drag{transition:none}
-.df-car .df-slide{flex:0 0 100%;min-width:0}
+.df-car .df-slide{flex:0 0 100%;min-width:0;padding:0 var(--pad)}
 .dash-factor{background:var(--g-2);border-radius:var(--r-6);overflow:hidden}
 .dash-factor .df-hd{display:flex;justify-content:space-between;align-items:baseline;gap:var(--sp-2);
   padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--g-5)}
@@ -219,17 +173,14 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .df-band.on.tone-cut .ba{color:var(--tone-cut)}
 .df-band.on.tone-stop .ba{color:var(--tone-stop)}
 .df-band.todo{color:var(--g-8);font-size:var(--fs-12)}
-/* 因子切换导航：数字 + 2px 细线进度 */
-.df-nav{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-3)}
-.df-nav .df-idx{flex:none;font-size:var(--fs-12);color:var(--g-8)}
-.df-nav .df-bar{flex:1;height:2px;background:var(--g-5);border-radius:var(--r-2);overflow:hidden}
-.df-nav .df-bar i{display:block;height:100%;background:var(--brand);border-radius:var(--r-2);
-  transition:width .28s var(--ease)}
-.df-nav .df-arrows{flex:none;display:flex;gap:var(--sp-1)}
-.df-nav .df-arrows button{min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;
-  color:var(--g-9);border:1px solid var(--g-6);border-radius:var(--r-4)}
-.df-nav .df-arrows button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;
-  stroke-linecap:round;stroke-linejoin:round}
+/* 因子进度与操作行：对齐打卡轮播（序号 + 2px 细线段 + 按钮） */
+.df-prog{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-3);
+  font-size:var(--fs-12);color:var(--g-8)}
+.df-prog .df-dots{flex:1;display:flex;align-items:center;gap:var(--sp-1)}
+.df-prog .df-dots i{flex:1;height:2px;background:var(--g-5);border-radius:var(--r-2);
+  transition:background-color .12s var(--ease)}
+.df-prog .df-dots i.on{background:var(--brand)}
+.df-acts{display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3)}
 
 /* 综合评分 */
 .dash-final{margin-top:var(--sp-5);padding:var(--sp-4);background:var(--g-2);border-radius:var(--r-6)}
@@ -263,8 +214,7 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .dash-formula{margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:1px solid var(--g-5);
   font-size:var(--fs-11);color:var(--g-8);line-height:1.5}
 .dash-note{margin-top:var(--sp-2);font-size:var(--fs-11);color:var(--g-8);line-height:1.5}
-.dash-todo{margin-top:var(--sp-4);padding:var(--sp-4) 0;border-top:1px solid var(--g-5);
-  color:var(--g-8);font-size:var(--fs-12);line-height:1.5}
+.dash-todo{margin-top:var(--sp-4);color:var(--g-8);font-size:var(--fs-12);line-height:1.5}
 .dash-todo .retry{margin-top:var(--sp-2);min-height:44px;padding:0 var(--sp-3);border:1px solid var(--g-6);
   border-radius:var(--r-4);color:var(--g-10);font-size:var(--fs-12)}
 
@@ -335,11 +285,6 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .disc b{color:var(--g-9);font-weight:500}
 
 /* ---------- 卡片信息行 ---------- */
-.card-head{margin:var(--sp-5) var(--pad) 0;padding-bottom:var(--sp-3);border-bottom:1px solid var(--g-5)}
-.card-head .date{font-size:var(--fs-12);color:var(--g-8);font-weight:500}
-.card-head .today{margin-top:var(--sp-1);font-size:var(--fs-14);color:var(--g-9)}
-.card-head .today b{color:var(--g-11);font-weight:600}
-
 /* ---------- 打卡 ---------- */
 .ck{margin:var(--sp-5) var(--pad) 0;display:flex;align-items:center;gap:var(--sp-3);
   padding:var(--sp-4);background:var(--g-2);border-radius:var(--r-6)}
@@ -360,9 +305,9 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .car .ph{border:1px solid var(--g-5);background:var(--g-2);border-radius:var(--r-6);min-height:420px;display:flex;
   align-items:center;justify-content:center;flex-direction:column;gap:var(--sp-2);color:var(--g-8);font-size:var(--fs-14)}
 /* 模板生成卡片：分享物，保留衬线与墨金编辑风 */
-.qcard{border:1px solid var(--g-5);background:var(--g-1);color:var(--g-11);
-  aspect-ratio:1080 / 1160;width:100%;user-select:none}
-.qc-in{height:100%;display:flex;flex-direction:column;padding:7.6% 8.1% 6%}
+.qcard{background:var(--g-2);border-radius:var(--r-6);color:var(--g-11);
+  aspect-ratio:1080 / 1160;width:100%;user-select:none;overflow:hidden}
+.qc-in{height:100%;display:flex;flex-direction:column;padding:8% 8.6% 6.4%}
 .qc-mast{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:2.2%;border-bottom:1px solid var(--g-5)}
 .qc-brand{font-family:var(--sans);font-size:clamp(10px,2.4vw,15px);letter-spacing:.06em;color:var(--g-8);font-weight:500}
 .qc-no{font-family:var(--sans);font-size:clamp(10px,2.4vw,15px);letter-spacing:.04em;color:var(--brand);font-weight:600}
@@ -379,13 +324,14 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .qc-sign{font-family:var(--serif);font-size:clamp(13px,3.3vw,21px);font-weight:700;color:var(--g-11)}
 .qc-sign span{color:var(--brand)}
 .qc-meta{font-family:var(--sans);font-size:clamp(9px,2.3vw,14px);line-height:1.6;color:var(--g-8);text-align:right}
-/* 进度：2px 细线段，替代圆点胶囊 */
-.dots{display:flex;align-items:center;gap:var(--sp-1);margin:var(--sp-4) var(--pad) 0;min-height:20px}
-.dots i{flex:1;height:2px;background:var(--g-5);border-radius:var(--r-2);transition:background-color .12s var(--ease)}
-.dots i.on{background:var(--brand)}
-.ck-acts{display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);margin:var(--sp-4) var(--pad) 0}
-.ck-acts .l{display:flex;gap:var(--sp-2)}
-.ck-acts .idx{font-size:var(--fs-12);color:var(--g-8)}
+/* 进度：序号 + 2px 细线段（对齐对比图） */
+.prog{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-4) var(--pad) 0;
+  font-size:var(--fs-12);color:var(--g-8)}
+.prog .tr{flex:1;display:flex;align-items:center;gap:var(--sp-1)}
+.prog .tr i{flex:1;height:2px;background:var(--g-5);border-radius:var(--r-2);
+  transition:background-color .12s var(--ease)}
+.prog .tr i.on{background:var(--brand)}
+.ck-acts{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-3) var(--pad) 0}
 .btn-o{min-height:44px;padding:0 var(--sp-4);border:1px solid var(--brand);color:var(--brand);
   font-size:var(--fs-14);border-radius:var(--r-4)}
 .btn-t{min-height:44px;padding:0 var(--sp-3);color:var(--g-9);font-size:var(--fs-14);border-radius:var(--r-4)}
@@ -470,29 +416,20 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 
   <!-- ================= 首页 ================= -->
   <section class="view on" id="v-home">
-    <div class="heat" id="heatBlock"></div>
-
-    <header class="mast mast-home">
-      <div class="mh-row">
-        <h1>纳指 / 标普 额度速览</h1>
-        <button class="btn-o home-share" id="homeShare" type="button">分享图片</button>
-      </div>
-      <p class="sub">场外基金单日限购明细 · 数据日期 <span class="num" id="hDate2">—</span></p>
+    <header class="top">
+      <span class="t">额度速览</span>
+      <button class="x" id="homeShare" type="button">导出图片</button>
     </header>
 
-    <div class="qcfg" id="qcfgBlock"></div>
-
-    <div class="idx-tabs">
-      <div class="seg idx-seg" id="idxSeg" role="tablist">
-        <button type="button" class="on" data-idx="nasdaq" role="tab" aria-selected="true">纳指100</button>
-        <button type="button" data-idx="sp" role="tab" aria-selected="false">标普500</button>
-      </div>
-      <button class="idx-cfg" type="button" id="openCfg">配置</button>
+    <!-- 统一指数 Tab：同时驱动温度计 / 额度 / 智能定投 -->
+    <div class="seg" id="idxSeg" role="tablist">
+      <button type="button" class="on" data-idx="nasdaq" role="tab" aria-selected="true">纳指100</button>
+      <button type="button" data-idx="sp" role="tab" aria-selected="false">标普500</button>
     </div>
 
-    <div class="idx-car" id="idxCar">
-      <div class="track" id="idxTrack"></div>
-    </div>
+    <div class="heat" id="heatBlock"></div>
+
+    <div class="quota" id="quotaBlock"></div>
 
     <div class="dash" id="dashBlock"></div>
   </section>
@@ -569,13 +506,9 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 
   <!-- ================= 今日打卡 ================= -->
   <section class="view" id="v-check">
-    <header class="mast">
-      <div class="top">
-        <div class="tags"><span class="tag on">坚持</span></div>
-        <span class="date num" id="kDate">—</span>
-      </div>
-      <h1>今日打卡</h1>
-      <p class="sub">每日一句 · 长期主义与投资纪律</p>
+    <header class="top">
+      <span class="t">今日打卡</span>
+      <span class="x num" id="kDate">—</span>
     </header>
 
     <div class="ck">
@@ -586,22 +519,18 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
       <button class="btn" id="kBtn" type="button">今日打卡</button>
     </div>
 
-    <div class="card-head">
-      <div class="date" id="kCardDate">—</div>
-      <div class="today" id="kToday">—</div>
-    </div>
-
     <div class="car" id="car">
       <div class="track" id="track"></div>
     </div>
-    <div class="dots" id="dots"></div>
+
+    <div class="prog">
+      <span class="num" id="kIdx">1 / 9</span>
+      <span class="tr" id="dots"></span>
+    </div>
 
     <div class="ck-acts">
-      <div class="l">
-        <button class="btn-o" id="kShare" type="button">导出图片</button>
-        <button class="btn-t" id="kNext" type="button">下一条</button>
-      </div>
-      <span class="num idx" id="kIdx">1 / 9</span>
+      <button class="btn-o" id="kShare" type="button">导出图片</button>
+      <button class="btn-t" id="kNext" type="button">下一条</button>
     </div>
 
     <p class="src">卡片署名 <b>远足复利组合实盘</b> · 内容为公开语录与常识的归纳整理，不构成投资建议。</p>
@@ -854,7 +783,8 @@ function pctClass(s){
 var HEAT_API = "data/heat.json";
 var HEAT_CACHE_KEY = "heat_live_cache";
 var heatLive = null;              /* {ok,ts,source,data:{nasdaq,sp}} */
-var heatKey = "nasdaq";           /* 跟随首页 Tab：nasdaq / sp */
+var heatKey = "nasdaq";           /* 跟随首页统一 Tab：nasdaq / sp */
+var quotaKey = "nasdaq";          /* 跟随首页统一 Tab：nasdaq / sp */
 
 function loadHeatCache(){
   try{
@@ -887,21 +817,22 @@ function fetchHeatLive(){
   });
 }
 
-/* 温度 → 截图档位名（谨慎 / 中性偏谨慎 / 中性 / 中性偏乐观 / 乐观） */
+/* 温度 → 档位名（冰点 / 偏冷 / 常态 / 偏热 / 过热） */
 function heatBandName(temp){
-  if(temp < 20) return "谨慎";
-  if(temp < 40) return "中性偏谨慎";
-  if(temp < 60) return "中性";
-  if(temp < 80) return "中性偏乐观";
-  return "乐观";
+  if(temp < 20) return "冰点";
+  if(temp < 40) return "偏冷";
+  if(temp < 60) return "常态";
+  if(temp < 80) return "偏热";
+  return "过热";
 }
 
-/* 半圆仪表盘 SVG：0→100 映射 180°→0°，五档弧形 + 指针 + 当前温度 */
+/* 半圆仪表盘 SVG：0→100 映射 180°→0°，五档弧 + 指针 + 当前温度
+   弧段等宽留缝、非当前档压暗；档位名贴弧外侧，当前档高亮；两端补 0/100 刻度 */
 function heatGaugeSVG(d){
   var temp = d.temp;
-  var cx = 150, cy = 138, R = 112, w = 12;
+  var cx = 175, cy = 140, R = 112, w = 10, seg = 5, gap = 1.6;
   function pt(t, r){
-    var ang = Math.PI - (t / 100) * Math.PI;   /* 0°C→π(左), 100°C→0(右) */
+    var ang = Math.PI - (t / 100) * Math.PI;   /* 0→π(左), 100→0(右) */
     return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
   }
   function arc(t0, t1, r){
@@ -911,47 +842,48 @@ function heatGaugeSVG(d){
            " A " + r + " " + r + " 0 " + large + " 1 " + b[0].toFixed(2) + " " + b[1].toFixed(2);
   }
   /* 分档色仅用于档位语义：冷→中性→热，与品牌色分离 */
-  var segs = [[0,20,"谨慎","#6B7C8C"],[20,40,"中性偏谨慎","#8FA3B5"],[40,60,"中性","#C8A45C"],
-              [60,80,"中性偏乐观","#E08A4F"],[80,100,"乐观","#F5455C"]];
+  var segs = [[0,20,"冰点","#5C7C93"],[20,40,"偏冷","#6B8FA8"],[40,60,"常态","#C8A45C"],
+              [60,80,"偏热","#E08A4F"],[80,100,"过热","#F5455C"]];
   /* 当前档由温度直接判定，不依赖服务端下发的颜色字符串 */
   var act = Math.max(0, Math.min(4, Math.floor(temp / 20)));
   var color = segs[act][3];
-  var svg = '<svg viewBox="0 0 300 182" role="img" aria-label="温度计 ' + temp + ' 度 ' + esc(d.level) + '">';
-  /* 底弧 */
-  svg += '<path d="' + arc(0,100,R) + '" fill="none" stroke="var(--g-5)" stroke-width="' + (w+2) + '" stroke-linecap="round"/>';
-  /* 五档弧 */
+  var svg = '<svg viewBox="0 0 350 178" role="img" aria-label="市场温度 ' + temp + ' 度 ' + heatBandName(temp) + '">';
+  /* 五档弧：段间留缝，非当前档压暗 */
   for(var i=0;i<segs.length;i++){
-    svg += '<path d="' + arc(segs[i][0],segs[i][1],R) + '" fill="none" stroke="' + segs[i][3] +
-           '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (i===act ? "1" : ".32") + '"/>';
+    svg += '<path d="' + arc(segs[i][0] + gap, segs[i][1] - gap, R) + '" fill="none" stroke="' + segs[i][3] +
+           '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (i===act ? "1" : ".35") + '"/>';
   }
-  /* 档位含义文字：每段弧中点，径向略外侧，当前档高亮 */
+  /* 档位名：贴弧外侧，按左右方位决定对齐方式，当前档高亮 */
   for(var b=0;b<segs.length;b++){
     var mid = (segs[b][0] + segs[b][1]) / 2;
-    var bp = pt(mid, R + 20);
-    svg += '<text class="g-band" x="' + bp[0].toFixed(1) + '" y="' + (bp[1]+4).toFixed(1) +
-           '" text-anchor="middle"' + (b===act ? ' fill="' + color + '"' : '') + '>' + segs[b][2] + '</text>';
+    var ang = Math.PI - (mid / 100) * Math.PI;
+    var c = Math.cos(ang), sn = Math.sin(ang);
+    var lx = cx + (R + 16) * c, ly = cy - (R + 16) * sn;
+    var anchor = c > 0.35 ? "start" : (c < -0.35 ? "end" : "middle");
+    svg += '<text class="g-band' + (b===act ? ' on' : '') + '" x="' + lx.toFixed(1) + '" y="' + (ly+4).toFixed(1) +
+           '" text-anchor="' + anchor + '">' + segs[b][2] + '</text>';
   }
-  /* 指针 */
-  var np = pt(temp, R - 4), base = pt(temp, 26);
-  svg += '<line x1="' + base[0].toFixed(2) + '" y1="' + base[1].toFixed(2) +
-         '" x2="' + np[0].toFixed(2) + '" y2="' + np[1].toFixed(2) +
-         '" stroke="' + color + '" stroke-width="2.5" stroke-linecap="round"/>';
-  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="' + color + '"/>';
+  /* 两端刻度 */
+  svg += '<text class="g-scale" x="' + (cx - R) + '" y="' + (cy + 16) + '" text-anchor="middle">0</text>';
+  svg += '<text class="g-scale" x="' + (cx + R) + '" y="' + (cy + 16) + '" text-anchor="middle">100</text>';
+  /* 指针：自圆心指向当前温度，纸白细线 */
+  var np = pt(temp, R - 16);
+  svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + np[0].toFixed(2) + '" y2="' + np[1].toFixed(2) +
+         '" stroke="var(--g-12)" stroke-width="2" stroke-linecap="round"/>';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="var(--g-12)"/>';
   /* 中心数值：全屏唯一 40px 主焦点 */
-  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy-30) + '" text-anchor="middle">' + temp + '</text>';
-  svg += '<text class="g-unit" x="' + cx + '" y="' + (cy-12) + '" text-anchor="middle">/100</text>';
-  svg += '<text class="g-level" x="' + cx + '" y="' + (cy+30) + '" text-anchor="middle" fill="' + color + '">' + heatBandName(temp) + '</text>';
+  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy - 30) + '" text-anchor="middle">' + temp + '</text>';
   svg += '</svg>';
   return svg;
 }
 
-/* 档位操作建议：乐观档沿用截图原文，其余档给对应建议 */
+/* 档位解读：统一句式「热度 N 处于 X 区间，……」 */
 function heatAdvice(temp){
-  if(temp >= 80) return "当前市场情绪高涨，建议积极布局，稳步增持";
-  if(temp >= 60) return "当前市场情绪偏乐观，可保持定投节奏，择机加仓";
-  if(temp >= 40) return "当前市场情绪中性，建议按计划定投，均衡配置";
-  if(temp >= 20) return "当前市场情绪偏谨慎，控制仓位，耐心等待";
-  return "当前市场情绪低迷，估值较低，坚持定投、分批布局";
+  if(temp >= 80) return "接近追高风险区，建议暂停新增、分批兑现";
+  if(temp >= 60) return "接近追高风险区，注意控制新增节奏";
+  if(temp >= 40) return "情绪中性，按计划定投、均衡配置";
+  if(temp >= 20) return "估值偏低，可维持定投节奏、择机加仓";
+  return "估值处于低位，适合坚持定投、分批布局";
 }
 
 /* 数据块四态：loading（骨架）/ empty（待连接）/ error（失败可重试）/ ok */
@@ -961,17 +893,8 @@ function renderHeat(){
   var el = document.getElementById("heatBlock");
   if(!el) return;
   var d = (heatLive && heatLive.data && heatLive.data[heatKey]) || null;
-  var upd = fmtUpdate(heatLive && heatLive.ts);
-  var onN = heatKey === "nasdaq";
-  var tabs = '<div class="heat-tabs" role="tablist">' +
-    '<button type="button" class="' + (onN?"on":"") + '" data-heat="nasdaq" role="tab" aria-selected="' + onN + '">纳指100</button>' +
-    '<button type="button" class="' + (onN?"":"on") + '" data-heat="sp" role="tab" aria-selected="' + (!onN) + '">标普500</button>' +
-    '</div>';
-  var head = '<div class="heat-card">' + tabs +
-             '<div class="heat-hd"><span class="t">温度计 · <em>' +
-             (onN ? "纳指100" : "标普500") + '</em></span>' +
-             '<span class="heat-date num">' + (d ? "数据截至 " + esc(d.date) : "") +
-             (upd ? '<span class="heat-upd">更新于 ' + esc(upd) + '</span>' : '') + '</span></div>';
+  var head = '<div class="heat-card"><div class="heat-hd"><span class="t">市场温度</span>' +
+             '<span class="heat-date num">' + (d ? esc(d.date) : "") + '</span></div>';
   if(!d){
     var todo = '<div class="heat-todo">';
     if(heatState === "loading") todo += '<div class="skel" style="width:58%"></div><div class="skel" style="width:84%"></div>';
@@ -984,16 +907,13 @@ function renderHeat(){
   }
   var html = head;
   html += '<div class="heat-gauge">' + heatGaugeSVG(d) + '</div>';
-  html += '<p class="heat-advice"><b>解读：</b>' + esc(heatAdvice(d.temp)) + '</p>';
+  html += '<p class="heat-advice">解读：热度 ' + d.temp + ' 处于<b>' + heatBandName(d.temp) +
+          '</b>区间，' + esc(heatAdvice(d.temp)) + '。</p>';
   html += '</div>';
   el.innerHTML = html;
 }
-
-/* 温度计独立 Tab 切换（不影响首页额度 Tab） */
-function setHeatKey(k){ heatKey = (k === "sp" ? "sp" : "nasdaq"); renderHeat(); }
+/* 温度计跟随首页统一指数 Tab（不再独立切换） */
 document.getElementById("heatBlock").addEventListener("click", function(e){
-  var b = e.target.closest ? e.target.closest("[data-heat]") : null;
-  if(b){ setHeatKey(b.getAttribute("data-heat")); return; }
   var r = e.target.closest ? e.target.closest("[data-retry]") : null;
   if(r) fetchHeatLive();
 });
@@ -1085,12 +1005,8 @@ function renderDashboard(){
   var el = document.getElementById("dashBlock");
   if(!el) return;
   var d = (dashLive && dashLive.data && dashLive.data[dashKey]) || null;
-  var onN = dashKey === "nasdaq";
-  var tabs = '<div class="dash-tabs" role="tablist">' +
-    '<button type="button" class="' + (onN?"on":"") + '" data-dash="nasdaq" role="tab" aria-selected="' + onN + '">纳指100</button>' +
-    '<button type="button" class="' + (onN?"":"on") + '" data-dash="sp" role="tab" aria-selected="' + (!onN) + '">标普500</button>' +
-    '</div>';
-  var head = '<div class="sec-h"><span class="n">03</span><span class="t">智能定投</span><span class="ln"></span>' +
+  /* 报头按对比图精简：仅标题 + 日期 */
+  var head = '<div class="dash-hd"><span class="t">智能定投</span>' +
              '<span class="sent-date num">' + (d ? esc(d.date) : "") + '</span></div>';
   if(!d){
     var todo = '<div class="dash-todo">';
@@ -1099,34 +1015,11 @@ function renderDashboard(){
             (dashState === "error" ? "仪表盘数据获取失败 · 待连接数据源" : "仪表盘数据待连接 · 连接数据源后自动显示五因子评分、分档区间与定投倍数") + '</div>';
     if(dashState === "error") todo += '<button class="retry" type="button" data-retry="dash">重试</button>';
     todo += '</div>';
-    el.innerHTML = '<div class="dash-card">' + head + tabs + todo + '</div>';
+    el.innerHTML = head + todo;
     return;
   }
 
-  var upd = fmtUpdate(dashLive && dashLive.ts);
-  var idx = d.index || {};
-  var meta = d.meta || {};
-  var html = '<div class="dash-card">' + head + tabs;
-
-  /* 报头：标题 + 一行 key-value 口径（去边框去底色） */
-  html += '<div class="dash-hero">';
-  html += '<div class="dh-title"><em>' + esc(idx.name || "--") + '</em> · 智能定投情绪仪表盘日报</div>';
-  html += '<div class="dh-tags">';
-  html += '<span class="dh-tag">' + esc(d.date) + ' 基准 · 美股收盘</span>';
-  html += '<span class="dh-tag">US10Y <b class="num">' + (meta.ust10y!=null?meta.ust10y.toFixed(2):"--") + '%</b></span>';
-  html += '<span class="dh-tag">FGI <b class="num">' + (meta.fgi!=null?meta.fgi.toFixed(0):"--") + '</b> · ' +
-          esc(fgiLabel(meta.fgi)) + '</span>';
-  html += '</div></div>';
-
-  /* 主卡：指数名 + ticker + 收盘 + 涨跌幅胶囊 */
-  var chg = idx.changePct;
-  var chgCls = (chg!=null && chg<0) ? "down" : "up";
-  var chgArrow = (chg!=null && chg<0) ? "▼" : "▲";
-  html += '<div class="dash-panel"><div class="dp-top">' +
-          '<span class="dp-name">' + esc(idx.name || "--") + '</span>' +
-          '<span class="dp-close num">' + (idx.close!=null?Number(idx.close).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"--") +
-          (chg!=null?'<span class="pct ' + chgCls + '">' + chgArrow + ' ' + (chg>=0?"+":"") + chg.toFixed(2) + '%</span>':'') + '</span>' +
-          '</div><div class="dp-tick">' + esc(idx.ticker || "--") + '</div></div>';
+  var html = head;
 
   /* 五个因子卡：横向滑动切换，一次只看一个因子 */
   var fs = [d.f1, d.f2, d.f3, d.f4, d.f5];
@@ -1135,13 +1028,13 @@ function renderDashboard(){
     html += '<div class="df-slide" data-i="' + fi + '">' + dashFactorCard(fs[fi]) + '</div>';
   }
   html += '</div></div>';
-  html += '<div class="df-nav">' +
-          '<span class="df-idx num" id="dfIdx">1 / ' + fs.length + '</span>' +
-          '<span class="df-bar"><i id="dfBar" style="width:20%"></i></span>' +
-          '<span class="df-arrows">' +
-            '<button type="button" data-df="prev" aria-label="上一个因子"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></button>' +
-            '<button type="button" data-df="next" aria-label="下一个因子"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg></button>' +
-          '</span></div>';
+  /* 进度与操作行：对齐打卡轮播（序号 + 2px 细线段进度 + 下一条按钮） */
+  html += '<div class="df-prog"><span class="num" id="dfIdx">1 / ' + fs.length + '</span>' +
+          '<span class="df-dots" id="dfDots">' + dfDotsHTML(fs.length, 0) + '</span></div>' +
+          '<div class="df-acts">' +
+            '<button class="btn-o" type="button" data-df="prev">上一个</button>' +
+            '<button class="btn-t" type="button" data-df="next">下一个</button>' +
+          '</div>';
 
   /* 综合评分区 */
   var comp = d.composite;
@@ -1182,20 +1075,23 @@ function renderDashboard(){
   /* 评分公式 + 免责（详情层脚注） */
   if(d.formula) html += '<div class="dash-formula">' + esc(d.formula) + '</div>';
   if(d.disclaimer) html += '<div class="dash-note">' + esc(d.disclaimer) + '</div>';
-  if(upd) html += '<div class="dash-note">更新于 ' + esc(upd) + '</div>';
-  html += '</div>';
   el.innerHTML = html;
   dfInit();
 }
 
-/* ============ 因子卡横向滑动（一次只看一个因子） ============ */
+/* ============ 因子卡横向滑动（切换效果对齐打卡轮播） ============ */
 var dfCur = 0, dfDrag = false, dfMoved = false, dfSX = 0, dfSY = 0, dfDX = 0, dfW = 1;
 function dfCount(){ var t = document.getElementById("dfTrack"); return t ? t.children.length : 0; }
+function dfDotsHTML(n, cur){
+  var h = "";
+  for(var k=0;k<n;k++) h += '<i' + (k===cur ? ' class="on"' : '') + '></i>';
+  return h;
+}
 function dfSync(){
   var n = dfCount();
-  var idxEl = document.getElementById("dfIdx"), bar = document.getElementById("dfBar");
+  var idxEl = document.getElementById("dfIdx"), dots = document.getElementById("dfDots");
   if(idxEl) idxEl.textContent = n ? (dfCur+1) + " / " + n : "0 / 0";
-  if(bar) bar.style.width = n ? ((dfCur+1)/n*100).toFixed(2) + "%" : "0%";
+  if(dots) dots.innerHTML = dfDotsHTML(n, dfCur);
 }
 function dfSet(i, animate){
   var n = dfCount(); if(!n) return;
@@ -1244,111 +1140,100 @@ function dfInit(){
   window.addEventListener("mouseup", up);
 }
 
-/* 仪表盘独立 Tab 切换（不跟随额度/情绪 Tab） */
-function setDashKey(k){ dashKey = (k === "sp" ? "sp" : "nasdaq"); renderDashboard(); }
+/* 仪表盘跟随首页统一指数 Tab（不再独立切换） */
 document.getElementById("dashBlock").addEventListener("click", function(e){
-  var b = e.target.closest ? e.target.closest("[data-dash]") : null;
-  if(b){ setDashKey(b.getAttribute("data-dash")); return; }
   var a = e.target.closest ? e.target.closest("[data-df]") : null;
   if(a){ dfSet(a.getAttribute("data-df") === "prev" ? dfCur-1 : dfCur+1, true); return; }
   var r = e.target.closest ? e.target.closest("[data-retry]") : null;
   if(r) fetchDashLive();
 });
 
-/* 额度配置卡片：纳指100 / 标普500 单日可投，放一起、可直接编辑 */
-function renderQcfg(){
-  var c = quota.cap || {nasdaq:"", sp:""};
-  var html = '<div class="qcfg-hd"><span class="t">额度配置 · 单日可投</span><span class="ln"></span></div>';
-  html += '<p class="qcfg-hint">纳指100 / 标普500 单日可投额度，可直接修改，自动保存。</p>';
-  html += '<div class="qcfg-row"><label class="lbl" for="qcfg-nasdaq">纳指100</label>' +
-          '<span class="in"><input id="qcfg-nasdaq" type="text" data-cap="nasdaq" inputmode="decimal" autocomplete="off" ' +
-          'value="' + esc(c.nasdaq == null ? "" : c.nasdaq) + '" placeholder="待配置"><span class="unit">元</span></span></div>';
-  html += '<div class="qcfg-row"><label class="lbl" for="qcfg-sp">标普500</label>' +
-          '<span class="in"><input id="qcfg-sp" type="text" data-cap="sp" inputmode="decimal" autocomplete="off" ' +
-          'value="' + esc(c.sp == null ? "" : c.sp) + '" placeholder="待配置"><span class="unit">元</span></span></div>';
-  document.getElementById("qcfgBlock").innerHTML = html;
+/* 额度区：单日可投额度（只读）+ 限购明细列表行 + 合计可投；编辑收进「配置」 */
+function renderQuota(){
+  var el = document.getElementById("quotaBlock");
+  if(!el) return;
+  var cp = quota.cap || {};
+  var grp = quota[quotaKey] || {name:"", rows:[]};
+  var html = "";
+
+  /* 单日可投额度：两指数并列，只读；编辑入口在右上角 */
+  html += '<div class="qbox"><div class="qh"><span class="t">单日可投额度</span>' +
+          '<span class="u">元 / 日<button class="cfg" type="button" data-open-cfg="1">配置</button></span></div>';
+  var caps = [["nasdaq","纳指100"],["sp","标普500"]];
+  for(var c=0;c<caps.length;c++){
+    var v = String(cp[caps[c][0]] == null ? "" : cp[caps[c][0]]).trim();
+    html += '<div class="qrow"><div class="l"><div class="nm">' + caps[c][1] + '</div>' +
+            '<div class="nt">场外基金合计</div></div>' +
+            '<div class="r"><div class="v num">' + (v ? esc(v) : '<span class="todo">--</span>') + '</div></div></div>';
+  }
+  html += '</div>';
+
+  /* 限购明细：行情列表行（左名称+渠道备注，右合计+费率胶囊） */
+  html += '<div class="qbox"><div class="qh"><span class="t">' + esc(grp.name) + ' 限购明细</span>' +
+          '<span class="u">合计 · 费率</span></div>';
+  for(var i=0;i<grp.rows.length;i++){
+    var r = grp.rows[i];
+    /* 渠道备注：直投 / 代销 拼一行，缺失项不编造 */
+    var notes = [];
+    if(String(r.direct||"").trim()) notes.push("直投 " + String(r.direct).trim());
+    if(String(r.agent||"").trim())  notes.push("代销 " + String(r.agent).trim());
+    var total = String(r.total == null ? "" : r.total).trim();
+    html += '<div class="qrow"><div class="l"><div class="nm">' + esc(r.fund || "--") + '</div>' +
+            (notes.length ? '<div class="nt">' + esc(notes.join(" · ")) + '</div>' : '') + '</div>' +
+            '<div class="r"><div class="v num">' + (total ? esc(total) : '<span class="todo">--</span>') + '</div>' +
+            (r.fee ? '<div class="s"><span class="pill num">' + esc(r.fee) + '</span></div>' : '') +
+            '</div></div>';
+  }
+  /* 合计可投：两指数单日可投额度之和；任一缺失则不编造 */
+  var cn = parseFloat(String(cp.nasdaq == null ? "" : cp.nasdaq).replace(/,/g,""));
+  var cs = parseFloat(String(cp.sp == null ? "" : cp.sp).replace(/,/g,""));
+  var sumOk = isFinite(cn) && isFinite(cs);
+  html += '<div class="qsum"><span class="l">合计可投<small>两指数</small></span><span class="v num">' +
+          (sumOk ? (cn + cs).toLocaleString("en-US") : "--") +
+          '<small>元 / 日</small></span></div></div>';
+
+  el.innerHTML = html;
+}
+
+/* 配置入口：额度编辑收进弹层 */
+function bindCfgEntry(){
+  var el = document.getElementById("quotaBlock");
+  if(!el || el.__cfgBound) return;
+  el.__cfgBound = true;
+  el.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-open-cfg]") : null;
+    if(b) openSheet();
+  });
 }
 
 function renderHome(){
-  var d = today();
-  document.getElementById("hDate2").textContent = d;
-  document.getElementById("kDate").textContent = d;
-
-  renderQcfg();
-
-  var html = "";
-  var groups = [["01",quota.nasdaq],["02",quota.sp]];
-  for(var g=0; g<groups.length; g++){
-    var no = groups[g][0], grp = groups[g][1];
-    html += '<div class="pane"><div class="sec"><div class="sec-h"><span class="n">' + no + '</span>' +
-            '<span class="t">' + esc(grp.name) + ' · 各家额度</span><span class="ln"></span></div>';
-    html += '<table class="tbl"><colgroup><col class="c-fund"><col class="c-total"><col class="c-d"><col class="c-a"><col class="c-fee"></colgroup>' +
-            '<thead><tr><th>基金</th><th>单日可投</th><th>直销</th><th>代销</th><th>费率</th></tr></thead><tbody>';
-    for(var i=0;i<grp.rows.length;i++){
-      var r = grp.rows[i];
-      html += '<tr><td>' + esc(r.fund || "—") + '</td>' +
-              '<td>' + cellHTML(r.total, r.totalNote) + '</td>' +
-              '<td>' + cellHTML(r.direct, r.directNote) + '</td>' +
-              '<td>' + cellHTML(r.agent, r.agentNote) + '</td>' +
-              '<td>' + feeHTML(r.fee) + '</td></tr>';
-    }
-    html += '</tbody></table></div></div>';
-  }
-  document.getElementById("idxTrack").innerHTML = html;
-  setIdx(idxCur, false);
+  var el = document.getElementById("kDate");
+  if(el) el.textContent = today();
+  renderHeat();
+  renderQuota();
   renderDashboard();
 }
 
-/* ============ 首页指数 Tab 滑动 ============ */
-var idxCur = 0, idxDrag = false, idxMoved = false, idxSX = 0, idxSY = 0, idxDX = 0, idxW = 1;
-function setIdx(i, animate){
+/* ============ 首页统一指数 Tab：同时驱动温度计 / 额度 / 智能定投 ============ */
+var idxCur = 0;
+function setIdx(i){
   idxCur = (i + 2) % 2;
-  var track = document.getElementById("idxTrack");
-  track.classList.toggle("drag", !animate);
-  track.style.transform = "translate3d(" + (-idxCur*100) + "%,0,0)";
+  var key = idxCur === 0 ? "nasdaq" : "sp";
+  heatKey = key; quotaKey = key; dashKey = key;
   var bs = document.querySelectorAll("#idxSeg button");
   for(var k=0;k<bs.length;k++){
-    var on = bs[k].getAttribute("data-idx") === (idxCur===0 ? "nasdaq" : "sp");
+    var on = bs[k].getAttribute("data-idx") === key;
     bs[k].classList.toggle("on", on);
     bs[k].setAttribute("aria-selected", on ? "true" : "false");
   }
-  /* 温度计独立 Tab，不再跟随首页额度 Tab */
-}
-function idxDown(x,y){ idxDrag=true; idxMoved=false; idxSX=x; idxSY=y; idxDX=0; idxW=document.getElementById("idxCar").clientWidth||1; }
-function idxMove(x,y){
-  if(!idxDrag) return;
-  var dx=x-idxSX, dy=y-idxSY;
-  if(!idxMoved){
-    if(Math.abs(dy)>Math.abs(dx) && Math.abs(dy)>8){ idxDrag=false; return; }
-    if(Math.abs(dx)>6) idxMoved=true;
-  }
-  if(!idxMoved) return;
-  idxDX=dx;
-  var track=document.getElementById("idxTrack");
-  track.classList.add("drag");
-  track.style.transform="translate3d(calc(" + (-idxCur*100) + "% + " + dx + "px),0,0)";
-}
-function idxUp(){
-  if(!idxDrag) return;
-  idxDrag=false;
-  if(!idxMoved){ setIdx(idxCur,true); return; }
-  var th=idxW*0.18;
-  if(idxDX<-th) setIdx(idxCur+1,true);
-  else if(idxDX>th) setIdx(idxCur-1,true);
-  else setIdx(idxCur,true);
+  renderHeat();
+  renderQuota();
+  renderDashboard();
 }
 document.getElementById("idxSeg").addEventListener("click", function(e){
-  var b=e.target.closest("button"); if(!b) return;
-  setIdx(b.getAttribute("data-idx")==="sp" ? 1 : 0, true);
+  var b = e.target.closest("button"); if(!b) return;
+  setIdx(b.getAttribute("data-idx") === "sp" ? 1 : 0);
 });
-var idxCarEl = document.getElementById("idxCar");
-idxCarEl.addEventListener("touchstart", function(e){ if(e.touches.length===1) idxDown(e.touches[0].clientX,e.touches[0].clientY); }, {passive:true});
-idxCarEl.addEventListener("touchmove", function(e){ if(e.touches.length===1) idxMove(e.touches[0].clientX,e.touches[0].clientY); }, {passive:true});
-idxCarEl.addEventListener("touchend", idxUp);
-idxCarEl.addEventListener("touchcancel", function(){ idxDrag=false; setIdx(idxCur,true); });
-idxCarEl.addEventListener("mousedown", function(e){ idxDown(e.clientX,e.clientY); e.preventDefault(); });
-window.addEventListener("mousemove", function(e){ idxMove(e.clientX,e.clientY); });
-window.addEventListener("mouseup", idxUp);
 
 /* ============ 配置 Sheet ============ */
 var cfgArmed = false, cfgTimer = null;
@@ -1414,17 +1299,8 @@ function closeSheet(){
 }
 document.getElementById("sClose").addEventListener("click", closeSheet);
 document.getElementById("sDone").addEventListener("click", closeSheet);
-document.getElementById("openCfg").addEventListener("click", openSheet);
-/* 首页额度配置卡片：直接编辑即保存，不重渲染（避免输入框失焦） */
-document.getElementById("qcfgBlock").addEventListener("input", function(e){
-  var t = e.target;
-  if(!t || t.tagName !== "INPUT") return;
-  var key = t.getAttribute("data-cap");
-  if(key !== "nasdaq" && key !== "sp") return;
-  if(!quota.cap) quota.cap = {};
-  quota.cap[key] = t.value;
-  saveQuota();
-});
+/* 额度编辑统一收进配置弹层；首页只读展示 */
+bindCfgEntry();
 document.getElementById("sheet").addEventListener("click", function(e){
   if(e.target === this) closeSheet();
 });
@@ -1436,9 +1312,8 @@ document.getElementById("sBody").addEventListener("input", function(e){
     if(!quota.cap) quota.cap = {};
     quota.cap[ck] = t.value;
     saveQuota();
-    /* 同步首页配置卡片对应输入框，不重渲染 sheet（避免失焦） */
-    var mirror = document.getElementById("qcfg-" + ck);
-    if(mirror) mirror.value = t.value;
+    /* 首页只读展示：即时重渲染额度区，不重渲染 sheet（避免输入框失焦） */
+    renderQuota();
     return;
   }
   var row = t.closest(".row"); if(!row) return;
@@ -1719,12 +1594,6 @@ function curCard(){ return CARDS[cur] || null; }
 var cur = 0, startX = 0, startY = 0, deltaX = 0, dragging = false, moved = false, W = 0;
 var WEEK = ["日","一","二","三","四","五","六"];
 
-/* 卡片日期条：显示当天日期，每天自动更新 */
-function renderCardDate(){
-  var d = new Date();
-  var txt = d.getFullYear() + " 年 " + (d.getMonth()+1) + " 月 " + d.getDate() + " 日 · 星期" + WEEK[d.getDay()];
-  document.getElementById("kCardDate").textContent = txt;
-}
 
 /* 每日一张：按当年第几天对卡片总数取模，跨天自动切换到下一段 */
 function dailyPick(){
@@ -1765,12 +1634,6 @@ function renderCards(){
   if(cur >= list.length) cur = 0;
   syncDots();
   setPos(false);
-  renderCardDate();
-  renderToday();
-}
-function renderToday(){
-  var cc = curCard();
-  document.getElementById("kToday").innerHTML = cc ? '每日一句 · <b>' + esc(cc.title) + '</b>' : '每日一句 · 暂无';
 }
 function syncDots(){
   var dots = "";
@@ -1788,7 +1651,6 @@ function goTo(i, animate){
   cur = (i + CARDS.length) % CARDS.length;
   setPos(animate !== false);
   syncDots();
-  renderToday();
 }
 
 var car = document.getElementById("car");
