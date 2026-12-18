@@ -401,9 +401,10 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .modal .box img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;
   border:1px solid var(--g-5);border-radius:var(--r-4)}
 .modal .box .txt{margin-top:var(--sp-3);font-size:var(--fs-12);color:var(--g-9);text-align:center;line-height:1.5}
-.modal .box .btns{display:flex;gap:var(--sp-3);margin-top:var(--sp-4)}
+.modal .box .btns{display:flex;gap:var(--sp-2);margin-top:var(--sp-4)}
 .modal .box .btns button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;
   font-size:var(--fs-14);border:1px solid var(--g-6);color:var(--g-9);background:transparent;border-radius:var(--r-4)}
+.modal .box .btns #mSave{flex:1.4}
 .modal .box .btns .p{border-color:var(--brand);color:var(--brand);background:var(--brand-wash);font-weight:600}
 .modal .box .dl{display:block;text-align:center;margin-top:var(--sp-3);min-height:40px;line-height:40px;
   font-size:var(--fs-12);color:var(--g-8);text-decoration:underline;text-underline-offset:3px}
@@ -574,12 +575,13 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 <div class="modal" id="modal" aria-hidden="true">
   <div class="box">
     <img id="mImg" alt="知识卡片">
-    <p class="txt" id="mTip">点「保存到相册」，或长按图片选择「存储到照片 / 保存图片」。</p>
+    <p class="txt" id="mTip">点「保存图片」存入相册；点「分享」转发到微信等 App；也可长按图片保存。</p>
     <div class="btns">
-      <button type="button" class="p" id="mSave">保存到相册</button>
+      <button type="button" class="p" id="mSave">保存图片</button>
+      <button type="button" id="mShare">分享</button>
       <button type="button" id="mClose">关闭</button>
     </div>
-    <a id="mDl" class="dl" download>下载图片（电脑）</a>
+    <a id="mDl" class="dl" download>电脑端下载图片</a>
   </div>
 </div>
 
@@ -1735,21 +1737,62 @@ function openModal(src, fileName){
   m.classList.add("on"); m.setAttribute("aria-hidden","false");
 }
 
-/* 保存到相册：同步手势内调起系统分享面板（含“存储到照片/保存图片”入口） */
+/* 保存到相册：按平台分流
+   - iOS Safari：系统分享面板含「存储到照片」，走 navigator.share（须在手势内同步调用）
+   - 安卓/系统浏览器：navigator.share 只弹“发送目标”面板、无保存入口，
+     改用 <a download> 直接下载 PNG（下载后图库/相册会收录）
+   - 兜底：新标签打开大图，引导长按保存 */
+function isIOSDevice(){
+  var p = navigator.platform || "";
+  return /iP(hone|od|ad)/.test(p) || (p === "MacIntel" && navigator.maxTouchPoints > 1);
+}
 document.getElementById("mSave").addEventListener("click", function(){
-  if(!modalFile){ window.__shareResult = "unavailable"; return; }
+  if(!modalBlobUrl){ window.__shareResult = "unavailable"; return; }
+  var tip = document.getElementById("mTip");
   var openBig = function(){
     try{ window.open(modalBlobUrl, "_blank"); }catch(e){}
   };
-  if(navigator.share && navigator.canShare && navigator.canShare({files:[modalFile]})){
+  if(isIOSDevice()){
+    if(navigator.share && navigator.canShare && modalFile && navigator.canShare({files:[modalFile]})){
+      navigator.share({files:[modalFile], title:"定投卡片"}).then(function(){
+        window.__shareResult = "native";
+      }).catch(function(err){
+        if(err && err.name === "AbortError"){ window.__shareResult = "abort"; return; }
+        if(tip) tip.textContent = "长按上方图片 → 选取「存储到照片」存入相册。";
+        openBig(); window.__shareResult = "opened";
+      });
+    }else{
+      if(tip) tip.textContent = "长按上方图片 → 选取「存储到照片」存入相册。";
+      openBig(); window.__shareResult = "opened";
+    }
+  }else{
+    /* 安卓/系统浏览器：直接下载，图库会自动收录 */
+    try{
+      document.getElementById("mDl").click();
+      if(tip) tip.textContent = "已开始下载，请到相册 / 图库或「下载」目录查看。";
+      window.__shareResult = "downloaded";
+    }catch(e){
+      if(tip) tip.textContent = "长按上方图片 → 选取「保存图片」存入相册。";
+      openBig(); window.__shareResult = "opened";
+    }
+  }
+});
+
+/* 分享：调起系统分享面板（转发到微信/其他 App），与“保存图片”分开 */
+document.getElementById("mShare").addEventListener("click", function(){
+  if(navigator.share && navigator.canShare && modalFile && navigator.canShare({files:[modalFile]})){
     navigator.share({files:[modalFile], title:"定投卡片"}).then(function(){
-      window.__shareResult = "native";
+      window.__shareResult = "shared";
     }).catch(function(err){
       if(err && err.name === "AbortError"){ window.__shareResult = "abort"; return; }
-      openBig(); window.__shareResult = "opened";
+      var tip = document.getElementById("mTip");
+      if(tip) tip.textContent = "当前浏览器不支持转发，请用「保存图片」存到相册。";
+      window.__shareResult = "share-fail";
     });
   }else{
-    openBig(); window.__shareResult = "opened";
+    var tip = document.getElementById("mTip");
+    if(tip) tip.textContent = "当前浏览器不支持转发，请用「保存图片」存到相册。";
+    window.__shareResult = "share-unavailable";
   }
 });
 

@@ -851,6 +851,7 @@ await page.click('.tab button[data-v="check"]');
       len: dataPng.length,
       dl: document.getElementById('mDl').getAttribute('download'),
       hasSave: !!document.getElementById('mSave'),
+      hasShare: !!document.getElementById('mShare'),
       dlHref: (document.getElementById('mDl').getAttribute('href') || '').startsWith('blob:')
     };
   });
@@ -859,10 +860,10 @@ await page.click('.tab button[data-v="check"]');
     /远足复利组合实盘/.test(tpl.brand || '') && /定投|复利|价值/.test(tpl.kicker || '') &&
     /对抗人性|考人性|停止扣款/.test(tpl.quote || '') &&
     share.result === 'fallback' && share.modalOn && share.isBlob && share.isPng && share.len > 20000 &&
-    share.hasSave && share.dlHref &&
+    share.hasSave && share.hasShare && share.dlHref &&
     /^card-\d+\.png$/.test(share.dl || '') && /远足复利组合实盘/.test(srcText);
-  ok('T16', '卡片模板渲染（金句高亮/署名/期号）+ 分享生成 PNG 预览（blob可保存）', pass,
-    `无图片=${!tpl.hasImg} 高亮em=${tpl.quoteEm} blob=${share.isBlob} PNG=${share.isPng} 保存按钮=${share.hasSave} 预览=${share.modalOn} 降级=${share.result} 署名=${/远足复利组合实盘/.test(srcText)}`);
+  ok('T16', '卡片模板渲染（金句高亮/署名/期号）+ 分享生成 PNG 预览（blob可保存/转发）', pass,
+    `无图片=${!tpl.hasImg} 高亮em=${tpl.quoteEm} blob=${share.isBlob} PNG=${share.isPng} 保存=${share.hasSave} 分享=${share.hasShare} 预览=${share.modalOn} 降级=${share.result} 署名=${/远足复利组合实盘/.test(srcText)}`);
   await page.click('#mClose');
 }
 
