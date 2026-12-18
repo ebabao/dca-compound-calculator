@@ -253,6 +253,22 @@ setGroup('温度计');
 setGroup('五维仪表盘');
 /* 夹具直接取真实 data/dashboard.json（五因子结构），保证与线上同构 */
 const DASH_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/dashboard.json'), 'utf8'));
+// 测试基准固化为「五因子齐全」：线上数据可能因 breadth 采集失败而 f5=null，
+// 这属于正常的缺失降级（由 T-D3 单独覆盖），不应让齐全态渲染用例误报。
+// 这里仅为 fixture 补齐 f5，保证 T-D1/T-D2 测的是齐全渲染路径。
+(function ensureFullFactors(){
+  for (const idx of ['nasdaq','sp']){
+    const d = DASH_FIX.data && DASH_FIX.data[idx];
+    if (!d) continue;
+    if (!d.f5){
+      const tpl = JSON.parse(JSON.stringify(d.f4 || d.f3 || d.f2 || d.f1));
+      tpl.key = 'f5'; tpl.label = 'MB 市场宽度'; tpl.tag = '市场广度'; tpl.weight = 15;
+      tpl.value = 60; tpl.display = '60%'; tpl.note = ''; tpl.active = 1;
+      d.f5 = tpl;
+    }
+    if (d.meta && d.meta.breadth == null) d.meta.breadth = 60;
+  }
+})();
 async function dashPage(payload){
   const c = await browser.newContext({viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, locale:'zh-CN'});
   await c.route('**/data/dashboard.json**', r => r.abort());
