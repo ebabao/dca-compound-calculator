@@ -983,7 +983,7 @@ function renderDashboard(){
   var comp = d.composite;
   var band = d.band || (comp != null ? dashBandOf(comp) : null);
   var bandColor = band ? band.color : "var(--paper-3)";
-  html += '<div class="dash-final"><div class="fn-hd">三支柱加权综合评分</div>';
+  html += '<div class="dash-final"><div class="fn-hd">综合评分</div>';
   html += '<div class="fn-row"><div class="fn-big num">' + (comp != null ? comp.toFixed(2) : "—") + '<span class="den"> /100</span></div>' +
           '<div class="fn-band" style="color:' + bandColor + '">' + (band ? esc(band.name) : "待连接") + '</div></div>';
   if(d.confidence) html += '<div class="fn-conf">信号置信度 · ' + esc(d.confidence) + '</div>';
