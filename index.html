@@ -130,39 +130,8 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
   font-size:13px;line-height:1.7;color:var(--paper-2);text-align:center}
 .heat-todo{margin-top:18px;padding:18px 0;border-top:1px solid var(--line);text-align:center;color:var(--paper-3);font-size:13px}
 
-/* ---------- 市场情绪 ---------- */
-.sent{margin:32px var(--pad) 0}
+/* 五维仪表盘报头日期（原市场情绪板块共用，保留） */
 .sent-date{font-size:12px;color:var(--paper-3);letter-spacing:.04em;font-family:var(--sans);font-weight:400}
-.s-card{padding:22px 0;border-top:1px solid var(--line-2)}
-.s-card + .s-card{border-top:1px solid var(--line)}
-.s-card .s-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.s-card .s-title{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.01em}
-.s-card .s-title em{font-style:normal;color:var(--gold)}
-.s-card .s-sub{margin-top:8px;font-size:12px;color:var(--paper-3);line-height:1.5}
-.s-card .s-main{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-top:20px}
-.s-card .s-cur .k{font-size:12px;color:var(--paper-3);letter-spacing:.04em}
-.s-card .s-cur .v{font-family:var(--serif);font-size:52px;line-height:1.05;font-weight:700;letter-spacing:-.01em;margin-top:4px}
-.s-card .s-cur .v.todo{font-family:var(--sans);font-size:20px;color:var(--paper-3)}
-.s-card .s-cur .chg{font-size:12px;margin-top:6px;font-variant-numeric:tabular-nums}
-.s-card .s-judge{text-align:right;padding-top:2px}
-.s-card .s-judge .k{font-size:12px;color:var(--paper-3);letter-spacing:.04em}
-.s-card .s-judge .v{font-family:var(--serif);font-size:24px;font-weight:700;margin-top:6px;letter-spacing:.02em}
-.s-card .s-judge .m{font-size:12px;color:var(--paper-3);margin-top:4px}
-.s-band{position:relative;margin-top:20px}
-.s-band .s-segs{display:flex;height:26px;gap:2px}
-.s-band .s-seg{flex:1;border-radius:1px}
-.s-band .s-mark{position:absolute;top:-7px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--paper);transform:translateX(-50%);transition:left .4s cubic-bezier(.22,.61,.36,1)}
-.s-band .s-mark.todo{display:none}
-.s-band .s-labels{display:flex;margin-top:7px}
-.s-band .s-labels span{flex:1;text-align:center;font-size:12px;color:var(--paper-3);line-height:1.2}
-.s-pct{margin-top:18px;font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.4}
-.s-pct b{color:var(--gold)}
-.s-pct-sub{margin-top:8px;font-size:12px;color:var(--paper-2)}
-.s-note{margin-top:16px;padding:12px 14px;background:var(--ink-850);border-left:2px solid var(--gold);font-size:13px;line-height:1.6;color:var(--paper)}
-.s-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--paper-3)}
-.s-status .dot{width:6px;height:6px;border-radius:50%;background:var(--paper-3)}
-.s-status.live .dot{background:var(--down)}
-.s-status.err .dot{background:var(--up)}
 
 /* ---------- 五维情绪仪表盘（墨金风 · 复刻参考图分档表结构） ---------- */
 .dash{margin:34px var(--pad) 0}
@@ -462,8 +431,6 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
       <div class="track" id="idxTrack"></div>
     </div>
 
-    <div class="sent" id="sentBlock"></div>
-
     <div class="dash" id="dashBlock"></div>
   </section>
 
@@ -645,116 +612,7 @@ var SEED = {
 };
 
 /* ============ 工具函数 ============ */
-var K_QUOTA = "quota_config", K_CHECK = "checkin_record", K_CALC = "calc_inputs", K_SENT = "sentiment_config";
-
-/* ============ 市场情绪 ============ */
-/* 五档色带（VIX/VXN 越高越恐慌），用于接口缺字段时按数值定档兜底 */
-var SENT_BANDS = [
-  {max:15,  name:"极度乐观", color:"#7B8794", note:"市场情绪极度乐观，波动率处于历史低位，需警惕风险积累。"},
-  {max:20,  name:"偏乐观",   color:"#3E6E96", note:"情绪偏向乐观，市场对下行风险警惕不足。"},
-  {max:25,  name:"正常",     color:"#C8A45C", note:"波动率处于常态区间，市场情绪平稳。"},
-  {max:30,  name:"谨慎",     color:"#D98A5A", note:"开始有避险需求，市场对下行更敏感。"},
-  {max:1e9, name:"恐慌",     color:"#D4553F", note:"市场高度紧张，避险情绪主导，波动剧烈。"}
-];
-var BAND_LABELS = ["极度乐观","偏乐观","正常","谨慎","恐慌"];
-function bandOf(v){
-  for(var i=0;i<SENT_BANDS.length;i++) if(v < SENT_BANDS[i].max) return SENT_BANDS[i];
-  return SENT_BANDS[SENT_BANDS.length-1];
-}
-function parseSent(v){
-  var s = String(v == null ? "" : v).trim();
-  if(!/^\d+(\.\d+)?$/.test(s)) return null;
-  var n = Number(s);
-  if(!isFinite(n) || n < 0) return null;   /* VIX/VXN 可为任意正数，无上限 */
-  return n;
-}
-function loadSent(){
-  var blank = {nasdaq:"", sp:""};
-  try{
-    var raw = localStorage.getItem(K_SENT);
-    if(!raw) return blank;
-    var o = JSON.parse(raw);
-    if(!o || typeof o !== "object") return blank;
-    return {nasdaq: o.nasdaq == null ? "" : String(o.nasdaq), sp: o.sp == null ? "" : String(o.sp)};
-  }catch(e){ return blank; }
-}
-function saveSent(){
-  try{ localStorage.setItem(K_SENT, JSON.stringify(sent)); }catch(e){}
-}
-var sent = loadSent();                 /* 手动配置（降级用） */
-var sentLive = null;                   /* 接口数据：{ok, source, byKey:{nasdaq,sp}} */
-var SENT_API = "data/sentiment.json";                       /* 首选：同域静态 JSON（Pages + Actions 定时更新） */
-var SENT_API_FALLBACK = "http://localhost:8766/api/sentiment"; /* 兜底：本地开发实时接口 */
-var SENT_CACHE_KEY = "sentiment_live_cache";
-
-/* 读取上次接口数据做离线兜底（不编造，仅缓存真实拉取过的数据） */
-function loadSentCache(){
-  try{
-    var raw = localStorage.getItem(SENT_CACHE_KEY);
-    if(!raw) return null;
-    var o = JSON.parse(raw);
-    if(!o || !Array.isArray(o.data) || !o.data.length) return null;
-    return o;
-  }catch(e){ return null; }
-}
-function normalizeItem(x){
-  if(!x || typeof x !== "object") return null;
-  var v = Number(x.value);
-  if(!isFinite(v)) return null;
-  var band = bandOf(v);
-  return {
-    key: x.key, name: x.name || "", index: x.index || "", value: v,
-    change: Number(x.change) || 0, changePct: Number(x.changePct) || 0,
-    date: x.date || "", level: x.level || band.name, color: x.color || band.color,
-    note: x.note || "", percentile1y: x.percentile1y, percentile3y: x.percentile3y,
-    percentile10y: x.percentile10y, lowerThan10y: x.lowerThan10y,
-    source: x.source || "Yahoo Finance"
-  };
-}
-function cacheToMap(o){
-  var m = {};
-  for(var i=0;i<o.data.length;i++){
-    var it = normalizeItem(o.data[i]);
-    if(it) m[it.key] = it;
-  }
-  return m;
-}
-function applySentData(o){
-  if(o && o.ok && Array.isArray(o.data) && o.data.length){
-    try{ localStorage.setItem(SENT_CACHE_KEY, JSON.stringify({data:o.data, ts:o.ts, source:o.source})); }catch(e){}
-    sentLive = cacheToMap({data:o.data});
-    liveStatus = "live";
-    renderSent();
-    return true;
-  }
-  return false;
-}
-function fetchSentLive(cb){
-  var timer = setTimeout(function(){ if(cb) cb("err"); }, 9000);
-  function done(state){ clearTimeout(timer); if(cb) cb(state); }
-  function tryUrl(url, next){
-    fetch(url, {cache:"no-store"}).then(function(r){
-      if(!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
-    }).then(function(o){
-      if(applySentData(o)){ done("live"); }
-      else if(next){ next(); }
-      else{ done("err"); }
-    }).catch(function(){ if(next){ next(); } else{ done("err"); } });
-  }
-  /* file:// 直接打开时，静态资源受浏览器本地文件限制，跳过以避免无谓报错，直连本地接口 */
-  var isFile = (location.protocol === "file:");
-  /* 先读同域静态 JSON（Pages/Actions），失败再回退本地实时接口，最后降级缓存/手动 */
-  try{
-    if(isFile) tryUrl(SENT_API_FALLBACK, null);
-    else tryUrl(SENT_API, function(){ tryUrl(SENT_API_FALLBACK, null); });
-  }catch(e){ done("err"); }
-}
-
-/* 状态：live=接口实时 / cache=接口缓存 / manual=手动配置 / err=接口失败仅手动 */
-var liveStatus = "none";
-var _cacheInit = loadSentCache();
-if(_cacheInit){ sentLive = cacheToMap(_cacheInit); liveStatus = "cache"; }
+var K_QUOTA = "quota_config", K_CHECK = "checkin_record", K_CALC = "calc_inputs";
 
 /* ============ 五维情绪仪表盘数据层 ============ */
 var dashLive = null;                   /* {ok,ts,source,data:{nasdaq,sp}} */
@@ -1019,109 +877,6 @@ function cellHTML(val, note){
   return h;
 }
 
-/* 把 VIX/VXN 数值映射到五档色带的指针位置（0-100%） */
-function bandPos(v){
-  var bounds = [0,15,20,25,30,40];   /* 每段上限，末段封顶 40 */
-  for(var i=0;i<5;i++){
-    if(v < bounds[i+1] || i===4){
-      var lo = bounds[i], hi = bounds[i+1];
-      var ratio = (v - lo) / (hi - lo);
-      ratio = Math.max(0, Math.min(1, ratio));
-      return (i + ratio) * 20;
-    }
-  }
-  return 100;
-}
-function fmtChange(chg, pct){
-  var sign = chg > 0 ? "+" : "";
-  var cls = chg > 0 ? "up" : (chg < 0 ? "down" : "");
-  return '<span class="' + cls + '">较上一交易日 ' + sign + chg.toFixed(2) +
-         '（' + (pct>0?"+":"") + pct.toFixed(2) + '%）</span>';
-}
-function bandHtml(v){
-  var b = bandOf(v), pos = bandPos(v);
-  var segs = "";
-  for(var i=0;i<SENT_BANDS.length;i++) segs += '<div class="s-seg" style="background:' + SENT_BANDS[i].color + '"></div>';
-  var labels = "";
-  for(var j=0;j<BAND_LABELS.length;j++) labels += '<span>' + BAND_LABELS[j] + '</span>';
-  return '<div class="s-band"><div class="s-segs">' + segs + '</div>' +
-         '<div class="s-mark" style="left:' + pos.toFixed(2) + '%"></div>' +
-         '<div class="s-labels">' + labels + '</div></div>';
-}
-function statusHtml(){
-  var cls = liveStatus === "live" ? "live" : (liveStatus === "err" ? "err" : "");
-  var txt = liveStatus === "live" ? "实时数据" :
-            (liveStatus === "cache" ? "接口缓存" :
-            (liveStatus === "manual" ? "手动配置" : "接口未连接 · 手动配置"));
-  return '<span class="s-status ' + cls + '"><i class="dot"></i>' + txt + '</span>';
-}
-function renderSent(){
-  var items = [["nasdaq","纳指100","VXN"],["sp","标普500","VIX"]];
-  /* 表头取两个指数中较新的数据日（VXN/VIX 上游更新可能不同步，取最新避免显示旧日期） */
-  var headDate = "";
-  if(sentLive){
-    var da = sentLive.nasdaq && sentLive.nasdaq.date, db = sentLive.sp && sentLive.sp.date;
-    if(da && db) headDate = da > db ? da : db;
-    else headDate = da || db || "";
-  }
-  var html = '<div class="sec-h"><span class="n">03</span><span class="t">市场情绪</span><span class="ln"></span>' +
-             '<span class="sent-date num">' + esc(headDate || today()) + '</span></div>';
-  for(var i=0;i<items.length;i++){
-    var key = items[i][0], nm = items[i][1], idx = items[i][2];
-    var d = (sentLive && sentLive[key]) || null;
-    var manualV = d ? null : parseSent(sent[key]);
-    var v = d ? d.value : manualV;
-    var band = v !== null ? bandOf(v) : null;
-    var level = d ? d.level : (band ? band.name : "");
-    var color = d ? d.color : (band ? band.color : "");
-
-    html += '<div class="s-card">';
-    html += '<div class="s-hd"><span class="s-title">恐慌指数 <em>' + idx + '</em></span>' + statusHtml() + '</div>';
-    html += '<p class="s-sub">市场情绪 · 相对过去十年慌到什么程度 · ' + esc(nm) +
-            (d && d.date ? ' · 数据 ' + esc(d.date.slice(5)) : '') + '</p>';
-
-    /* 当前值 + 较上交易日 / 规则判定 */
-    html += '<div class="s-main"><div class="s-cur"><div class="k">当前</div>';
-    if(v !== null){
-      html += '<div class="v num" style="color:' + esc(color) + '">' + (d ? v.toFixed(2) : v) + '</div>';
-      html += '<div class="chg">' + (d ? fmtChange(d.change, d.changePct) : '<span class="down">手动配置</span>') + '</div>';
-    }else{
-      html += '<div class="v todo">待配置</div><div class="chg">连接数据源或手动配置</div>';
-    }
-    html += '</div><div class="s-judge"><div class="k">规则判定</div>';
-    html += '<div class="v" style="color:' + esc(color || "var(--paper-3)") + '">' + esc(level || "—") + '</div>';
-    html += '<div class="m">按波动率水平判定</div></div></div>';
-
-    /* 五档色带 */
-    if(v !== null) html += bandHtml(v);
-    else html += '<div class="s-band"><div class="s-segs">' +
-                 '<div class="s-seg" style="background:#2A2C28"></div>' +
-                 '<div class="s-seg" style="background:#2A2C28"></div>' +
-                 '<div class="s-seg" style="background:#2A2C28"></div>' +
-                 '<div class="s-seg" style="background:#2A2C28"></div>' +
-                 '<div class="s-seg" style="background:#2A2C28"></div></div>' +
-                 '<div class="s-mark todo"></div><div class="s-labels">' +
-                 BAND_LABELS.map(function(x){ return '<span>' + x + '</span>'; }).join("") + '</div></div>';
-
-    /* 分位结论 */
-    if(d && d.lowerThan10y != null){
-      html += '<div class="s-pct">比过去十年 <b class="num">' + d.lowerThan10y + '%</b> 的时间都低</div>';
-      html += '<div class="s-pct-sub">近 1 年 <span class="num">' + d.percentile1y + '%</span> 分位' +
-              '　·　近 3 年 <span class="num">' + d.percentile3y + '%</span> 分位' +
-              '　·　近 10 年 <span class="num">' + d.percentile10y + '%</span> 分位</div>';
-    }else if(v !== null){
-      html += '<div class="s-pct">当前波动率 <b class="num">' + v + '</b>，处于「' + esc(level) + '」区间</div>';
-      html += '<div class="s-pct-sub">手动配置无分位数据；连接数据源可查看十年分位。</div>';
-    }
-
-    /* 解读 */
-    var note = d ? d.note : (band ? band.note : "连接数据源后将显示基于分位的情绪解读。");
-    html += '<div class="s-note">' + esc(note) + '</div>';
-    html += '</div>';
-  }
-  document.getElementById("sentBlock").innerHTML = html;
-}
-
 /* ============ 五维情绪仪表盘渲染 ============ */
 /* 档位与倍数：优先用服务端下发值；此处仅作前端兜底/校验，口径与 server.py 一致 */
 var DASH_BANDS = [
@@ -1187,7 +942,7 @@ function renderDashboard(){
     '<button type="button" class="' + (onN?"on":"") + '" data-dash="nasdaq" role="tab" aria-selected="' + onN + '">纳指100</button>' +
     '<button type="button" class="' + (onN?"":"on") + '" data-dash="sp" role="tab" aria-selected="' + (!onN) + '">标普500</button>' +
     '</div>';
-  var head = '<div class="sec-h"><span class="n">04</span><span class="t">五维情绪仪表盘</span><span class="ln"></span>' +
+  var head = '<div class="sec-h"><span class="n">03</span><span class="t">智能定投</span><span class="ln"></span>' +
              '<span class="sent-date num">' + (d ? esc(d.date) : "") + '</span></div>';
   if(!d){
     el.innerHTML = '<div class="dash-card">' + head + tabs +
@@ -1301,7 +1056,6 @@ function renderHome(){
   }
   document.getElementById("idxTrack").innerHTML = html;
   setIdx(idxCur, false);
-  renderSent();
   renderDashboard();
 }
 
@@ -1387,13 +1141,6 @@ function renderSheet(){
     }
     html += '<button class="add" type="button" data-add="' + key + '">＋ 新增一行</button></div>';
   }
-  /* 市场情绪（手动兜底） */
-  html += '<div class="grp"><div class="gh"><span class="n">04</span><span class="t">市场情绪 · 手动兜底</span></div>' +
-          '<p class="hint">正常情况自动读取 VIX/VXN 真实数据；数据源未连接时可在此手动填入当前波动率数值作为兜底。留空为「待配置」。</p>' +
-          '<div class="g">' +
-            '<div class="f full"><label>纳指 VXN（手动）</label><input type="text" data-sent="nasdaq" value="' + esc(sent.nasdaq) + '" autocomplete="off" inputmode="decimal" placeholder="如 32.04"></div>' +
-            '<div class="f full"><label>标普 VIX（手动）</label><input type="text" data-sent="sp" value="' + esc(sent.sp) + '" autocomplete="off" inputmode="decimal" placeholder="如 24.59"></div>' +
-          '</div></div>';
   html += '<button class="rst" type="button" id="sReset">重置为默认数据</button>';
   document.getElementById("sBody").innerHTML = html;
 
@@ -1407,7 +1154,6 @@ function renderSheet(){
     }
     cfgArmed = false; clearTimeout(cfgTimer);
     quota = clone(SEED); saveQuota();
-    sent = {nasdaq:"", sp:""}; saveSent();
     renderHome(); renderSheet();
   });
 }
@@ -1453,15 +1199,6 @@ document.getElementById("sBody").addEventListener("input", function(e){
     /* 同步首页配置卡片对应输入框，不重渲染 sheet（避免失焦） */
     var mirror = document.getElementById("qcfg-" + ck);
     if(mirror) mirror.value = t.value;
-    return;
-  }
-  var sk = t.getAttribute("data-sent");
-  if(sk){
-    sent[sk] = t.value;
-    saveSent();
-    if(sentLive && sentLive[sk]) delete sentLive[sk];   /* 手动值优先于实时值 */
-    if(!sentLive || (!sentLive.nasdaq && !sentLive.sp)) liveStatus = "manual";
-    renderSent();
     return;
   }
   var row = t.closest(".row"); if(!row) return;
@@ -1903,7 +1640,6 @@ function tick(){
     renderHome(); renderCheck();
     dailyPick(); renderCards();
     fetchHeatLive();      /* 跨天重新拉取市场热度 */
-    fetchSentLive();      /* 跨天重新拉取情绪数据 */
     fetchDashLive();      /* 跨天重新拉取五维仪表盘数据 */
   }
 }
@@ -1922,7 +1658,6 @@ var _heatInit = loadHeatCache();       /* 热度：先读缓存即时渲染，�
 if(_heatInit){ heatLive = _heatInit; }
 renderHeat();
 fetchHeatLive();                       /* 异步拉取市场热度；失败时保留缓存/待配置 */
-fetchSentLive();        /* 异步拉取 VIX/VXN 真实数据；失败时保留手动/缓存数据 */
 var _dashInit = loadDashCache();       /* 仪表盘：先读缓存即时渲染，再异步刷新 */
 if(_dashInit){ dashLive = _dashInit; }
 renderDashboard();

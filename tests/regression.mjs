@@ -256,176 +256,12 @@ setGroup('温度计');
   await page.evaluate((o) => { window.heatLive = o; window.renderHeat(); }, HEAT_FIX);
 }
 
-/* ============ 市场情绪（接口实时 / 降级 / 持久化 / 跨天 / 真实服务） ============ */
-setGroup('市场情绪');
-const MOCK_SENT = [
-  {key:"sp",name:"标普500",index:"VIX",value:24.59,change:-0.81,changePct:-3.19,date:"2026-12-16",
-   level:"正常",color:"#C8A45C",note:"波动率处于常态区间，市场情绪平稳。",percentile10y:84,percentile3y:92.3,percentile1y:89.3,lowerThan10y:16,
-   source:"Yahoo Finance（测试）",desc:"标普500期权反推的波动率。",disclaimer:"仅供参考，不构成投资建议。"},
-  {key:"nasdaq",name:"纳指100",index:"VXN",value:32.04,change:0.32,changePct:1.01,date:"2026-12-16",
-   level:"恐慌",color:"#D4553F",note:"市场高度紧张，避险情绪主导，波动剧烈。",percentile10y:88.5,percentile3y:95.9,percentile1y:93.3,lowerThan10y:11.5,
-   source:"Yahoo Finance（测试）",desc:"纳指100期权反推的波动率。",disclaimer:"仅供参考，不构成投资建议。"}
-];
-/* T-S1 接口实时数据：标题/当前值/涨跌/档位/色带指针/分位/状态 */
-{
-  const c = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, locale:'zh-CN' });
-  await c.route('**/api/sentiment**', r => r.fulfill({status:200, contentType:'application/json', body:JSON.stringify({ok:true, data:MOCK_SENT, ts:new Date().toISOString()})}));
-  const p = await c.newPage();
-  const errs=[]; p.on('pageerror', e=>errs.push(e.message));
-  await p.goto(PAGE, {waitUntil:'load'});
-  await p.waitForTimeout(700);
-  const cards = await p.locator('#sentBlock .s-card').count();
-  const title = await p.locator('#sentBlock .s-card').nth(0).locator('.s-title').innerText();
-  const cur = await p.locator('#sentBlock .s-card').nth(0).locator('.s-cur .v').innerText();
-  const judge = await p.locator('#sentBlock .s-card').nth(0).locator('.s-judge .v').innerText();
-  const segs = await p.locator('#sentBlock .s-card').nth(0).locator('.s-seg').count();
-  const markLeft = await p.locator('#sentBlock .s-card').nth(0).locator('.s-mark').evaluate(el=>parseFloat(el.style.left));
-  const pct = await p.locator('#sentBlock .s-card').nth(0).locator('.s-pct').innerText();
-  const status = await p.locator('#sentBlock .s-status').nth(0).innerText();
-  const pass = cards===2 && /VXN/.test(title) && cur==='32.04' && judge==='恐慌' && segs===5 &&
-    markLeft>80 && markLeft<90 && /11.5%/.test(pct) && /实时数据/.test(status) && errs.length===0;
-  ok('T-S1', '接口实时数据渲染（当前值/涨跌/档位/五档色带/指针/分位）', pass,
-    `卡=${cards} ${title} 值=${cur} 档=${judge} 指针=${markLeft}% 状态=${status} 报错=${errs.length}`);
-  await c.close();
-}
-/* T-S1b 表头日期取两指数中较新者；各卡片标注各自真实数据日（VXN/VIX 上游可能不同步） */
-{
-  const c = await browser.newContext({ viewport:{width:390,height:844}, locale:'zh-CN' });
-  await c.route('**/api/sentiment**', r => r.abort());
-  const p = await c.newPage();
-  const errs=[]; p.on('pageerror', e=>errs.push(e.message));
-  await p.goto(PAGE, {waitUntil:'load'});
-  await p.waitForTimeout(200);
-  // VXN(纳指)=12-16, VIX(标普)=12-17：表头应取较新的 12-17
-  await p.evaluate(() => {
-    window.sentLive = {
-      nasdaq: {key:'nasdaq',name:'纳指100',index:'VXN',value:30.5,change:0,changePct:0,date:'2026-12-16',level:'恐慌',color:'#D4553F',note:'测试',percentile10y:88,percentile3y:90,percentile1y:91,lowerThan10y:12},
-      sp:     {key:'sp',name:'标普500',index:'VIX',value:21.88,change:0,changePct:0,date:'2026-12-17',level:'正常',color:'#C8A45C',note:'测试',percentile10y:84,percentile3y:85,percentile1y:86,lowerThan10y:16}
-    };
-    window.renderSent();
-  });
-  const head = await p.locator('#sentBlock .sent-date').innerText();
-  const sub0 = await p.locator('#sentBlock .s-card').nth(0).locator('.s-sub').innerText();
-  const sub1 = await p.locator('#sentBlock .s-card').nth(1).locator('.s-sub').innerText();
-  // 反向 VXN=12-17, VIX=12-16：表头仍应取较新的 12-17
-  await p.evaluate(() => {
-    window.sentLive.nasdaq.date = '2026-12-17';
-    window.sentLive.sp.date = '2026-12-16';
-    window.renderSent();
-  });
-  const headRev = await p.locator('#sentBlock .sent-date').innerText();
-  const pass = head==='2026-12-17' && /数据 12-16/.test(sub0) && /数据 12-17/.test(sub1) &&
-    headRev==='2026-12-17' && errs.length===0;
-  ok('T-S1b', '表头取较新数据日 + 各卡片标注自身数据日', pass,
-    `表头=${head}(反向${headRev}) 卡0="${sub0.trim()}" 卡1="${sub1.trim()}" 报错=${errs.length}`);
-  await c.close();
-}
-/* T-S2 接口失败降级：手动填值定档/配色/指针/注解 */
-{
-  const c = await browser.newContext({ viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, locale:'zh-CN' });
-  await c.route('**/api/sentiment**', r => r.abort());
-  const p = await c.newPage();
-  await p.goto(PAGE, {waitUntil:'load'});
-  await p.waitForTimeout(300);
-  const before = await p.locator('#sentBlock .s-cur .v.todo').count();
-  await p.click('#openCfg');
-  await p.waitForSelector('#sheet.on');
-  await p.locator('#sBody input[data-sent="nasdaq"]').fill('10');
-  await p.locator('#sBody input[data-sent="sp"]').fill('35');
-  await p.waitForTimeout(150);
-  const na = p.locator('#sentBlock .s-card').nth(0), sp = p.locator('#sentBlock .s-card').nth(1);
-  const naVal = await na.locator('.s-cur .v').innerText();
-  const naLv = await na.locator('.s-judge .v').innerText();
-  const naColor = await na.locator('.s-cur .v').evaluate(el=>el.style.color);
-  const naMark = await na.locator('.s-mark').evaluate(el=>parseFloat(el.style.left));
-  const note = await na.locator('.s-note').innerText();
-  const spLv = await sp.locator('.s-judge .v').innerText();
-  const status = await na.locator('.s-status').innerText();
-  const pass = before===2 && naVal==='10' && naLv==='极度乐观' && /123,\s*135,\s*148/.test(naColor) &&
-    naMark>0 && naMark<20 && /历史低位/.test(note) && spLv==='恐慌' && /手动配置/.test(status);
-  ok('T-S2', '接口失败降级手动：定档/配色/指针/注解', pass,
-    `降级前待配置=${before} 纳指=${naVal}/${naLv}/${naColor}/指针${naMark}% 标普=${spLv} 状态=${status}`);
-  await c.close();
-}
-/* T-S3 手动配置持久化 + 独立键 + 刷新保留 */
-{
-  const c = await browser.newContext({ viewport:{width:390,height:844}, locale:'zh-CN' });
-  await c.route('**/api/sentiment**', r => r.abort());
-  const p = await c.newPage();
-  await p.goto(PAGE, {waitUntil:'load'});
-  await p.click('#openCfg'); await p.waitForSelector('#sheet.on');
-  await p.locator('#sBody input[data-sent="nasdaq"]').fill('10');
-  await p.locator('#sBody input[data-sent="sp"]').fill('35');
-  await p.click('#sDone');
-  const store = await p.evaluate(()=>JSON.parse(localStorage.getItem('sentiment_config')||'{}'));
-  await p.reload({waitUntil:'load'}); await p.waitForTimeout(250);
-  const val = await p.locator('#sentBlock .s-cur .v').nth(0).innerText();
-  const pass = store.nasdaq==='10' && store.sp==='35' && val==='10';
-  ok('T-S3', '手动配置独立键持久化、刷新保留', pass, `存储=${JSON.stringify(store)} 刷新后=${val}`);
-  await c.close();
-}
-/* T-S4 改情绪不影响额度汇总 */
-{
-  const sumBefore = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
-  await page.click('#openCfg'); await page.waitForSelector('#sheet.on');
-  await page.locator('#sBody input[data-sent="nasdaq"]').fill('10');
-  await page.waitForTimeout(100);
-  await page.click('#sDone');
-  const sumAfter = await page.locator('#qcfgBlock input[data-cap="nasdaq"]').inputValue();
-  ok('T-S4', '改情绪不影响额度配置', sumBefore===sumAfter, `额度一致=${sumBefore===sumAfter}`);
-}
-/* T-S5 非法值待配置 + 跨天日期更新（手动降级） */
-{
-  const c = await browser.newContext({ viewport:{width:390,height:844}, locale:'zh-CN' });
-  await c.route('**/api/sentiment**', r => r.abort());
-  const p = await c.newPage();
-  const errs=[]; p.on('pageerror', e=>errs.push(e.message));
-  await p.clock.install({ time:new Date('2026-12-15T10:00:00') });
-  await p.goto(PAGE, {waitUntil:'load'});
-  await p.evaluate(()=>{ localStorage.setItem('sentiment_config', JSON.stringify({nasdaq:'abc',sp:'-5'})); });
-  await p.reload({waitUntil:'load'}); await p.waitForTimeout(250);
-  const todos = await p.locator('#sentBlock .s-cur .v.todo').count();
-  const marks = await p.locator('#sentBlock .s-mark:not(.todo)').count();
-  const date1 = await p.locator('#sentBlock .sent-date').innerText();
-  await p.clock.fastForward(26*3600*1000); await p.waitForTimeout(350);
-  const date2 = await p.locator('#sentBlock .sent-date').innerText();
-  const pass = todos===2 && marks===0 && date1==='2026-12-15' && date2==='2026-12-16' && errs.length===0;
-  ok('T-S5', '越界/非数字待配置；跨天日期更新', pass,
-    `待配置=${todos} 指针=${marks} 日期 ${date1}→${date2} 报错=${errs.length}`);
-  await c.close();
-}
-/* T-S6 重置清空手动配置 */
-{
-  await page.click('#openCfg'); await page.waitForSelector('#sheet.on');
-  await page.click('#sReset'); await page.waitForTimeout(100);
-  await page.click('#sReset'); await page.waitForTimeout(150);
-  const store = await page.evaluate(()=>JSON.parse(localStorage.getItem('sentiment_config')||'{}'));
-  ok('T-S6', '重置默认清空手动市场情绪', store.nasdaq==='' && store.sp==='', `存储=${JSON.stringify(store)}`);
-  await page.click('#sDone'); await page.waitForTimeout(100);
-}
-/* T-S7 真实数据源服务接口（若服务运行） */
-{
-  let okSvc = false, detail = '';
-  try{
-    const resp = await fetch('http://localhost:8766/api/sentiment');
-    if(resp.ok){
-      const o = await resp.json();
-      const arr = o.data||[];
-      const valid = arr.length===2 && arr.every(x=>x.index && typeof x.value==='number' && x.percentile10y!=null && x.lowerThan10y!=null && x.source);
-      okSvc = valid;
-      detail = arr.map(x=>`${x.index}=${x.value}/${x.level}/十年分位${x.percentile10y}`).join(' ');
-    }else detail = 'HTTP '+resp.status;
-  }catch(e){ detail = '服务未运行：'+e.message; }
-  ok('T-S7', '真实数据源接口返回有效结构', okSvc, detail);
-}
-
 /* ============ 五维情绪仪表盘 T-D 系列 ============ */
 setGroup('五维仪表盘');
 /* 夹具直接取真实 data/dashboard.json（五因子结构），保证与线上同构 */
 const DASH_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/dashboard.json'), 'utf8'));
 async function dashPage(payload){
   const c = await browser.newContext({viewport:{width:390,height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, locale:'zh-CN'});
-  await c.route('**/api/sentiment**', r => r.abort());
   await c.route('**/data/dashboard.json**', r => r.abort());
   const p = await c.newPage();
   const errs=[]; p.on('pageerror', e=>errs.push(e.message));
@@ -548,7 +384,6 @@ async function dashPage(payload){
 /* T-D9 数据缺失/接口失败 → 待连接，不编造、无 console 报错 */
 {
   const c = await browser.newContext({viewport:{width:390,height:844}, locale:'zh-CN'});
-  await c.route('**/api/sentiment**', r => r.abort());
   await c.route('**/data/dashboard.json**', r => r.abort());
   const p = await c.newPage();
   const errs=[]; p.on('pageerror', e=>errs.push(e.message));
@@ -1019,9 +854,7 @@ setGroup('整体');
   const fontSelectors = ['.tbl th', '.tbl td', '.tbl .n', '.tbl .todo',
     '.qcfg-hint', '.qcfg-row .lbl', '.qcfg-row .unit', '.field label', '.field .unit', '.err', '.res .cell .k', '.res .cell .u', '.chart .lg span',
     '.chart .cap', '.detail th', '.detail td', '.ck .n .k', '.btn-o', '.btn-t', '.src', '.tab button .n',
-    '.card-head .date', '.card-head .today', '.sec-h .n', '.sec-h .act', '#kIdx',
-    '.s-card .s-sub', '.s-card .s-cur .k', '.s-card .s-judge .k', '.s-card .s-judge .m',
-    '.s-card .s-cur .chg', '.s-band .s-labels span', '.s-pct-sub', '.s-status'];
+    '.card-head .date', '.card-head .today', '.sec-h .n', '.sec-h .act', '#kIdx'];
   const fonts = await page.evaluate(sel => {
     const out = [];
     for (const s of sel) {
@@ -1074,12 +907,6 @@ await page.click('#idxSeg button[data-idx="sp"]');
 await page.waitForTimeout(420);
 await page.screenshot({ path: path.join(shotDir, '07-home-sp.png'), fullPage: false });
 
-// 市场情绪（接口实时数据：五档色带/指针/分位）
-await page.evaluate(() => window.scrollTo(0, 0));
-await page.locator('#sentBlock').scrollIntoViewIfNeeded();
-await page.waitForTimeout(500);
-await page.screenshot({ path: path.join(shotDir, '09-home-sent.png'), fullPage: false });
-
 await browser.close();
 
 /* ---------- 报告 ---------- */
@@ -1095,7 +922,7 @@ for (const r of results) {
   if (r.group !== curG) { curG = r.group; md += `\n## ${curG}\n\n| 用例 | 项 | 结果 | 详情 |\n|---|---|---|---|\n`; }
   md += `| ${r.id} | ${r.name} | ${r.pass ? '✅ 通过' : '❌ 失败'} | ${r.detail.replace(/\|/g, '/')} |\n`;
 }
-md += `\n## 截图留档\n\n- \`tests/shots/01-home.png\` 首页（含情绪系数区）\n- \`tests/shots/07-home-sp.png\` 标普 tab\n- \`tests/shots/09-home-sent.png\` 情绪系数定档（过热/偏冷）\n- \`tests/shots/02-calc.png\` 复利计息器\n- \`tests/shots/04-calc-dca.png\` 定投计算器\n- \`tests/shots/08-check-card.png\` 今日打卡卡片\n`;
+md += `\n## 截图留档\n\n- \`tests/shots/01-home.png\` 首页（含额度/温度计/五维仪表盘）\n- \`tests/shots/07-home-sp.png\` 标普 tab\n- \`tests/shots/02-calc.png\` 复利计息器\n- \`tests/shots/04-calc-dca.png\` 定投计算器\n- \`tests/shots/08-check-card.png\` 今日打卡卡片\n`;
 fs.writeFileSync(path.join(ROOT, 'tests', 'report.md'), md, 'utf8');
 
 console.log(`\n==== ${passCnt} 通过 / ${failCnt} 失败 ====`);
