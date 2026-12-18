@@ -421,6 +421,29 @@ async function dashPage(payload){
     `workflow抓取=${/fetch_dashboard\.py/.test(wf)} 纳入add=${/data\/dashboard\.json/.test(wf)} json=${jsonOk} script=${scriptOk}`);
 }
 
+/* T-D12 定投纪律闭环：低多→正常→高少→止盈四段常驻、当前档随 comp 高亮、止盈段含分批兑现 */
+{
+  const {c, p} = await dashPage(DASH_FIX);
+  const segs = p.locator('#dashBlock .dash-rule .rseg');
+  const cnt = await segs.count();
+  const names = await p.locator('#dashBlock .dash-rule .rseg .rn').allInnerTexts();
+  const onIdxReal = await segs.evaluateAll(els => els.findIndex(e => e.classList.contains('on')));
+  // 真实 comp=67.56 → 应高亮"低多"(idx0)
+  const compReal = DASH_FIX.data.nasdaq.composite;
+  const expReal = compReal >= 65 ? 0 : compReal >= 35 ? 1 : compReal >= 20 ? 2 : 3;
+  // 注入过热 comp=15 → 应高亮"止盈"(idx3)，且止盈段文案含"分批止盈"
+  const hot = JSON.parse(JSON.stringify(DASH_FIX));
+  hot.data.nasdaq.composite = 15; hot.data.nasdaq.multiplier = 0.3;
+  await p.evaluate(o => { window.dashLive = o; window.renderDashboard(); }, hot);
+  const onIdxHot = await segs.evaluateAll(els => els.findIndex(e => e.classList.contains('on')));
+  const stopText = await segs.nth(3).innerText();
+  const pass = cnt===4 && names.join('/')==='低多/正常/高少/止盈' &&
+    onIdxReal===expReal && onIdxHot===3 && /分批止盈/.test(stopText);
+  ok('T-D12', '定投纪律闭环四段常驻 + 当前档随comp高亮 + 止盈段含分批兑现', pass,
+    `段=${cnt} 名称=${names.join('/')} 真实高亮=${onIdxReal}(期望${expReal}) 过热高亮=${onIdxHot} 止盈文案=${/分批止盈/.test(stopText)}`);
+  await c.close();
+}
+
 /* ============ T05 额度编辑与持久化 ============ */
 setGroup('首页配置');
 {

@@ -197,6 +197,17 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .dash-mult .lbl .sub{display:block;font-size:11px;color:var(--paper-3);margin-top:4px}
 .dash-mult .num{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--gold);white-space:nowrap}
 .dash-exit{margin-top:16px;padding:12px 14px;background:var(--ink-900);border-left:2px solid var(--up);font-size:13px;line-height:1.6;color:var(--paper)}
+/* 定投纪律闭环：低多 → 正常 → 高少 → 止盈，常驻四段、当前档高亮 */
+.dash-rule{margin-top:20px}
+.dash-rule .rh{font-size:12px;color:var(--paper-3);letter-spacing:.04em;margin-bottom:10px}
+.dash-rule .rgrid{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-right:0}
+.dash-rule .rseg{min-width:0;padding:12px 8px;border-right:1px solid var(--line);background:var(--ink-900);position:relative}
+.dash-rule .rseg.on{background:var(--ink-850);box-shadow:inset 0 -2px 0 var(--gold)}
+.dash-rule .rseg .rn{font-family:var(--serif);font-size:15px;font-weight:700;color:var(--paper-2)}
+.dash-rule .rseg.on .rn{color:var(--gold)}
+.dash-rule .rseg .rm{font-family:var(--serif);font-size:13px;color:var(--paper);margin-top:7px;white-space:nowrap}
+.dash-rule .rseg .ra{font-size:11px;color:var(--paper-3);margin-top:6px;line-height:1.4}
+.dash-rule .rseg.on .ra{color:var(--paper-2)}
 .dash-formula{margin-top:16px;padding:12px 0;border-top:1px solid var(--line);font-size:11.5px;color:var(--paper-2);line-height:1.6}
 .dash-note{margin-top:8px;font-size:11px;color:var(--paper-3);line-height:1.55}
 .dash-todo{margin-top:18px;padding:24px 0;border-top:1px solid var(--line);text-align:center;color:var(--paper-3);font-size:13px;line-height:1.6}
@@ -901,6 +912,19 @@ function multOf(score){
   }
   return MULT_POINTS[MULT_POINTS.length-1][1];
 }
+/* 定投纪律闭环：低多 → 正常 → 高少 → 止盈（与综合评分同源，分越高越恐慌越该买） */
+/* 四段按综合评分从高到低切分；current 由 comp 命中的段高亮，止盈为末段（离场/兑现） */
+var RULE_STEPS = [
+  {name:"低多", mult:"1.5–3.0x", act:"恐慌低估，加倍买入积累廉价筹码", min:65},
+  {name:"正常", mult:"0.9–1.5x", act:"情绪中性，按基准定投、均衡配置", min:35},
+  {name:"高少", mult:"0.5–0.9x", act:"情绪偏热，减少定投、保留弹药", min:20},
+  {name:"止盈", mult:"0.3x", act:"估值过热，分批止盈兑现、暂停新增", min:-1e9}
+];
+function ruleStepOf(score){
+  if(score == null) return -1;
+  for(var i=0;i<RULE_STEPS.length;i++) if(score >= RULE_STEPS[i].min) return i;
+  return RULE_STEPS.length - 1;
+}
 /* FGI 数值 → 中文档（辅助标签用） */
 function fgiLabel(v){
   if(v==null) return "—";
@@ -996,6 +1020,20 @@ function renderDashboard(){
           '<span class="sub">' + (band ? esc(band.name) + ' · ' : '') + '基准定投倍数系数' +
           (d.missing && d.missing.length ? ' · ' + d.missing.length + ' 项缺失已剔除' : '') + '</span></div>' +
           '<div class="num">' + (mult != null ? mult.toFixed(2) + "x" : "—") + '</div></div>';
+
+  /* 定投纪律闭环：低多→正常→高少→止盈，常驻四段、当前档高亮 */
+  if(comp != null){
+    var stepIdx = ruleStepOf(comp);
+    html += '<div class="dash-rule"><div class="rh">定投纪律 · 低多 → 正常 → 高少 → 止盈</div><div class="rgrid">';
+    for(var si=0;si<RULE_STEPS.length;si++){
+      var st = RULE_STEPS[si];
+      html += '<div class="rseg' + (si === stepIdx ? ' on' : '') + '">' +
+              '<div class="rn">' + esc(st.name) + '</div>' +
+              '<div class="rm">' + esc(st.mult) + '</div>' +
+              '<div class="ra">' + esc(st.act) + '</div></div>';
+    }
+    html += '</div></div>';
+  }
 
   /* 止盈提示（仅高估区出现） */
   if(d.exitHint) html += '<div class="dash-exit">' + esc(d.exitHint) + '</div>';
