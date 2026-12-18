@@ -81,7 +81,7 @@ page.on('pageerror', e => pageErrors.push(String(e.message || e)));
 // 允许本地数据源服务（localhost:8766），其余外部请求一律记录
 page.on('request', r => {
   const u = r.url();
-  if (u.startsWith('data:') || u.startsWith('file:')) return;
+  if (u.startsWith('data:') || u.startsWith('file:') || u.startsWith('blob:')) return;
   if (/^https?:\/\/(localhost|127\.0\.0\.1):8766\//.test(u)) return;
   requests.push(u);
 });
@@ -826,22 +826,27 @@ await page.click('.tab button[data-v="check"]');
   const share = await page.evaluate(() => {
     const img = document.getElementById('mImg');
     const src = img.src || '';
+    const dataPng = img.getAttribute('data-png') || '';
     return {
       result: window.__shareResult || '',
       modalOn: document.getElementById('modal').classList.contains('on'),
-      isPng: src.startsWith('data:image/png'),
-      len: src.length,
-      dl: document.getElementById('mDl').getAttribute('download')
+      isBlob: src.startsWith('blob:'),
+      isPng: dataPng.startsWith('data:image/png'),
+      len: dataPng.length,
+      dl: document.getElementById('mDl').getAttribute('download'),
+      hasSave: !!document.getElementById('mSave'),
+      dlHref: (document.getElementById('mDl').getAttribute('href') || '').startsWith('blob:')
     };
   });
   const srcText = await page.locator('.src').innerText();
   const pass = !tpl.err && !tpl.hasImg && tpl.quoteEm >= 1 && /远足/.test(tpl.sign || '') &&
     /远足复利组合实盘/.test(tpl.brand || '') && /定投|复利|价值/.test(tpl.kicker || '') &&
     /对抗人性|考人性|停止扣款/.test(tpl.quote || '') &&
-    share.result === 'fallback' && share.modalOn && share.isPng && share.len > 20000 &&
+    share.result === 'fallback' && share.modalOn && share.isBlob && share.isPng && share.len > 20000 &&
+    share.hasSave && share.dlHref &&
     /^card-\d+\.png$/.test(share.dl || '') && /远足复利组合实盘/.test(srcText);
-  ok('T16', '卡片模板渲染（金句高亮/署名/期号）+ 分享生成 PNG 预览', pass,
-    `无图片=${!tpl.hasImg} 高亮em=${tpl.quoteEm} PNG=${share.isPng} 预览=${share.modalOn} 降级=${share.result} 署名=${/远足复利组合实盘/.test(srcText)}`);
+  ok('T16', '卡片模板渲染（金句高亮/署名/期号）+ 分享生成 PNG 预览（blob可保存）', pass,
+    `无图片=${!tpl.hasImg} 高亮em=${tpl.quoteEm} blob=${share.isBlob} PNG=${share.isPng} 保存按钮=${share.hasSave} 预览=${share.modalOn} 降级=${share.result} 署名=${/远足复利组合实盘/.test(srcText)}`);
   await page.click('#mClose');
 }
 
@@ -916,13 +921,16 @@ setGroup('首页导出图片');
     result: window.__homeExportResult,
     err: window.__homeExportError || '',
     modalOn: document.getElementById('modal').classList.contains('on'),
-    imgPrefix: (document.getElementById('mImg').src || '').slice(0, 22),
+    imgPrefix: (document.getElementById('mImg').src || '').slice(0, 6),
+    pngPrefix: (document.getElementById('mImg').getAttribute('data-png') || '').slice(0, 15),
     dlName: document.getElementById('mDl').getAttribute('download'),
-    btnTxt: document.getElementById('homeShare').textContent
+    btnTxt: document.getElementById('homeShare').textContent,
+    hasSave: !!document.getElementById('mSave')
   }));
-  const pass = r.result === 'ok' && r.modalOn && r.imgPrefix.startsWith('data:image/png') &&
+  const pass = r.result === 'ok' && r.modalOn && r.imgPrefix.startsWith('blob:') &&
+    r.pngPrefix.startsWith('data:image/png') && r.hasSave &&
     /^home-\d{4}-\d{2}-\d{2}\.png$/.test(r.dlName || '') && r.btnTxt === '导出图片' && errs.length === 0;
-  ok('T-E2', '点击导出整页 PNG 并打开预览（file:// 场景）', pass, JSON.stringify(r) + ' errs=' + errs.length);
+  ok('T-E2', '点击导出整页 PNG 并打开预览（blob可保存，file:// 场景）', pass, JSON.stringify(r) + ' errs=' + errs.length);
   await c.close();
 }
 

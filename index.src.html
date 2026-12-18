@@ -397,13 +397,16 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .modal{position:fixed;inset:0;z-index:50;background:rgba(5,6,5,.9);display:none;
   align-items:center;justify-content:center;padding:var(--sp-5)}
 .modal.on{display:flex}
-.modal .box{width:100%;max-width:360px}
-.modal .box img{display:block;width:100%;height:auto;border:1px solid var(--g-5);border-radius:var(--r-4)}
+.modal .box{width:100%;max-width:360px;max-height:calc(100vh - 2 * var(--sp-5));overflow-y:auto}
+.modal .box img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;
+  border:1px solid var(--g-5);border-radius:var(--r-4)}
 .modal .box .txt{margin-top:var(--sp-3);font-size:var(--fs-12);color:var(--g-9);text-align:center;line-height:1.5}
 .modal .box .btns{display:flex;gap:var(--sp-3);margin-top:var(--sp-4)}
-.modal .box .btns a,.modal .box .btns button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;
-  font-size:var(--fs-14);border:1px solid var(--g-6);color:var(--g-9);text-decoration:none;border-radius:var(--r-4)}
-.modal .box .btns .p{border-color:var(--brand);color:var(--brand)}
+.modal .box .btns button{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;
+  font-size:var(--fs-14);border:1px solid var(--g-6);color:var(--g-9);background:transparent;border-radius:var(--r-4)}
+.modal .box .btns .p{border-color:var(--brand);color:var(--brand);background:var(--brand-wash);font-weight:600}
+.modal .box .dl{display:block;text-align:center;margin-top:var(--sp-3);min-height:40px;line-height:40px;
+  font-size:var(--fs-12);color:var(--g-8);text-decoration:underline;text-underline-offset:3px}
 
 @media (max-width:359px){ :root{--pad:12px} }
 @media (prefers-reduced-motion:reduce){
@@ -571,11 +574,12 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 <div class="modal" id="modal" aria-hidden="true">
   <div class="box">
     <img id="mImg" alt="知识卡片">
-    <p class="txt">长按图片保存到相册，或点击下方按钮下载。</p>
+    <p class="txt" id="mTip">点「保存到相册」，或长按图片选择「存储到照片 / 保存图片」。</p>
     <div class="btns">
-      <a id="mDl" class="p" download>下载图片</a>
+      <button type="button" class="p" id="mSave">保存到相册</button>
       <button type="button" id="mClose">关闭</button>
     </div>
+    <a id="mDl" class="dl" download>下载图片（电脑）</a>
   </div>
 </div>
 
@@ -1698,21 +1702,58 @@ function dataToBlob(uri){
   for(var i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], {type: mime});
 }
-function shareCardImage(uri, fileName){
-  var blob = dataToBlob(uri);
-  var file = null;
-  try{ file = new File([blob], fileName, {type:"image/png"}); }catch(e){ file = null; }
-  var c = curCard();
-  if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-    navigator.share({files:[file], title:"知识卡片", text:(c && c.title) || ""}).then(function(){
+
+/* 移动端保存到相册要点：
+   1) 预览用 blob URL（data: URL 长按不会弹保存菜单）；
+   2) 系统分享必须在用户同步点击手势内调用，异步生成后直接调会被 iOS 拒绝；
+   3) 因此统一走预览弹层，由「保存到相册」按钮在手势内调 navigator.share，
+      不支持时新标签打开大图引导长按。 */
+var modalFile = null, modalBlobUrl = null;
+
+function openModal(src, fileName){
+  var m = document.getElementById("modal");
+  var img = document.getElementById("mImg"), dl = document.getElementById("mDl");
+  var saveBtn = document.getElementById("mSave");
+  if(modalBlobUrl){ try{ URL.revokeObjectURL(modalBlobUrl); }catch(e){} modalBlobUrl = null; }
+  modalFile = null;
+  if(src){
+    var blob = dataToBlob(src);
+    modalBlobUrl = URL.createObjectURL(blob);
+    try{ modalFile = new File([blob], fileName || "image.png", {type:"image/png"}); }catch(e){ modalFile = null; }
+    img.src = modalBlobUrl;                 /* 长按可保存 */
+    img.setAttribute("data-png", src);       /* 保留 data URL 供格式校验/兜底 */
+    img.style.display = "block";
+    dl.href = modalBlobUrl;
+    dl.setAttribute("download", fileName || ((curCard() && curCard().file) || "image.png"));
+    dl.style.display = "block";
+    saveBtn.style.display = "flex";
+  }else{
+    img.removeAttribute("src"); img.removeAttribute("data-png"); img.style.display = "none";
+    dl.removeAttribute("href"); dl.style.display = "none";
+    saveBtn.style.display = "none";
+  }
+  m.classList.add("on"); m.setAttribute("aria-hidden","false");
+}
+
+/* 保存到相册：同步手势内调起系统分享面板（含“存储到照片/保存图片”入口） */
+document.getElementById("mSave").addEventListener("click", function(){
+  if(!modalFile){ window.__shareResult = "unavailable"; return; }
+  var openBig = function(){
+    try{ window.open(modalBlobUrl, "_blank"); }catch(e){}
+  };
+  if(navigator.share && navigator.canShare && navigator.canShare({files:[modalFile]})){
+    navigator.share({files:[modalFile], title:"定投卡片"}).then(function(){
       window.__shareResult = "native";
     }).catch(function(err){
       if(err && err.name === "AbortError"){ window.__shareResult = "abort"; return; }
-      window.__shareResult = "fallback";
-      openModal(uri, fileName);
+      openBig(); window.__shareResult = "opened";
     });
-    return;
+  }else{
+    openBig(); window.__shareResult = "opened";
   }
+});
+
+function shareCardImage(uri, fileName){
   window.__shareResult = "fallback";
   openModal(uri, fileName);
 }
@@ -1733,21 +1774,6 @@ document.getElementById("kShare").addEventListener("click", function(){
     openModal(null);
   });
 });
-function openModal(src, fileName){
-  var m = document.getElementById("modal");
-  var img = document.getElementById("mImg"), dl = document.getElementById("mDl");
-  if(src){
-    img.src = src; img.style.display = "block";
-    dl.href = src;
-    var cc = curCard();
-    dl.setAttribute("download", fileName || ((cc && cc.file) || "card.jpg"));
-    dl.style.display = "flex";
-  }else{
-    img.removeAttribute("src"); img.style.display = "none";
-    dl.removeAttribute("href"); dl.style.display = "none";
-  }
-  m.classList.add("on"); m.setAttribute("aria-hidden","false");
-}
 function closeModal(){
   var m = document.getElementById("modal");
   m.classList.remove("on"); m.setAttribute("aria-hidden","true");
@@ -1802,20 +1828,7 @@ function exportHomeImage(){
   });
 }
 function shareHomeImage(uri){
-  var blob = dataToBlob(uri);
   var fname = "home-" + today() + ".png";
-  var file = null;
-  try{ file = new File([blob], fname, {type:"image/png"}); }catch(e){ file = null; }
-  if(file && navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-    navigator.share({files:[file], title:"定投速览", text:"纳指 / 标普额度与智能定投"}).then(function(){
-      window.__homeShareResult = "native";
-    }).catch(function(err){
-      if(err && err.name === "AbortError"){ window.__homeShareResult = "abort"; return; }
-      window.__homeShareResult = "fallback";
-      openModal(uri, fname);
-    });
-    return;
-  }
   window.__homeShareResult = "fallback";
   openModal(uri, fname);
 }
