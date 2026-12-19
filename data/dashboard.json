@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-19T07:45:16.153903+00:00",
+  "ts": "2026-12-19T14:01:31.027013+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -282,7 +282,7 @@
       "meta": {
         "ust10y": 4.98,
         "fgi": 40.43,
-        "breadth": 49.7
+        "breadth": 50.1
       },
       "f1": {
         "key": "f1",
@@ -467,9 +467,9 @@
         "label": "MB 市场宽度",
         "tag": "市场广度",
         "weight": 15,
-        "value": 49.7,
-        "display": "49.70%",
-        "score": 61.3,
+        "value": 50.1,
+        "display": "50.10%",
+        "score": 60.9,
         "note": "成分股站上200日均线比例：监控指数内部结构性强弱（指标 $$S5TH）",
         "bands": [
           {
@@ -503,9 +503,9 @@
             "tone": "cut"
           }
         ],
-        "active": 1
+        "active": 2
       },
-      "composite": 55.52,
+      "composite": 55.46,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
