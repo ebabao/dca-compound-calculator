@@ -653,6 +653,7 @@ var K_QUOTA = "quota_config", K_CHECK = "checkin_record", K_CALC = "calc_inputs"
 
 /* ============ 五维情绪仪表盘数据层 ============ */
 var dashLive = null;                   /* {ok,ts,source,data:{nasdaq,sp}} */
+var dashState = "loading";             /* 数据块四态：loading/empty/error/ok（温度与仪表盘共用） */
 var dashKey = "nasdaq";                /* 独立 Tab：nasdaq / sp（不跟随额度/情绪 Tab） */
 var DASH_API = "data/dashboard.json";                       /* 同域静态 JSON（Pages + Actions） */
 var DASH_CACHE_KEY = "dashboard_live_cache_v2";
@@ -674,21 +675,23 @@ function applyDashData(o){
   dashLive = o;
   dashState = "ok";
   try{ localStorage.setItem(DASH_CACHE_KEY, JSON.stringify(o)); }catch(e){}
+  renderHeat();          /* 温度与仪表盘同源，同步刷新 */
   renderDashboard();
   return true;
 }
+function renderDashViews(){ renderHeat(); renderDashboard(); }
 function fetchDashLive(){
-  if(location.protocol === "file:"){ dashState = dashLive ? "ok" : "empty"; renderDashboard(); return; }  /* file:// 跳过，避免 CORS 报错 */
+  if(location.protocol === "file:"){ dashState = dashLive ? "ok" : "empty"; renderDashViews(); return; }  /* file:// 跳过，避免 CORS 报错 */
   dashState = dashLive ? "ok" : "loading";
-  renderDashboard();
+  renderDashViews();
   fetch(DASH_API, {cache:"no-store"}).then(function(r){
     if(!r.ok) throw new Error("HTTP " + r.status);
     return r.json();
   }).then(function(o){
-    if(!applyDashData(o)){ dashState = dashLive ? "ok" : "empty"; renderDashboard(); }
+    if(!applyDashData(o)){ dashState = dashLive ? "ok" : "empty"; renderDashViews(); }
   }).catch(function(){
     dashState = dashLive ? "ok" : "error";   /* 失败：保留缓存，无缓存则显示失败可重试 */
-    renderDashboard();
+    renderDashViews();
   });
 }
 
@@ -782,60 +785,34 @@ function pctClass(s){
   return v > 0 ? "up" : (v < 0 ? "down" : "");
 }
 
-/* ============ 市场热度温度计 ============ */
-/* 数据源：data/heat.json（Actions 定时抓取）；失败时仅显示待配置，不编造数值。
-   温度 = 信号分 SIGNALSCORE × 10；量纲与截图一致：<20°C过冷，>80°C过热。 */
-var HEAT_API = "data/heat.json";
-var HEAT_CACHE_KEY = "heat_live_cache";
-var heatLive = null;              /* {ok,ts,source,data:{nasdaq,sp}} */
-var heatKey = "nasdaq";           /* 跟随首页统一 Tab：nasdaq / sp */
+/* ============ 市场温度（复用智能定投综合评分） ============ */
+/* 温度值 = 智能定投综合评分 composite 取整数；档位沿用定投六档语义。
+   数据源与智能定投同源（data/dashboard.json），不再单独抓取 heat.json，
+   两板块始终一致。分越高越恐慌越低估（越该买），分越低越过热（越该卖）。 */
 var quotaKey = "nasdaq";          /* 跟随首页统一 Tab：nasdaq / sp */
 
-function loadHeatCache(){
-  try{
-    var o = JSON.parse(localStorage.getItem(HEAT_CACHE_KEY));
-    if(o && o.ok && o.data && o.data.nasdaq && o.data.sp) return o;
-  }catch(e){}
-  return null;
+/* 温度档位：与智能定投 DASH_BANDS 同源同语义，沿温度轴 0→100 从低到高排列。
+   注意方向：分越高越恐慌越低估（越该买），分越低越过热（越该卖）。 */
+var HEAT_SEGS = [
+  {lo:0,  hi:20,  name:"过热止盈区", color:"#3E6FB0", advice:"估值过热，分批止盈兑现、暂停新增"},
+  {lo:20, hi:35,  name:"谨慎减仓区", color:"#5C7C93", advice:"情绪偏热，减少定投、保留弹药"},
+  {lo:35, hi:50,  name:"中性均衡区", color:"#C8A45C", advice:"情绪中性，按基准定投、均衡配置"},
+  {lo:50, hi:65,  name:"积极加仓区", color:"#D9A54C", advice:"情绪偏冷，积极定投、适度加码"},
+  {lo:65, hi:80,  name:"恐慌加仓区", color:"#D98A5A", advice:"市场恐慌，加大定投倍数、分批加仓"},
+  {lo:80, hi:101, name:"恐慌重仓区", color:"#D4553F", advice:"极度恐慌低估，坚持低多、加倍买入积累廉价筹码"}
+];
+function heatSegOf(score){
+  if(score == null) return null;
+  for(var i=0;i<HEAT_SEGS.length;i++) if(score >= HEAT_SEGS[i].lo && score < HEAT_SEGS[i].hi) return HEAT_SEGS[i];
+  return HEAT_SEGS[HEAT_SEGS.length - 1];
 }
-function applyHeatData(o){
-  if(!o || !o.ok || !o.data || !o.data.nasdaq || !o.data.sp) return false;
-  heatLive = o;
-  heatState = "ok";
-  try{ localStorage.setItem(HEAT_CACHE_KEY, JSON.stringify(o)); }catch(e){}
-  renderHeat();
-  return true;
-}
-function fetchHeatLive(){
-  var isFile = (location.protocol === "file:");
-  if(isFile){ heatState = heatLive ? "ok" : "empty"; renderHeat(); return; }  /* file:// 下跳过，避免本地文件 fetch 报错 */
-  heatState = heatLive ? "ok" : "loading";
-  renderHeat();
-  fetch(HEAT_API, {cache:"no-store"}).then(function(r){
-    if(!r.ok) throw new Error("HTTP " + r.status);
-    return r.json();
-  }).then(function(o){
-    if(!applyHeatData(o)){ heatState = heatLive ? "ok" : "empty"; renderHeat(); }
-  }).catch(function(){
-    heatState = heatLive ? "ok" : "error";   /* 失败：保留缓存，无缓存则显示失败可重试 */
-    renderHeat();
-  });
-}
+function heatBandName(score){ var s = heatSegOf(score); return s ? s.name : ""; }
+function heatAdvice(score){ var s = heatSegOf(score); return s ? s.advice : ""; }
 
-/* 温度 → 档位名（冰点 / 偏冷 / 常态 / 偏热 / 过热） */
-function heatBandName(temp){
-  if(temp < 20) return "冰点";
-  if(temp < 40) return "偏冷";
-  if(temp < 60) return "常态";
-  if(temp < 80) return "偏热";
-  return "过热";
-}
-
-/* 半圆仪表盘 SVG：0→100 映射 180°→0°，五档弧 + 指针 + 当前温度
+/* 半圆仪表盘 SVG：0→100 映射 180°→0°，六档弧 + 指针 + 当前评分（整数）
    弧段等宽留缝、非当前档压暗；档位名贴弧外侧，当前档高亮；两端补 0/100 刻度 */
-function heatGaugeSVG(d){
-  var temp = d.temp;
-  var cx = 175, cy = 140, R = 112, w = 10, seg = 5, gap = 1.6;
+function heatGaugeSVG(score){
+  var cx = 175, cy = 140, R = 112, w = 10, gap = 1.2;
   function pt(t, r){
     var ang = Math.PI - (t / 100) * Math.PI;   /* 0→π(左), 100→0(右) */
     return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
@@ -846,81 +823,69 @@ function heatGaugeSVG(d){
     return "M " + a[0].toFixed(2) + " " + a[1].toFixed(2) +
            " A " + r + " " + r + " 0 " + large + " 1 " + b[0].toFixed(2) + " " + b[1].toFixed(2);
   }
-  /* 分档色仅用于档位语义：冷→中性→热，与品牌色分离 */
-  var segs = [[0,20,"冰点","#5C7C93"],[20,40,"偏冷","#6B8FA8"],[40,60,"常态","#C8A45C"],
-              [60,80,"偏热","#E08A4F"],[80,100,"过热","#F5455C"]];
-  /* 当前档由温度直接判定，不依赖服务端下发的颜色字符串 */
-  var act = Math.max(0, Math.min(4, Math.floor(temp / 20)));
-  var color = segs[act][3];
-  var svg = '<svg viewBox="0 0 350 178" role="img" aria-label="市场温度 ' + temp + ' 度 ' + heatBandName(temp) + '">';
-  /* 五档弧：段间留缝，非当前档压暗 */
-  for(var i=0;i<segs.length;i++){
-    svg += '<path d="' + arc(segs[i][0] + gap, segs[i][1] - gap, R) + '" fill="none" stroke="' + segs[i][3] +
+  var cur = heatSegOf(score);
+  var act = cur ? HEAT_SEGS.indexOf(cur) : -1;
+  var svg = '<svg viewBox="0 0 350 178" role="img" aria-label="市场温度 ' + score + ' 分 ' + heatBandName(score) + '">';
+  /* 六档弧：段间留缝，非当前档压暗 */
+  for(var i=0;i<HEAT_SEGS.length;i++){
+    var lo = Math.max(0, HEAT_SEGS[i].lo), hi = Math.min(100, HEAT_SEGS[i].hi);
+    svg += '<path d="' + arc(lo + gap, hi - gap, R) + '" fill="none" stroke="' + HEAT_SEGS[i].color +
            '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (i===act ? "1" : ".35") + '"/>';
   }
   /* 档位名：贴弧外侧，按左右方位决定对齐方式，当前档高亮 */
-  for(var b=0;b<segs.length;b++){
-    var mid = (segs[b][0] + segs[b][1]) / 2;
+  for(var b=0;b<HEAT_SEGS.length;b++){
+    var lo2 = Math.max(0, HEAT_SEGS[b].lo), hi2 = Math.min(100, HEAT_SEGS[b].hi);
+    var mid = (lo2 + hi2) / 2;
     var ang = Math.PI - (mid / 100) * Math.PI;
     var c = Math.cos(ang), sn = Math.sin(ang);
     var lx = cx + (R + 16) * c, ly = cy - (R + 16) * sn;
     var anchor = c > 0.35 ? "start" : (c < -0.35 ? "end" : "middle");
     svg += '<text class="g-band' + (b===act ? ' on' : '') + '" x="' + lx.toFixed(1) + '" y="' + (ly+4).toFixed(1) +
-           '" text-anchor="' + anchor + '">' + segs[b][2] + '</text>';
+           '" text-anchor="' + anchor + '">' + HEAT_SEGS[b].name + '</text>';
   }
   /* 两端刻度 */
   svg += '<text class="g-scale" x="' + (cx - R) + '" y="' + (cy + 16) + '" text-anchor="middle">0</text>';
   svg += '<text class="g-scale" x="' + (cx + R) + '" y="' + (cy + 16) + '" text-anchor="middle">100</text>';
-  /* 指针：自圆心指向当前温度，纸白细线 */
-  var np = pt(temp, R - 16);
+  /* 指针：自圆心指向当前评分，纸白细线 */
+  var np = pt(Math.max(0, Math.min(100, score)), R - 16);
   svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + np[0].toFixed(2) + '" y2="' + np[1].toFixed(2) +
          '" stroke="var(--g-12)" stroke-width="2" stroke-linecap="round"/>';
   svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="var(--g-12)"/>';
   /* 中心数值：全屏唯一 40px 主焦点 */
-  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy - 30) + '" text-anchor="middle">' + temp + '</text>';
+  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy - 30) + '" text-anchor="middle">' + score + '</text>';
   svg += '</svg>';
   return svg;
 }
 
-/* 档位解读：统一句式「热度 N 处于 X 区间，……」 */
-function heatAdvice(temp){
-  if(temp >= 80) return "接近追高风险区，建议暂停新增、分批兑现";
-  if(temp >= 60) return "接近追高风险区，注意控制新增节奏";
-  if(temp >= 40) return "情绪中性，按计划定投、均衡配置";
-  if(temp >= 20) return "估值偏低，可维持定投节奏、择机加仓";
-  return "估值处于低位，适合坚持定投、分批布局";
-}
-
-/* 数据块四态：loading（骨架）/ empty（待连接）/ error（失败可重试）/ ok */
-var heatState = "loading", dashState = "loading";
-
 function renderHeat(){
   var el = document.getElementById("heatBlock");
   if(!el) return;
-  var d = (heatLive && heatLive.data && heatLive.data[heatKey]) || null;
+  /* 与智能定投同源：取当前指数综合评分，四舍五入为整数温度 */
+  var d = (dashLive && dashLive.data && dashLive.data[dashKey]) || null;
+  var score = (d && d.composite != null) ? Math.round(d.composite) : null;
   var head = '<div class="heat-card"><div class="heat-hd"><span class="t">市场温度</span>' +
-             '<span class="heat-date num">' + (d ? esc(d.date) : "") + '</span></div>';
-  if(!d){
+             '<span class="heat-date num">' + (d ? esc(d.date || "") : "") + '</span></div>';
+  if(score == null){
     var todo = '<div class="heat-todo">';
-    if(heatState === "loading") todo += '<div class="skel" style="width:58%"></div><div class="skel" style="width:84%"></div>';
-    todo += '<div style="margin-top:' + (heatState === "loading" ? "8px" : "0") + '">' +
-            (heatState === "error" ? "温度数据获取失败 · 待连接数据源" : "温度数据待连接 · 连接数据源后自动显示") + '</div>';
-    if(heatState === "error") todo += '<button class="retry" type="button" data-retry="heat">重试</button>';
+    if(dashState === "loading") todo += '<div class="skel" style="width:58%"></div><div class="skel" style="width:84%"></div>';
+    todo += '<div style="margin-top:' + (dashState === "loading" ? "8px" : "0") + '">' +
+            (dashState === "error" ? "温度数据获取失败 · 待连接数据源" : "温度数据待连接 · 连接数据源后自动显示") + '</div>';
+    if(dashState === "error") todo += '<button class="retry" type="button" data-retry="dash">重试</button>';
     todo += '</div>';
     el.innerHTML = head + todo + '</div>';
     return;
   }
   var html = head;
-  html += '<div class="heat-gauge">' + heatGaugeSVG(d) + '</div>';
-  html += '<p class="heat-advice">解读：热度 ' + d.temp + ' 处于<b>' + heatBandName(d.temp) +
-          '</b>区间，' + esc(heatAdvice(d.temp)) + '。</p>';
+  html += '<div class="heat-gauge">' + heatGaugeSVG(score) + '</div>';
+  html += '<p class="heat-advice">解读：温度 ' + score + ' 处于<b>' + heatBandName(score) +
+          '</b>，' + esc(heatAdvice(score)) + '。</p>';
   html += '</div>';
   el.innerHTML = html;
 }
-/* 温度计跟随首页统一指数 Tab（不再独立切换） */
+/* 温度计跟随首页统一指数 Tab（不再独立切换）；重试复用仪表盘数据拉取 */
 document.getElementById("heatBlock").addEventListener("click", function(e){
   var r = e.target.closest ? e.target.closest("[data-retry]") : null;
-  if(r) fetchHeatLive();
+  if(r) fetchDashLive();
 });
 
 function cellHTML(val, note){
@@ -1222,7 +1187,7 @@ var idxCur = 0;
 function setIdx(i){
   idxCur = (i + 2) % 2;
   var key = idxCur === 0 ? "nasdaq" : "sp";
-  heatKey = key; quotaKey = key; dashKey = key;
+  quotaKey = key; dashKey = key;
   var bs = document.querySelectorAll("#idxSeg button");
   for(var k=0;k<bs.length;k++){
     var on = bs[k].getAttribute("data-idx") === key;
@@ -1882,8 +1847,7 @@ function tick(){
     lastDay = d;
     renderHome(); renderCheck();
     dailyPick(); renderCards();
-    fetchHeatLive();      /* 跨天重新拉取市场热度 */
-    fetchDashLive();      /* 跨天重新拉取五维仪表盘数据 */
+    fetchDashLive();      /* 跨天重新拉取仪表盘数据（温度同源，随之刷新） */
   }
 }
 setInterval(tick, 60000);
@@ -1897,14 +1861,10 @@ renderCards();
 renderCheck();
 runA();
 runB();
-var _heatInit = loadHeatCache();       /* 热度：先读缓存即时渲染，再异步刷新 */
-if(_heatInit){ heatLive = _heatInit; }
-renderHeat();
-fetchHeatLive();                       /* 异步拉取市场热度；失败时保留缓存/待配置 */
 var _dashInit = loadDashCache();       /* 仪表盘：先读缓存即时渲染，再异步刷新 */
 if(_dashInit){ dashLive = _dashInit; }
-renderDashboard();
-fetchDashLive();        /* 异步拉取五维仪表盘数据；失败时保留缓存/待连接 */
+renderDashViews();      /* 温度 + 仪表盘同源渲染 */
+fetchDashLive();        /* 异步拉取仪表盘数据（温度随之刷新）；失败时保留缓存/待连接 */
 </script>
 </body>
 </html>

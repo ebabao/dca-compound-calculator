@@ -182,17 +182,15 @@ setGroup('基础');
 /* ============ 温度计（渲染/档位文字/独立Tab/精简/降级） ============ */
 setGroup('温度计');
 {
-  // file:// 下不自动 fetch，注入 fixture 后渲染
+  // 温度改为复用智能定投综合评分（同源 dashboard.json）；file:// 下注入 fixture 后渲染
   const HEAT_FIX = {
-    ok: true, ts: '2026-12-17T00:00:00Z', source: 'test',
+    ok: true, ts: '2026-12-18T00:00:00Z', source: 'test',
     data: {
-      nasdaq: {key:'nasdaq',name:'纳斯达克100',indexCode:'IXIC',temp:90,score:9,date:'2026-12-16',
-        level:'乐观',color:'#D4553F',note:'市场热度过热，情绪高涨，关注热度状态异动。'},
-      sp: {key:'sp',name:'标普500',indexCode:'SPX',temp:55,score:5.5,date:'2026-12-16',
-        level:'中性',color:'#C8A45C',note:'市场热度中性，情绪平稳。'},
+      nasdaq: {composite:90, date:'2026-12-16'},   // 90 → 恐慌重仓区
+      sp: {composite:55, date:'2026-12-16'}         // 55 → 积极加仓区
     }
   };
-  await page.evaluate((o) => { window.heatLive = o; window.setIdx(0); }, HEAT_FIX);
+  await page.evaluate((o) => { window.dashLive = o; window.setIdx(0); }, HEAT_FIX);
   await page.waitForTimeout(120);
   const naTemp = (await page.locator('#heatBlock .g-temp').textContent()).trim();
   const bands = await page.locator('#heatBlock .g-band').allTextContents();
@@ -200,10 +198,11 @@ setGroup('温度计');
   const scales = await page.locator('#heatBlock .g-scale').allTextContents();
   const advice = (await page.locator('#heatBlock .heat-advice').textContent()).trim();
   const title = (await page.locator('#heatBlock .heat-hd .t').textContent()).trim();
+  const wantBands = '过热止盈区|谨慎减仓区|中性均衡区|积极加仓区|恐慌加仓区|恐慌重仓区';
   const passRender = naTemp === '90' &&
-    bands.join('|') === '冰点|偏冷|常态|偏热|过热' && onBand === '过热' &&
+    bands.join('|') === wantBands && onBand === '恐慌重仓区' &&
     scales.join('|') === '0|100' && /市场温度/.test(title) && !/温度计/.test(title);
-  ok('T-H1', '温度计渲染：温度/五档标签/当前档高亮/0-100刻度/标题', passRender,
+  ok('T-H1', '温度计渲染：综合评分整数/定投六档标签/当前档高亮/0-100刻度/标题', passRender,
     `温度=${naTemp} 档位标签=${bands.join('/')} 当前档=${onBand} 刻度=${scales.join('/')} 标题="${title}"`);
 
   // 日期：卡片右上角显示数据日期，不编造
@@ -211,16 +210,16 @@ setGroup('温度计');
   const passUpd = dueText === '2026-12-16' && !/NaN|undefined|Invalid/.test(dueText);
   ok('T-H1b', '温度计日期：显示数据日期、不编造', passUpd, `日期="${dueText}"`);
 
-  // 解读：统一句式「热度 N 处于 X 区间，……」，无旧解读残留
-  const passRead = /解读：热度 90 处于过热区间/.test(advice) &&
-    !/异动|反转|温度值/.test(advice) && await page.locator('#heatBlock .heat-read, #heatBlock .heat-rules').count() === 0;
-  ok('T-H2', '档位解读：统一句式+当前档名+无旧解读残留', passRead, `解读="${advice}"`);
+  // 解读：统一句式「温度 N 处于 X，……」+ 定投纪律文案，无旧解读残留
+  const passRead = /解读：温度 90 处于恐慌重仓区/.test(advice) && /加倍买入|低多/.test(advice) &&
+    !/异动|反转|温度值|过热区间/.test(advice) && await page.locator('#heatBlock .heat-read, #heatBlock .heat-rules').count() === 0;
+  ok('T-H2', '档位解读：统一句式+定投档位名+定投纪律文案、无旧解读残留', passRead, `解读="${advice}"`);
 
   // 精简：无历史曲线/统计/最近异动
   const chartN = await page.locator('#heatBlock .heat-chart, #heatBlock .heat-stat, #heatBlock .heat-ev, #heatBlock .heat-legend').count();
   ok('T-H3', '精简板块：无历史曲线/统计/最近异动/图例', chartN === 0, `残留板块数=${chartN}`);
 
-  // 统一 Tab：切标普后温度计同步为 55 / 常态
+  // 统一 Tab：切标普后温度计同步为 55 / 积极加仓区
   await page.click('#idxSeg button[data-idx="sp"]');
   await page.waitForTimeout(180);
   const spTemp = (await page.locator('#heatBlock .g-temp').textContent()).trim();
@@ -228,21 +227,21 @@ setGroup('温度计');
   const spAdvice = (await page.locator('#heatBlock .heat-advice').textContent()).trim();
   const idxOn = await page.locator('#idxSeg button.on').getAttribute('data-idx');
   const oldTabs = await page.locator('#heatBlock [data-heat]').count();
-  ok('T-H4', '统一Tab：温度计随指数切换、旧独立Tab已移除',
-    spTemp === '55' && spBand === '常态' && idxOn === 'sp' && oldTabs === 0 &&
-    /常态/.test(spAdvice) && !/过热/.test(spAdvice),
+  ok('T-H4', '统一Tab：温度计随指数切换（综合评分同源）、旧独立Tab已移除',
+    spTemp === '55' && spBand === '积极加仓区' && idxOn === 'sp' && oldTabs === 0 &&
+    /积极加仓区/.test(spAdvice) && !/恐慌重仓/.test(spAdvice),
     `标普温度=${spTemp} 当前档=${spBand} 解读="${spAdvice}" 选中=${idxOn} 旧独立Tab=${oldTabs}`);
   await page.click('#idxSeg button[data-idx="nasdaq"]');
   await page.waitForTimeout(180);
 
-  // 降级：清空数据显示待配置，不编造
-  await page.evaluate(() => { window.heatLive = null; window.renderHeat(); });
+  // 降级：清空数据显示待配置，不编造（温度与仪表盘同源，dashLive 为空即降级）
+  await page.evaluate(() => { window.dashLive = null; window.dashState = 'empty'; window.renderHeat(); });
   await page.waitForTimeout(80);
   const todo = await page.locator('#heatBlock .heat-todo').count();
   const todoTxt = todo ? await page.locator('#heatBlock .heat-todo').innerText() : '';
   ok('T-H5', '温度计降级：无数据显示待配置、不编造', todo === 1 && /待连接|待配置/.test(todoTxt), todoTxt);
   // 恢复
-  await page.evaluate((o) => { window.heatLive = o; window.renderHeat(); }, HEAT_FIX);
+  await page.evaluate((o) => { window.dashLive = o; window.dashState = 'ok'; window.renderHeat(); }, HEAT_FIX);
 }
 
 /* ============ 五维情绪仪表盘 T-D 系列 ============ */
