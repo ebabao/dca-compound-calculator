@@ -120,13 +120,12 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .heat-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3)}
 .heat-hd .t{font-size:var(--fs-16);font-weight:500}
 .heat-date{font-size:var(--fs-12);color:var(--g-8);white-space:nowrap}
-.heat-gauge{position:relative;margin:var(--sp-2) auto 0;max-width:350px}
+.heat-gauge{position:relative;margin:var(--sp-2) auto 0;max-width:400px}
 .heat-gauge svg{display:block;width:100%;height:auto;overflow:visible}
-.heat-gauge .g-temp{font-family:var(--sans);font-size:var(--fs-40);font-weight:600;fill:var(--g-12)}
-.heat-gauge .g-unit{font-family:var(--sans);font-size:var(--fs-11);font-weight:500;letter-spacing:.02em}
+.heat-gauge .g-temp{font-family:var(--sans);font-size:52px;font-weight:600;fill:var(--g-12);letter-spacing:-.02em}
 .heat-gauge .g-scale{font-family:var(--sans);font-size:var(--fs-11);fill:var(--g-8)}
 .heat-gauge .g-band{font-family:var(--sans);font-size:var(--fs-11);font-weight:400;fill:var(--g-8)}
-.heat-gauge .g-band.on{font-weight:600;fill:var(--g-12)}
+.heat-gauge .g-band.on{font-weight:600}
 .heat-advice{margin-top:var(--sp-3);padding-left:var(--sp-3);border-left:3px solid var(--up);
   font-size:var(--fs-12);line-height:1.5;color:var(--g-9);text-align:left}
 .heat-advice b{color:var(--g-12);font-weight:500}
@@ -796,10 +795,10 @@ var quotaKey = "nasdaq";          /* 跟随首页统一 Tab：nasdaq / sp */
    注意方向：分越高越恐慌越低估（越该买），分越低越过热（越该卖）。
    文案走「简洁克制」：一句话讲清该买/该卖/该等。 */
 var HEAT_SEGS = [
-  {lo:0,  hi:2,      name:"过热止盈区", color:"#3E6FB0", advice:"估值偏热，分批止盈、暂停新增"},
-  {lo:2,  hi:4,      name:"谨慎减仓区", color:"#5C7C93", advice:"情绪偏热，减投留弹"},
+  {lo:0,  hi:2,      name:"过热止盈区", color:"#4A6FA5", advice:"估值偏热，分批止盈、暂停新增"},
+  {lo:2,  hi:4,      name:"谨慎减仓区", color:"#5B8FA8", advice:"情绪偏热，减投留弹"},
   {lo:4,  hi:6,      name:"中性均衡区", color:"#C8A45C", advice:"情绪中性，按基准定投"},
-  {lo:6,  hi:8,      name:"积极加仓区", color:"#D9A54C", advice:"情绪偏冷，适度加码"},
+  {lo:6,  hi:8,      name:"积极加仓区", color:"#D98B4A", advice:"情绪偏冷，适度加码"},
   {lo:8,  hi:10.001, name:"恐慌重仓区", color:"#D4553F", advice:"极度恐慌，加倍买入、积累筹码"}
 ];
 function heatSegOf(score){
@@ -810,10 +809,11 @@ function heatSegOf(score){
 function heatBandName(score){ var s = heatSegOf(score); return s ? s.name : ""; }
 function heatAdvice(score){ var s = heatSegOf(score); return s ? s.advice : ""; }
 
-/* 半圆仪表盘 SVG：0→10 映射 180°→0°，五档弧 + 指针 + 当前评分（整数）
-   底轨 + 圆角弧段 + 当前档发光 + 内圈刻度点 + 档位色指针；档位名贴弧外侧，当前档高亮 */
+/* 半圆仪表盘 SVG：0→10 映射 180°→0°，五档粗弧纯色分段 + 弧上骑点 + 内缘短指针。
+   结构上根除「指针挡数字」：指针只停留在弧的内缘（不进入圆心区域），
+   中心区完整留给大号数字与单位。渲染顺序：弧 → 分界刻度 → 档位名 → 刻度值 → 骑点指针 → 数字。 */
 function heatGaugeSVG(score){
-  var cx = 175, cy = 138, R = 112, w = 9, gap = 0.22;
+  var cx = 200, cy = 152, R = 112, w = 12, gap = 0.14;
   function pt(t, r){
     var ang = Math.PI - (t / 10) * Math.PI;   /* 0→π(左), 10→0(右) */
     return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
@@ -827,34 +827,18 @@ function heatGaugeSVG(score){
   var cur = heatSegOf(score);
   var act = cur ? HEAT_SEGS.indexOf(cur) : -1;
   var cc = cur ? cur.color : "#C8A45C";
-  var svg = '<svg viewBox="0 0 350 178" role="img" aria-label="市场温度 ' + score + ' 分 ' + heatBandName(score) + '">';
-  /* 渐变定义：当前档弧从深到亮，营造质感 */
-  svg += '<defs>';
-  for(var g=0;g<HEAT_SEGS.length;g++){
-    svg += '<linearGradient id="hg' + g + '" x1="0" y1="0" x2="0" y2="1">' +
-           '<stop offset="0%" stop-color="' + HEAT_SEGS[g].color + '" stop-opacity=".55"/>' +
-           '<stop offset="100%" stop-color="' + HEAT_SEGS[g].color + '" stop-opacity="1"/></linearGradient>';
-  }
-  svg += '<filter id="hglow" x="-50%" y="-50%" width="200%" height="200%">' +
-         '<feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
-  svg += '</defs>';
-  /* 底轨：暗色整弧，给分档弧一个沉稳的底座 */
-  svg += '<path d="' + arc(0.2, 9.8, R) + '" fill="none" stroke="var(--g-4)" stroke-width="' + (w + 4) + '" stroke-linecap="round"/>';
-  /* 五档弧：圆角端点、段间留缝；当前档渐变+发光，其余压暗 */
+  var svg = '<svg viewBox="0 0 400 182" role="img" aria-label="市场温度 ' + score + ' 分 ' + heatBandName(score) + '">';
+  /* 五档粗弧：纯色实心，段间径向留缝；当前档全亮，其余压暗 */
   for(var i=0;i<HEAT_SEGS.length;i++){
     var lo = Math.max(0, HEAT_SEGS[i].lo), hi = Math.min(10, HEAT_SEGS[i].hi);
-    if(i===act){
-      svg += '<path d="' + arc(lo + gap, hi - gap, R) + '" fill="none" stroke="' + HEAT_SEGS[i].color +
-             '" stroke-width="' + w + '" stroke-linecap="round" opacity=".9" filter="url(#hglow)"/>';
-    }
-    svg += '<path d="' + arc(lo + gap, hi - gap, R) + '" fill="none" stroke="url(#hg' + i + ')"' +
-           '" stroke-width="' + w + '" stroke-linecap="round" opacity="' + (i===act ? "1" : ".4") + '"/>';
+    svg += '<path d="' + arc(lo + gap, hi - gap, R) + '" fill="none" stroke="' + HEAT_SEGS[i].color +
+           '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (i===act ? "1" : ".4") + '"/>';
   }
-  /* 内圈刻度点：0~10 共 11 点，当前值左侧（含）点亮为档位色 */
-  for(var k=0;k<=10;k++){
-    var kp = pt(k, R - 20);
-    svg += '<circle cx="' + kp[0].toFixed(2) + '" cy="' + kp[1].toFixed(2) + '" r="1.4" fill="' +
-           (k <= score ? cc : "var(--g-6)") + '" opacity="' + (k <= score ? ".85" : ".6") + '"/>';
+  /* 档位分界刻度：弧内缘向内的短刻度，辅助读数 */
+  for(var k=1;k<5;k++){
+    var t0 = pt(k * 2, R - w/2 - 3), t1 = pt(k * 2, R - w/2 - 11);
+    svg += '<line x1="' + t0[0].toFixed(2) + '" y1="' + t0[1].toFixed(2) + '" x2="' + t1[0].toFixed(2) + '" y2="' + t1[1].toFixed(2) +
+           '" stroke="var(--g-6)" stroke-width="1.2" stroke-linecap="round"/>';
   }
   /* 档位名：贴弧外侧，按左右方位决定对齐方式，当前档高亮 */
   for(var b=0;b<HEAT_SEGS.length;b++){
@@ -862,25 +846,24 @@ function heatGaugeSVG(score){
     var mid = (lo2 + hi2) / 2;
     var ang = Math.PI - (mid / 10) * Math.PI;
     var c = Math.cos(ang), sn = Math.sin(ang);
-    var lx = cx + (R + 16) * c, ly = cy - (R + 16) * sn;
+    var lx = cx + (R + 19) * c, ly = cy - (R + 19) * sn;
     var anchor = c > 0.35 ? "start" : (c < -0.35 ? "end" : "middle");
     svg += '<text class="g-band' + (b===act ? ' on' : '') + '" x="' + lx.toFixed(1) + '" y="' + (ly+4).toFixed(1) +
-           '" text-anchor="' + anchor + '">' + HEAT_SEGS[b].name + '</text>';
+           '" text-anchor="' + anchor + '"' + (b===act ? ' style="fill:' + cc + '"' : '') + '>' + HEAT_SEGS[b].name + '</text>';
   }
-  /* 两端刻度 */
-  svg += '<text class="g-scale" x="' + (cx - R) + '" y="' + (cy + 16) + '" text-anchor="middle">0</text>';
-  svg += '<text class="g-scale" x="' + (cx + R) + '" y="' + (cy + 16) + '" text-anchor="middle">10</text>';
-  /* 指针：档位色，带柔和发光；针尖指向当前评分 */
-  var np = pt(Math.max(0, Math.min(10, score)), R - 14);
-  svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + np[0].toFixed(2) + '" y2="' + np[1].toFixed(2) +
-         '" stroke="' + cc + '" stroke-width="2.5" stroke-linecap="round" filter="url(#hglow)"/>';
-  /* 圆心：外圈暗底 + 内圈档位色实点 */
-  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="var(--g-2)" stroke="var(--g-6)" stroke-width="1"/>';
-  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3.2" fill="' + cc + '"/>';
-  /* 中心数值：暗底衬垫保证任意指针角度下都清晰，档位色 /10 单位 */
-  svg += '<circle cx="' + cx + '" cy="' + (cy - 22) + '" r="26" fill="var(--g-2)" opacity=".78"/>';
-  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy - 28) + '" text-anchor="middle">' + score + '</text>';
-  svg += '<text class="g-unit" x="' + cx + '" y="' + (cy - 10) + '" text-anchor="middle" fill="' + cc + '">/ 10 分</text>';
+  /* 两端刻度值 */
+  svg += '<text class="g-scale" x="' + (cx - R) + '" y="' + (cy + 19) + '" text-anchor="middle">0</text>';
+  svg += '<text class="g-scale" x="' + (cx + R) + '" y="' + (cy + 19) + '" text-anchor="middle">10</text>';
+  /* 指针：内缘短针（不进入圆心区）+ 弧上骑点（白色圆环骑在弧上） */
+  var sv = Math.max(0, Math.min(10, score));
+  var n0 = pt(sv, R - w/2 - 5), n1 = pt(sv, R - w/2 - 23);
+  svg += '<line x1="' + n0[0].toFixed(2) + '" y1="' + n0[1].toFixed(2) + '" x2="' + n1[0].toFixed(2) + '" y2="' + n1[1].toFixed(2) +
+         '" stroke="var(--g-12)" stroke-width="2.6" stroke-linecap="round"/>';
+  var rp = pt(sv, R);
+  svg += '<circle cx="' + rp[0].toFixed(2) + '" cy="' + rp[1].toFixed(2) + '" r="8.5" fill="var(--g-2)"/>';
+  svg += '<circle cx="' + rp[0].toFixed(2) + '" cy="' + rp[1].toFixed(2) + '" r="5.6" fill="var(--g-12)"/>';
+  /* 中心区：大号数字独占（无任何指针经过） */
+  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy - 36) + '" text-anchor="middle">' + score + '</text>';
   svg += '</svg>';
   return svg;
 }
