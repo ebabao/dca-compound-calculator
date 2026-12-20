@@ -32,6 +32,7 @@
 
 import json
 import math
+import os
 import re
 import time
 from datetime import datetime, timezone, timedelta
@@ -230,8 +231,17 @@ IDX_META = {
     "sp":     {"name": "标普500",     "ticker": "VOO / SPX",  "mbIndex": "$$S5TH"},
 }
 FGI_URL = "https://production.dataviz.cnn.io/index/fearandgreed/graphdata"
-FINVIZ_UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"}
+# Finviz 反爬较严：多 UA 轮换 + 重试 + 落盘缓存兜底（见 fetch_breadth）
+FINVIZ_UAS = [
+    {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"},
+    {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0 Safari/537.36"},
+    {"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"},
+]
+FINVIZ_UA = FINVIZ_UAS[0]                            # 兼容旧引用
 FINVIZ_SCREENER = "https://finviz.com/screener.ashx?v=111&f={f}"
+# 市场宽度落盘缓存：GitHub Actions 每次全新环境，进程内缓存无效，必须落盘跨运行复用
+BREADTH_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "breadth_cache.json")
+BREADTH_CACHE_MAX_AGE_DAYS = 7                       # 缓存超过 7 天视为失效，宁剔除不用陈旧值
 
 # 五因子基准权重（复刻参考图，合计 100%）
 W_FIVE = {"f1": 0.35, "f2": 0.20, "f3": 0.15, "f4": 0.15, "f5": 0.15}
@@ -423,23 +433,74 @@ def fetch_fgi():
     return _fgi_cache["value"]
 
 
+def _load_breadth_cache():
+    """读取落盘缓存；超过 MAX_AGE_DAYS 视为失效返回 None。绝不编造，只认真实抓过的值。"""
+    try:
+        with open(BREADTH_CACHE, encoding="utf-8") as f:
+            c = json.load(f)
+        vals = {k: c.get(k) for k in ("nasdaq", "sp")}
+        if not all(isinstance(v, (int, float)) for v in vals.values()):
+            return None
+        ts = datetime.fromisoformat(c["ts"])
+        if datetime.now(timezone.utc) - ts > timedelta(days=BREADTH_CACHE_MAX_AGE_DAYS):
+            return None
+        vals.update(date=c.get("date", ""), ts=c.get("ts", ""), cached=True)
+        return vals
+    except Exception:
+        return None
+
+
+def _save_breadth_cache(vals):
+    """抓取成功后原子写入落盘缓存，供后续 Actions 失败时兜底。"""
+    try:
+        os.makedirs(os.path.dirname(BREADTH_CACHE), exist_ok=True)
+        payload = {
+            "nasdaq": vals["nasdaq"], "sp": vals["sp"],
+            "date": vals["date"], "ts": datetime.now(timezone.utc).isoformat(),
+        }
+        tmp = BREADTH_CACHE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, indent=2)
+        os.replace(tmp, BREADTH_CACHE)
+    except Exception:
+        pass
+
+
 def fetch_breadth():
-    """Finviz 真实 %above 200DMA 市场宽度。返回 {nasdaq, sp}，失败返回 None，绝不编造。"""
-    def cnt(f):
-        r = requests.get(FINVIZ_SCREENER.format(f=f), headers=FINVIZ_UA, timeout=12)
+    """Finviz 真实 %above 200DMA 市场宽度。
+
+    健壮性：每个 UA 轮换重试，任一指数抓取失败即整体回退落盘缓存（真实历史值，
+    带 date/cached 标记，绝不编造）；缓存超过 7 天或不可用才返回 None（剔除）。
+    返回 {nasdaq, sp, date, cached} 或 None。
+    """
+    def cnt(f, ua, timeout):
+        r = requests.get(FINVIZ_SCREENER.format(f=f), headers=ua, timeout=timeout)
         r.raise_for_status()
         m = re.search(r"#1 / ([0-9,]+) Total", r.text)
         return int(m.group(1).replace(",", "")) if m else None
+
     out = {}
-    try:
-        for key, idx in (("nasdaq", "idx_ndx"), ("sp", "idx_sp500")):
-            tot = cnt(idx)
-            above = cnt(idx + ",ta_sma200_pa")
-            if tot and above is not None and above <= tot:
-                out[key] = round(above / tot * 100, 2)
-    except Exception:
-        pass
-    return out or None
+    for ua in FINVIZ_UAS:                       # 多 UA 轮换，绕过偶发反爬
+        out = {}
+        try:
+            for key, idx in (("nasdaq", "idx_ndx"), ("sp", "idx_sp500")):
+                tot = cnt(idx, ua, 12)
+                above = cnt(idx + ",ta_sma200_pa", ua, 12)
+                if tot and above is not None and above <= tot:
+                    out[key] = round(above / tot * 100, 2)
+            if len(out) == 2:                   # 两个指数都成功才算本次抓取成功
+                out["date"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                out["cached"] = False
+                _save_breadth_cache(out)
+                return out
+        except Exception:
+            pass
+        time.sleep(0.6)
+    # 本次全部失败：回退落盘缓存（真实历史值，标注 cached/date）
+    cached = _load_breadth_cache()
+    if cached:
+        return cached
+    return None
 
 
 def _series_date(raw):
@@ -486,8 +547,12 @@ def build_dashboard(prev_hist=None):
     # 辅助气泡：FGI、市场广度
     fgi = fetch_fgi()
     breadth = fetch_breadth()
+    breadth_cached = bool(breadth and breadth.get("cached"))
+    breadth_date = breadth.get("date", "") if breadth else ""
     if breadth is None:
-        sources.append("市场广度 MB 抓取失败，因子剔除并重归一化")
+        sources.append("市场广度 MB 抓取失败且无有效缓存，因子剔除并重归一化")
+    elif breadth_cached:
+        sources.append("市场广度 MB 本次抓取失败，使用 %s 缓存真实值（未编造）" % (breadth_date or "历史"))
 
     data = {}
     for key in ("nasdaq", "sp"):
@@ -554,9 +619,12 @@ def build_dashboard(prev_hist=None):
 
         # F5 市场广度（%above 200DMA）
         mbv = breadth.get(key) if breadth else None
+        mb_note = ("成分股站上200日均线比例：监控指数内部结构性强弱（指标 %s）" % im["mbIndex"]) if mbv is not None else "—"
+        if mbv is not None and breadth_cached:
+            mb_note += " · 使用 %s 缓存真实值" % (breadth_date or "历史")
         f5 = _factor(key, "f5", "MB 市场宽度", "市场广度", mbv,
                      ("%.2f%%" % mbv) if mbv is not None else "—",
-                     ("成分股站上200日均线比例：监控指数内部结构性强弱（指标 %s）" % im["mbIndex"]) if mbv is not None else "—",
+                     mb_note,
                      SCORE_ANCHORS[key]["f5"], BANDS[key]["f5"])
         if f5 is None:
             missing.append("f5")

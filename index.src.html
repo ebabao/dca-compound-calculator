@@ -123,6 +123,7 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .heat-gauge{position:relative;margin:var(--sp-2) auto 0;max-width:350px}
 .heat-gauge svg{display:block;width:100%;height:auto;overflow:visible}
 .heat-gauge .g-temp{font-family:var(--sans);font-size:var(--fs-40);font-weight:600;fill:var(--g-12)}
+.heat-gauge .g-unit{font-family:var(--sans);font-size:var(--fs-11);font-weight:500;letter-spacing:.02em}
 .heat-gauge .g-scale{font-family:var(--sans);font-size:var(--fs-11);fill:var(--g-8)}
 .heat-gauge .g-band{font-family:var(--sans);font-size:var(--fs-11);font-weight:400;fill:var(--g-8)}
 .heat-gauge .g-band.on{font-weight:600;fill:var(--g-12)}
@@ -810,9 +811,9 @@ function heatBandName(score){ var s = heatSegOf(score); return s ? s.name : ""; 
 function heatAdvice(score){ var s = heatSegOf(score); return s ? s.advice : ""; }
 
 /* 半圆仪表盘 SVG：0→10 映射 180°→0°，五档弧 + 指针 + 当前评分（整数）
-   弧段等宽留缝、非当前档压暗；档位名贴弧外侧，当前档高亮；两端补 0/10 刻度 */
+   底轨 + 圆角弧段 + 当前档发光 + 内圈刻度点 + 档位色指针；档位名贴弧外侧，当前档高亮 */
 function heatGaugeSVG(score){
-  var cx = 175, cy = 140, R = 112, w = 10, gap = 0.24;
+  var cx = 175, cy = 138, R = 112, w = 9, gap = 0.22;
   function pt(t, r){
     var ang = Math.PI - (t / 10) * Math.PI;   /* 0→π(左), 10→0(右) */
     return [cx + r * Math.cos(ang), cy - r * Math.sin(ang)];
@@ -825,12 +826,35 @@ function heatGaugeSVG(score){
   }
   var cur = heatSegOf(score);
   var act = cur ? HEAT_SEGS.indexOf(cur) : -1;
+  var cc = cur ? cur.color : "#C8A45C";
   var svg = '<svg viewBox="0 0 350 178" role="img" aria-label="市场温度 ' + score + ' 分 ' + heatBandName(score) + '">';
-  /* 五档弧：段间留缝，非当前档压暗 */
+  /* 渐变定义：当前档弧从深到亮，营造质感 */
+  svg += '<defs>';
+  for(var g=0;g<HEAT_SEGS.length;g++){
+    svg += '<linearGradient id="hg' + g + '" x1="0" y1="0" x2="0" y2="1">' +
+           '<stop offset="0%" stop-color="' + HEAT_SEGS[g].color + '" stop-opacity=".55"/>' +
+           '<stop offset="100%" stop-color="' + HEAT_SEGS[g].color + '" stop-opacity="1"/></linearGradient>';
+  }
+  svg += '<filter id="hglow" x="-50%" y="-50%" width="200%" height="200%">' +
+         '<feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>';
+  svg += '</defs>';
+  /* 底轨：暗色整弧，给分档弧一个沉稳的底座 */
+  svg += '<path d="' + arc(0.2, 9.8, R) + '" fill="none" stroke="var(--g-4)" stroke-width="' + (w + 4) + '" stroke-linecap="round"/>';
+  /* 五档弧：圆角端点、段间留缝；当前档渐变+发光，其余压暗 */
   for(var i=0;i<HEAT_SEGS.length;i++){
     var lo = Math.max(0, HEAT_SEGS[i].lo), hi = Math.min(10, HEAT_SEGS[i].hi);
-    svg += '<path d="' + arc(lo + gap, hi - gap, R) + '" fill="none" stroke="' + HEAT_SEGS[i].color +
-           '" stroke-width="' + w + '" stroke-linecap="butt" opacity="' + (i===act ? "1" : ".35") + '"/>';
+    if(i===act){
+      svg += '<path d="' + arc(lo + gap, hi - gap, R) + '" fill="none" stroke="' + HEAT_SEGS[i].color +
+             '" stroke-width="' + w + '" stroke-linecap="round" opacity=".9" filter="url(#hglow)"/>';
+    }
+    svg += '<path d="' + arc(lo + gap, hi - gap, R) + '" fill="none" stroke="url(#hg' + i + ')"' +
+           '" stroke-width="' + w + '" stroke-linecap="round" opacity="' + (i===act ? "1" : ".4") + '"/>';
+  }
+  /* 内圈刻度点：0~10 共 11 点，当前值左侧（含）点亮为档位色 */
+  for(var k=0;k<=10;k++){
+    var kp = pt(k, R - 20);
+    svg += '<circle cx="' + kp[0].toFixed(2) + '" cy="' + kp[1].toFixed(2) + '" r="1.4" fill="' +
+           (k <= score ? cc : "var(--g-6)") + '" opacity="' + (k <= score ? ".85" : ".6") + '"/>';
   }
   /* 档位名：贴弧外侧，按左右方位决定对齐方式，当前档高亮 */
   for(var b=0;b<HEAT_SEGS.length;b++){
@@ -846,13 +870,17 @@ function heatGaugeSVG(score){
   /* 两端刻度 */
   svg += '<text class="g-scale" x="' + (cx - R) + '" y="' + (cy + 16) + '" text-anchor="middle">0</text>';
   svg += '<text class="g-scale" x="' + (cx + R) + '" y="' + (cy + 16) + '" text-anchor="middle">10</text>';
-  /* 指针：自圆心指向当前评分，纸白细线 */
-  var np = pt(Math.max(0, Math.min(10, score)), R - 16);
+  /* 指针：档位色，带柔和发光；针尖指向当前评分 */
+  var np = pt(Math.max(0, Math.min(10, score)), R - 14);
   svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + np[0].toFixed(2) + '" y2="' + np[1].toFixed(2) +
-         '" stroke="var(--g-12)" stroke-width="2" stroke-linecap="round"/>';
-  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="var(--g-12)"/>';
-  /* 中心数值：全屏唯一 40px 主焦点 */
-  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy - 30) + '" text-anchor="middle">' + score + '</text>';
+         '" stroke="' + cc + '" stroke-width="2.5" stroke-linecap="round" filter="url(#hglow)"/>';
+  /* 圆心：外圈暗底 + 内圈档位色实点 */
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="7" fill="var(--g-2)" stroke="var(--g-6)" stroke-width="1"/>';
+  svg += '<circle cx="' + cx + '" cy="' + cy + '" r="3.2" fill="' + cc + '"/>';
+  /* 中心数值：暗底衬垫保证任意指针角度下都清晰，档位色 /10 单位 */
+  svg += '<circle cx="' + cx + '" cy="' + (cy - 22) + '" r="26" fill="var(--g-2)" opacity=".78"/>';
+  svg += '<text class="g-temp" x="' + cx + '" y="' + (cy - 28) + '" text-anchor="middle">' + score + '</text>';
+  svg += '<text class="g-unit" x="' + cx + '" y="' + (cy - 10) + '" text-anchor="middle" fill="' + cc + '">/ 10 分</text>';
   svg += '</svg>';
   return svg;
 }
@@ -863,6 +891,7 @@ function renderHeat(){
   /* 与智能定投同源：综合评分 ÷10 缩放到 0~10，四舍五入保留整数温度 */
   var d = (dashLive && dashLive.data && dashLive.data[dashKey]) || null;
   var score = (d && d.composite != null) ? Math.round(d.composite / 10) : null;
+  var cur = heatSegOf(score);
   var head = '<div class="heat-card"><div class="heat-hd"><span class="t">市场温度</span>' +
              '<span class="heat-date num">' + (d ? esc(d.date || "") : "") + '</span></div>';
   if(score == null){
@@ -877,7 +906,7 @@ function renderHeat(){
   }
   var html = head;
   html += '<div class="heat-gauge">' + heatGaugeSVG(score) + '</div>';
-  html += '<p class="heat-advice">解读：温度 ' + score + ' 分 · <b>' + heatBandName(score) +
+  html += '<p class="heat-advice" style="border-left-color:' + (cur ? cur.color : "var(--up)") + '">解读：温度 ' + score + ' 分 · <b>' + heatBandName(score) +
           '</b>，' + esc(heatAdvice(score)) + '。</p>';
   html += '</div>';
   el.innerHTML = html;

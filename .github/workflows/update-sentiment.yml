@@ -41,10 +41,12 @@ jobs:
         run: python3 build_index.py
 
       - name: 提交数据与成品变更
+        # data/breadth_cache.json 为市场宽度落盘缓存：抓取失败时兜底用真实历史值（7天内），
+        # 必须随仓库提交，否则每次全新检出读不到缓存，f5 因子会被剔除。
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/sentiment.json data/dashboard.json index.html
+          git add data/sentiment.json data/dashboard.json data/breadth_cache.json index.html
           if git diff --cached --quiet; then
             echo "数据/成品无变化，跳过提交"
           else

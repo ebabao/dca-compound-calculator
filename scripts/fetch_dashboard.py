@@ -9,7 +9,9 @@
 数据策略（混合方案，见《五维情绪仪表盘-工程开发文档.md》§5）：
   - PE(TTM) 慢变量：Wind MCP 校准锚点（server.py:PE_ANCHOR），定期人工校准；
   - UST10Y / 指数K线 / VIX-VXN 快变量：Yahoo 公开源实时更新；
-  - FGI（CNN）/ 市场广度：辅助气泡，不计入评分，缺失即隐藏。
+  - FGI（CNN）/ 市场广度（Finviz %above 200DMA）：五因子成员，各占 15% 权重。
+  - 市场宽度抓取健壮性：多 UA 轮换 + 重试 + 落盘缓存（data/breadth_cache.json，7天内），
+    抓取失败时用缓存真实值并标注日期，绝不编造；缓存超期或不可用才剔除。
 任何因子缺失则从综合评分剔除并重归一化（server.py:composite_of），绝不编造。
 
 连续天数 streak：读取上一次 dashboard.json 的每指数 _hist 档位序列（保留最近 365 天），
