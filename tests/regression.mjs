@@ -852,9 +852,9 @@ await page.click('.tab button[data-v="check"]');
     /对抗人性|考人性|停止扣款/.test(tpl.quote || '') &&
     share.result === 'fallback' && share.modalOn && share.isBlob && share.isPng && share.len > 20000 &&
     share.hasSave && share.hasShare && share.dlHref &&
-    /^card-\d+\.png$/.test(share.dl || '') && /远足复利组合实盘/.test(srcText);
+    /^card-\d+\.png$/.test(share.dl || '') && !/卡片署名|远足复利组合实盘/.test(srcText) && /不构成投资建议/.test(srcText);
   ok('T16', '卡片模板渲染（金句高亮/署名/期号）+ 分享生成 PNG 预览（blob可保存/转发）', pass,
-    `无图片=${!tpl.hasImg} 高亮em=${tpl.quoteEm} blob=${share.isBlob} PNG=${share.isPng} 保存=${share.hasSave} 分享=${share.hasShare} 预览=${share.modalOn} 降级=${share.result} 署名=${/远足复利组合实盘/.test(srcText)}`);
+    `无图片=${!tpl.hasImg} 高亮em=${tpl.quoteEm} blob=${share.isBlob} PNG=${share.isPng} 保存=${share.hasSave} 分享=${share.hasShare} 预览=${share.modalOn} 降级=${share.result} 底部署名已移除=${!/卡片署名/.test(srcText)}`);
   await page.click('#mClose');
 }
 
