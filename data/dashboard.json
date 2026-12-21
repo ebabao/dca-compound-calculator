@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-21T01:58:22.139016+00:00",
+  "ts": "2026-12-21T08:44:49.144807+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -14,7 +14,7 @@
       },
       "meta": {
         "ust10y": 4.98,
-        "fgi": 40.43,
+        "fgi": 38.57,
         "breadth": 49.5
       },
       "f1": {
@@ -157,9 +157,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 40.43,
-        "display": "40.43",
-        "score": 61.51,
+        "value": 38.57,
+        "display": "38.57",
+        "score": 63.91,
         "note": "",
         "bands": [
           {
@@ -193,7 +193,7 @@
             "tone": "stop"
           }
         ],
-        "active": 2
+        "active": 1
       },
       "f5": {
         "key": "f5",
@@ -238,7 +238,7 @@
         ],
         "active": 2
       },
-      "composite": 62.06,
+      "composite": 62.42,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
@@ -248,7 +248,7 @@
       "confidence": "已连续 1 个交易日维持「积极加仓区」",
       "maNote": "建仓 27,826.76 vs 200D SMA 28,239.87 (-1.46%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
-      "multiplier": 1.44,
+      "multiplier": 1.45,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
       "disclaimer": "数据基于 2026-12-18 收盘价。PE 与 MB 采用同看板同一口径统计；不同数据接口可能造成读数差异。仅供参考，不构成任何投资建议。",
       "exitHint": "",
@@ -281,7 +281,7 @@
       },
       "meta": {
         "ust10y": 4.98,
-        "fgi": 40.43,
+        "fgi": 38.57,
         "breadth": 50.1
       },
       "f1": {
@@ -375,9 +375,9 @@
         "label": "VIX 恐慌指数",
         "tag": "波动率",
         "weight": 15,
-        "value": 17.39,
-        "display": "17.39",
-        "score": 33.75,
+        "value": 17.8,
+        "display": "17.80",
+        "score": 35.6,
         "note": "",
         "bands": [
           {
@@ -424,9 +424,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 40.43,
-        "display": "40.43",
-        "score": 61.51,
+        "value": 38.57,
+        "display": "38.57",
+        "score": 63.91,
         "note": "",
         "bands": [
           {
@@ -460,7 +460,7 @@
             "tone": "stop"
           }
         ],
-        "active": 2
+        "active": 1
       },
       "f5": {
         "key": "f5",
@@ -505,7 +505,7 @@
         ],
         "active": 2
       },
-      "composite": 55.46,
+      "composite": 56.1,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
@@ -515,7 +515,7 @@
       "confidence": "已连续 2 个交易日维持「积极加仓区」",
       "maNote": "建仓 7,301.33 vs 200D SMA 7,379.41 (-1.06%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
-      "multiplier": 1.31,
+      "multiplier": 1.32,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
       "disclaimer": "数据基于 2026-12-18 收盘价。PE 与 MB 采用同看板同一口径统计；不同数据接口可能造成读数差异。仅供参考，不构成任何投资建议。",
       "exitHint": "",

@@ -6,19 +6,19 @@
       "name": "标普500",
       "index": "VIX",
       "symbol": "^VIX",
-      "value": 17.39,
-      "change": -2.99,
-      "changePct": -14.67,
-      "date": "2026-12-18",
+      "value": 17.8,
+      "change": 0.41,
+      "changePct": 2.36,
+      "date": "2026-12-21",
       "level": "偏乐观",
       "color": "#3E6E96",
       "note": "情绪偏向乐观，市场对下行风险警惕不足。",
-      "percentile10y": 52.4,
-      "percentile3y": 59.8,
-      "percentile1y": 48.4,
-      "lowerThan10y": 47.6,
+      "percentile10y": 54.8,
+      "percentile3y": 63.2,
+      "percentile1y": 52.4,
+      "lowerThan10y": 45.2,
       "samples": {
-        "d10": 2517,
+        "d10": 2516,
         "d3": 756,
         "d1": 252
       },
@@ -48,6 +48,6 @@
       "source": "Yahoo Finance（延迟约 15 分钟）"
     }
   ],
-  "ts": "2026-12-21T01:58:20.622689+00:00",
+  "ts": "2026-12-21T08:44:47.009676+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance（延迟约15分钟）"
 }
