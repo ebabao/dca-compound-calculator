@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-23T22:49:56.188219+00:00",
+  "ts": "2026-12-24T03:09:42.288335+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -10,7 +10,7 @@
         "name": "纳斯达克100",
         "ticker": "QQQM / NDX",
         "close": 27865.04296875,
-        "changePct": -0.12
+        "changePct": 1.22
       },
       "meta": {
         "ust10y": 5.03,
@@ -246,7 +246,7 @@
       },
       "streak": 4,
       "confidence": "已连续 4 个交易日维持「积极加仓区」",
-      "maNote": "建仓 27,865.04 vs 200D SMA 28,270.63 (-1.43%)",
+      "maNote": "建仓 27,865.04 vs 200D SMA 28,283.49 (-1.48%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
       "multiplier": 1.37,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
@@ -289,7 +289,7 @@
         "name": "标普500",
         "ticker": "VOO / SPX",
         "close": 7378.43994140625,
-        "changePct": 0.4
+        "changePct": 0.82
       },
       "meta": {
         "ust10y": 5.03,
@@ -525,7 +525,7 @@
       },
       "streak": 5,
       "confidence": "已连续 5 个交易日维持「积极加仓区」",
-      "maNote": "建仓 7,378.44 vs 200D SMA 7,385.37 (-0.09%)",
+      "maNote": "建仓 7,378.44 vs 200D SMA 7,388.06 (-0.13%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
       "multiplier": 1.23,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
