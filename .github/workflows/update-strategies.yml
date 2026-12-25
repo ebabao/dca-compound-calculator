@@ -1,0 +1,63 @@
+name: 更新聚合策略商城数据
+
+# 混合式架构自动迭代：
+#   - 每日定时同步 2 个源站绩效/持仓/曲线（真相源 admin/strategies.json 不被覆盖）
+#   - 管理端修改真相源并推送后，自动触发同步 + 发布 + 上线（自动部署）
+#   - 自愈服务校验产物契约，损坏时从真相源+同步数据重建真实值
+#   - 与小时级 update-sentiment 共用并发组，避免同时重建 index.html 造成推送分叉
+on:
+  schedule:
+    - cron: '13 0 * * *'   # 每日 UTC 00:13（北京时间 08:13）
+  workflow_dispatch:       # 手动触发
+  push:
+    paths:
+      - 'admin/strategies.json'   # 管理端改真相源 → 自动同步发布上线
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-sentiment
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 设置 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install requests fastapi
+
+      - name: 同步并发布策略数据
+        # 失败保留上一次 JSON，不阻塞其它数据链路
+        continue-on-error: true
+        run: python3 scripts/fetch_strategies.py
+
+      - name: 自愈校验与业务迭代自检
+        # 产物损坏/契约不符时自动从真相源+同步数据重建；产出迭代建议报告
+        run: python3 backend/self_heal.py
+
+      - name: 重建 index.html
+        run: python3 build_index.py
+
+      - name: 提交数据与成品变更
+        # 落盘缓存与发布快照必须随仓库提交，否则全新检出读不到历史真实值
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add admin/strategies.json data/strategies.json data/strategies_sync.json \
+                  data/strategies_cache.json data/publish_snapshots.json \
+                  data/self_heal_report.json data/admin_audit.jsonl index.html
+          if git diff --cached --quiet; then
+            echo "策略数据/成品无变化，跳过提交"
+          else
+            git commit -m "chore: 同步策略商城数据+自愈校验并重建 index.html $(date -u +%Y-%m-%dT%H:%MZ)"
+            git push
+          fi

@@ -89,21 +89,21 @@ page.on('request', r => {
 await page.goto(PAGE, { waitUntil: 'load' });
 await page.waitForTimeout(400);
 
-/* ============ T01 三板块切换 ============ */
+/* ============ T01 四板块切换 ============ */
 setGroup('基础');
 {
   const tabs = page.locator('.tab button');
   const cnt = await tabs.count();
-  let pass = cnt === 3;
-  for (const v of ['home', 'calc', 'check']) {
+  let pass = cnt === 4;
+  for (const v of ['home', 'calc', 'check', 'strategy']) {
     await page.click(`.tab button[data-v="${v}"]`);
     const vis = await page.locator(`#v-${v}`).isVisible();
     const others = [];
-    for (const o of ['home', 'calc', 'check']) if (o !== v) others.push(await page.locator(`#v-${o}`).isVisible());
+    for (const o of ['home', 'calc', 'check', 'strategy']) if (o !== v) others.push(await page.locator(`#v-${o}`).isVisible());
     if (!vis || others.some(Boolean)) pass = false;
   }
   await page.click('.tab button[data-v="home"]');
-  ok('T01', '三板块 Tab 切换', pass, `tab 数=${cnt}`);
+  ok('T01', '四板块 Tab 切换（含策略栏目）', pass, `tab 数=${cnt}`);
 }
 
 /* ============ T02 首页默认数据 ============ */
@@ -905,6 +905,67 @@ await page.click('.tab button[data-v="check"]');
   await page2.close();
 }
 
+/* ============ T-S 聚合策略商城 ============ */
+setGroup('策略栏目');
+const STRAT_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/strategies.json'), 'utf8'));
+{
+  await page.evaluate((o) => { window.STRAT_DATA = o; window.stratState = 'ok'; window.renderStrategy(); }, STRAT_FIX);
+  await page.click('.tab button[data-v="strategy"]');
+  await page.waitForTimeout(150);
+
+  const cards = page.locator('#stPane-list .st-card');
+  const cardCnt = await cards.count();
+  const names = await cards.locator('.st-card-name').allTextContents();
+  const vals = await cards.locator('.st-metric .v').allTextContents();
+  const countTxt = (await page.locator('#stCount').textContent()).trim();
+  const hbar = (await page.locator('#stHbar').textContent()).trim();
+  const passList = cardCnt === 2 &&
+    names.some(n => /大类资产轮动/.test(n)) && names.some(n => /行业轮动增强/.test(n)) &&
+    vals.some(v => /%/.test(v)) && /共 2 个策略/.test(countTxt) && /不构成投资建议/.test(hbar);
+  ok('T-S1', '策略列表：2 个轮动策略卡片/名称/指标/计数/免责', passList,
+    `卡片=${cardCnt} 名称=${names.join('|')} 计数="${countTxt}"`);
+
+  // 点击卡片打开详情抽屉：SVG 曲线 + 当前持仓 + 策略逻辑
+  await cards.first().click();
+  await page.waitForTimeout(120);
+  const sheetOn = await page.locator('#stSheet').evaluate(el => el.classList.contains('on'));
+  const svgCnt = await page.locator('#stSBody .st-d-chart svg').count();
+  const detailTxt = await page.locator('#stSBody').innerText();
+  const passDetail = sheetOn && svgCnt === 1 && /当前持仓/.test(detailTxt) && /策略逻辑/.test(detailTxt) && /不构成投资建议/.test(detailTxt);
+  ok('T-S2', '详情抽屉：SVG 曲线 + 当前持仓 + 策略逻辑 + 免责', passDetail,
+    `抽屉=${sheetOn} 曲线SVG=${svgCnt}`);
+  await page.click('#stSClose');
+
+  // 子 Tab 切换
+  const tabs = ['perf', 'holding', 'rebalance'];
+  let passTabs = true;
+  for (const t of tabs) {
+    await page.click(`#stTabs button[data-stab="${t}"]`);
+    const on = await page.locator(`#stPane-${t}`).isVisible();
+    if (!on) passTabs = false;
+  }
+  const perfRows = await page.locator('#stPane-perf .st-tbl tbody tr').count();
+  ok('T-S3', '子 Tab 切换：业绩/持仓/调仓 + 业绩表行数', passTabs && perfRows === 2,
+    `业绩表行=${perfRows}`);
+
+  // 移动端无横向滚动 + 热区
+  const m = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    tabs: Array.from(document.querySelectorAll('.tab button')).map(b => b.getBoundingClientRect().height)
+  }));
+  ok('T-S4', '策略栏目移动端无横向滚动 / 底部 4 栏热区 ≥44px',
+    m.scroll <= 0 && m.tabs.every(h => h >= 44), JSON.stringify(m));
+
+  // 降级：无数据显示待连接
+  await page.evaluate(() => { window.STRAT_DATA = null; window.stratState = 'error'; window.renderStrategy(); });
+  const todo = await page.locator('#stPane-list .st-todo').innerText();
+  ok('T-S5', '策略数据缺失降级：待连接、不编造', /待连接|获取失败/.test(todo), todo.replace(/\s+/g, ' '));
+
+  // 恢复
+  await page.evaluate((o) => { window.STRAT_DATA = o; window.stratState = 'ok'; window.renderStrategy(); }, STRAT_FIX);
+  await page.click('.tab button[data-v="home"]');
+}
+
 /* ============ T18 零外部依赖 ============ */
 /* ============ 首页整页导出图片 T-E 系列 ============ */
 setGroup('首页导出图片');
@@ -1041,7 +1102,7 @@ for (const r of results) {
   if (r.group !== curG) { curG = r.group; md += `\n## ${curG}\n\n| 用例 | 项 | 结果 | 详情 |\n|---|---|---|---|\n`; }
   md += `| ${r.id} | ${r.name} | ${r.pass ? '✅ 通过' : '❌ 失败'} | ${r.detail.replace(/\|/g, '/')} |\n`;
 }
-md += `\n## 截图留档\n\n- \`tests/shots/01-home.png\` 首页（含额度/温度计/五维仪表盘）\n- \`tests/shots/heat-new5-nasdaq.png\` 温度计 9 分·恐慌重仓区（5档/10分制）\n- \`tests/shots/heat-new5-sp.png\` 温度计 6 分·积极加仓区（5档/10分制）\n- \`tests/shots/07-home-sp.png\` 标普 tab\n- \`tests/shots/02-calc.png\` 复利计息器\n- \`tests/shots/04-calc-dca.png\` 定投计算器\n- \`tests/shots/08-check-card.png\` 今日打卡卡片\n`;
+md += `\n## 截图留档\n\n- \`tests/shots/01-home.png\` 首页（含额度/温度计/五维仪表盘）\n- \`tests/shots/heat-new5-nasdaq.png\` 温度计 9 分·恐慌重仓区（5档/10分制）\n- \`tests/shots/heat-new5-sp.png\` 温度计 6 分·积极加仓区（5档/10分制）\n- \`tests/shots/07-home-sp.png\` 标普 tab\n- \`tests/shots/02-calc.png\` 复利计息器\n- \`tests/shots/04-calc-dca.png\` 定投计算器\n- \`tests/shots/08-check-card.png\` 今日打卡卡片\n- \`tests/shots/11-strategy-list.png\` 聚合策略商城列表（2策略/墨金暗色）\n- \`tests/shots/12-strategy-detail.png\` 策略详情抽屉（SVG曲线/持仓）\n`;
 fs.writeFileSync(path.join(ROOT, 'tests', 'report.md'), md, 'utf8');
 
 console.log(`\n==== ${passCnt} 通过 / ${failCnt} 失败 ====`);

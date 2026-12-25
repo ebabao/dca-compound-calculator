@@ -9,6 +9,11 @@ __pycache__/
 # 项目内部数据
 .codebuddy/
 
+# 本地 SQLite 缓存（由 Git 真相源+同步数据重建，不入库）
+*.db
+*.db-shm
+*.db-wal
+
 # 系统文件
 .DS_Store
 Thumbs.db

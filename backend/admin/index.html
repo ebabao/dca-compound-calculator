@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>策略商城管理后台</title>
+<style>
+:root{
+  --g-1:#0C0D0B;--g-2:#151614;--g-3:#1C1E1A;--g-4:#252722;--g-5:#34362F;
+  --g-6:#4A4C44;--g-8:#8B897C;--g-10:#C9C5B6;--g-11:#ECE8DC;--g-12:#F5F2E8;
+  --brand:#C8A45C;--brand-wash:rgba(200,164,92,.12);
+  --up:#F5455C;--down:#1FBF7A;--warn:#E37318;--danger:#D54941;--success:#2BA471;
+  --r:6px;--sans:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--g-1);color:var(--g-11);font-family:var(--sans);font-size:13px;line-height:1.5;padding:20px}
+.wrap{max-width:1080px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  border-bottom:1px solid var(--g-4);padding-bottom:14px;margin-bottom:16px}
+h1{font-size:18px;font-weight:600;letter-spacing:.02em}
+h1 span{color:var(--brand);font-size:11px;font-weight:400;margin-left:8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,textarea,select{background:var(--g-3);color:var(--g-12);border:1px solid var(--g-5);
+  border-radius:4px;padding:6px 8px;font:inherit;font-size:12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--brand)}
+textarea{resize:vertical;min-height:52px;width:100%}
+button{background:var(--g-3);color:var(--g-11);border:1px solid var(--g-5);border-radius:4px;
+  padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+button:hover{border-color:var(--brand)}
+button.primary{background:var(--brand);color:var(--g-1);border-color:var(--brand);font-weight:600}
+button.danger{color:var(--danger);border-color:rgba(213,73,65,.4)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.card{background:var(--g-2);border:1px solid var(--g-4);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.card-hd b{font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--g-8)}
+.tag{background:var(--g-3);border:1px solid var(--g-5);border-radius:3px;padding:2px 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px}
+.f label{display:block;color:var(--g-8);font-size:11px;margin-bottom:4px}
+.f input,.f select{width:100%}
+.f.full{grid-column:1/-1}
+.muted{color:var(--g-8);font-size:11px}
+.ok{color:var(--success)}.warn{color:var(--warn)}.err{color:var(--danger)}
+#msg{position:fixed;right:18px;bottom:18px;max-width:420px;background:var(--g-3);
+  border:1px solid var(--brand);border-radius:var(--r);padding:10px 14px;display:none;z-index:9;
+  box-shadow:0 8px 24px rgba(0,0,0,.5)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--g-4)}
+th{color:var(--g-8);font-weight:400}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--brand);font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kpi{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--g-8)}
+.kpi b{color:var(--g-12);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>策略商城管理后台 <span>Git 真相源 · 本地 SQLite 缓存 · 自动发布</span></h1>
+    <div class="bar">
+      <input id="token" type="password" placeholder="STRAT_ADMIN_TOKEN" style="width:180px">
+      <button onclick="load()">刷新</button>
+      <button class="primary" onclick="saveTruth()">保存真相源</button>
+      <button onclick="syncNow()">立即同步</button>
+      <button class="primary" onclick="publishNow()">发布上线</button>
+      <button onclick="addStrategy()">+ 新增策略</button>
+    </div>
+  </header>
+
+  <div class="card">
+    <div class="card-hd"><b>运行状态</b><span class="muted" id="authTip"></span></div>
+    <div class="kpi" id="kpi"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><b>策略元数据（人工真相源）</b><span class="muted">仅改展示/治理字段；绩效由每日同步覆盖，不在此编辑</span></div>
+    <div id="strategies"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><b>数据源</b><span class="muted">变更需同步修改 scripts/fetch_strategies.py 解析器</span></div>
+    <div id="sources"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><b>发布快照与回滚</b><span class="muted">回滚只恢复发布产物，后续同步仍以 Git 真相源为准</span></div>
+    <div id="snapshots"></div>
+  </div>
+
+  <div class="card">
+    <details><summary>操作审计（最近 50 条）</summary><div id="audit" style="margin-top:10px"></div></details>
+  </div>
+</div>
+<div id="msg"></div>
+<script>
+var T = null, S = null;
+function tok(){ return document.getElementById('token').value.trim() || sessionStorage.getItem('adm_tok') || ''; }
+function setTok(v){ sessionStorage.setItem('adm_tok', v); }
+function msg(s, bad){
+  var m = document.getElementById('msg');
+  m.textContent = s; m.className = bad ? 'err' : 'ok';
+  m.style.display = 'block'; clearTimeout(m._t);
+  m._t = setTimeout(function(){ m.style.display = 'none'; }, 4200);
+}
+async function api(path, opt){
+  opt = opt || {};
+  opt.headers = Object.assign({'X-Admin-Token': tok()}, opt.headers || {});
+  if(opt.body && typeof opt.body === 'object'){ opt.body = JSON.stringify(opt.body); opt.headers['Content-Type']='application/json'; }
+  var r = await fetch('/api/admin' + path, opt);
+  var d = await r.json().catch(function(){ return {}; });
+  if(!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+  return d;
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function load(){
+  return api('/state').then(function(d){
+    T = d.truth; S = d;
+    setTok(tok());
+    document.getElementById('authTip').textContent = d.auth_configured ? '鉴权已启用' : '未设 STRAT_ADMIN_TOKEN（只读）';
+    document.getElementById('kpi').innerHTML =
+      '<span>真相源版本 <b>v' + esc(T.version) + '</b></span>' +
+      '<span>策略数 <b>' + T.strategies.length + '</b></span>' +
+      '<span>已发布 <b>' + d.published.strategy_count + '</b>（' + esc(d.published.asOf || '—') + '）</span>' +
+      '<span>同步键 <b>' + d.sync_keys.length + '</b></span>' +
+      '<span>快照 <b>' + d.snapshot_count + '</b></span>' +
+      (d.published.errors.length ? '<span class="warn">缓存兜底：' + esc(d.published.errors.join(',')) + '</span>' : '');
+    renderStrategies(); renderSources(); renderSnapshots(); renderAudit();
+  }).catch(function(e){ msg('加载失败：' + e.message, true); });
+}
+function renderStrategies(){
+  var h = '';
+  T.strategies.forEach(function(s, i){
+    h += '<div class="card" style="background:var(--g-3);margin-bottom:10px">' +
+      '<div class="card-hd"><b>' + esc(s.no) + ' · ' + esc(s.name) + '</b>' +
+      '<button class="danger" onclick="delStrategy(' + i + ')">归档</button></div>' +
+      '<div class="grid">' +
+      fld(i,'no','编号',s.no) + fld(i,'name','名称',s.name) +
+      fld(i,'sort_order','排序',s.sort_order,'number') +
+      sel(i,'status','状态',s.status,['active','draft','archived']) +
+      sel(i,'visible','显示',s.visible,['1','0']) +
+      sel(i,'group','分组',s.group,(T.groups||[]).map(function(g){return g.id;})) +
+      fld(i,'source_id','数据源',s.source_id) +
+      fld(i,'fullName','全称',s.fullName) +
+      '<div class="f full"><label>简介</label><textarea data-i="'+i+'" data-k="intro">'+esc(s.intro)+'</textarea></div>' +
+      '<div class="f full"><label>关键词（逗号分隔）</label><input data-i="'+i+'" data-k="keywords" value="'+esc((s.keywords||[]).join('，'))+'"></div>' +
+      '<div class="f full"><label>标的（逗号分隔）</label><input data-i="'+i+'" data-k="indices" value="'+esc((s.indices||[]).join('，'))+'"></div>' +
+      '<div class="f full"><label>源站链接</label><input data-i="'+i+'" data-k="url" value="'+esc(s.url)+'"></div>' +
+      '</div>' +
+      '<div class="tags"><span class="tag">ID ' + esc(s.id) + '</span><span class="tag">同步键 ' + esc(s.source_strategy_key||s.id) + '</span></div>' +
+      '</div>';
+  });
+  document.getElementById('strategies').innerHTML = h;
+  bind();
+}
+function fld(i,k,label,v,type){
+  return '<div class="f"><label>'+label+'</label><input data-i="'+i+'" data-k="'+k+'" type="'+(type||'text')+'" value="'+esc(v)+'"></div>';
+}
+function sel(i,k,label,v,opts){
+  var o = opts.map(function(x){ return '<option value="'+esc(x)+'"'+(String(x)===String(v)?' selected':'')+'>'+esc(x)+'</option>'; }).join('');
+  return '<div class="f"><label>'+label+'</label><select data-i="'+i+'" data-k="'+k+'">'+o+'</select></div>';
+}
+function bind(){
+  document.querySelectorAll('#strategies [data-i]').forEach(function(el){
+    el.addEventListener('change', function(){
+      var i = +el.dataset.i, k = el.dataset.k, v = el.value;
+      if(k === 'keywords' || k === 'indices') v = v.split(/[,，]/).map(function(x){return x.trim();}).filter(Boolean);
+      if(k === 'sort_order' || k === 'visible') v = Number(v);
+      T.strategies[i][k] = v;
+    });
+  });
+}
+function addStrategy(){
+  var n = T.strategies.length + 1;
+  T.strategies.push({
+    id:'MANUAL-'+String(n).padStart(2,'0'), source_strategy_key:null,
+    group:(T.groups[0]||{}).id||'rotation', source_id:null,
+    no:String(n).padStart(2,'0'), name:'新策略 '+n, fullName:'', intro:'',
+    keywords:[], indices:[], status:'draft', visible:1, sort_order:n, url:''
+  });
+  renderStrategies(); msg('已新增草稿策略，填写后点「保存真相源」', false);
+}
+function delStrategy(i){ T.strategies[i].status = 'archived'; renderStrategies(); msg('已标为归档，保存真相源后生效（不发版）', false); }
+function saveTruth(){
+  setTok(tok());
+  api('/truth', {method:'PUT', body:{version:T.version, strategies:T.strategies, groups:T.groups, sources:T.sources, updated_at:T.updated_at, note:T.note, version_lock:true}})
+    .then(function(d){ msg('真相源已保存 v'+d.version+'（待同步/发布后上线）', false); return load(); })
+    .catch(function(e){ msg('保存失败：'+e.message, true); });
+}
+function syncNow(){
+  setTok(tok()); msg('同步中…', false);
+  api('/sync', {method:'POST'}).then(function(d){ msg('同步完成：'+(d.log||[]).join(' / '), false); return load(); })
+    .catch(function(e){ msg('同步失败：'+e.message, true); });
+}
+function publishNow(){
+  setTok(tok());
+  api('/publish', {method:'POST', body:{note:'manual'}}).then(function(d){
+    msg(d.changed ? ('已发布上线 · asOf='+d.asOf) : '产物无变化，跳过发布', false); return load();
+  }).catch(function(e){ msg('发布失败：'+e.message, true); });
+}
+function renderSources(){
+  var h = '<table><thead><tr><th>ID</th><th>名称</th><th>基址</th><th>端点</th><th>启用</th></tr></thead><tbody>';
+  (T.sources||[]).forEach(function(s){
+    h += '<tr><td>'+esc(s.id)+'</td><td>'+esc(s.name)+'</td><td class="muted">'+esc(s.base_url)+'</td>' +
+      '<td>'+esc((s.endpoints||[]).join(', '))+'</td><td>'+(s.enabled?'<span class="ok">是</span>':'<span class="muted">否</span>')+'</td></tr>';
+  });
+  document.getElementById('sources').innerHTML = h + '</tbody></table>';
+}
+function renderSnapshots(){
+  var snaps = S.snapshots || [];
+  if(!snaps.length){ document.getElementById('snapshots').innerHTML = '<div class="muted">暂无发布快照</div>'; return; }
+  var h = '<table><thead><tr><th>#</th><th>时间</th><th>asOf</th><th>策略数</th><th>备注</th><th>操作</th></tr></thead><tbody>';
+  snaps.forEach(function(s){
+    h += '<tr><td>'+s.seq+'</td><td class="muted">'+esc(s.published_at)+'</td><td>'+esc(s.as_of||'—')+'</td>' +
+      '<td>'+s.strategy_count+'</td><td>'+esc(s.note||'')+'</td>' +
+      '<td><button onclick="rollback('+s.seq+')">回滚</button></td></tr>';
+  });
+  document.getElementById('snapshots').innerHTML = h + '</tbody></table>';
+}
+function rollback(seq){
+  setTok(tok());
+  api('/rollback', {method:'POST', body:{seq:seq}}).then(function(d){
+    msg('已回滚到快照 #'+seq+'（并记录新快照）', false); return load();
+  }).catch(function(e){ msg('回滚失败：'+e.message, true); });
+}
+function renderAudit(){
+  var a = S.audit || [];
+  if(!a.length){ document.getElementById('audit').innerHTML = '<div class="muted">暂无操作记录</div>'; return; }
+  var h = '<table><thead><tr><th>时间</th><th>操作</th><th>对象</th><th>详情</th></tr></thead><tbody>';
+  a.forEach(function(r){
+    h += '<tr><td class="muted">'+esc(r.ts)+'</td><td>'+esc(r.action)+'</td><td>'+esc(r.entity)+'</td>' +
+      '<td class="muted">'+esc(JSON.stringify(r.detail))+'</td></tr>';
+  });
+  document.getElementById('audit').innerHTML = h + '</tbody></table>';
+}
+load();
+</script>
+</body>
+</html>

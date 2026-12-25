@@ -341,7 +341,7 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 
 /* ---------- 底部导航：线性 SVG 图标 + 文字 ---------- */
 .tab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;
-  display:grid;grid-template-columns:repeat(3,1fr);background:var(--g-1);
+  display:grid;grid-template-columns:repeat(4,1fr);background:var(--g-1);
   border-top:1px solid var(--g-5);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 .tab button{position:relative;min-height:var(--tab-h);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:var(--sp-1);font-size:var(--fs-12);color:var(--g-8);
@@ -354,6 +354,73 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 /* ---------- 视图切换 ---------- */
 .view{display:none}
 .view.on{display:block}
+
+/* ---------- 策略（聚合策略商城）墨金暗色 ---------- */
+.st-hero{margin:calc(env(safe-area-inset-top,0px) + var(--sp-4)) var(--pad) 0;
+  padding:var(--sp-5) var(--sp-4);border-radius:var(--r-8);
+  background:linear-gradient(125deg,#1F1C14 0%,#2A2416 55%,#151614 100%);
+  border:1px solid var(--brand-dim);position:relative;overflow:hidden}
+.st-hero::after{content:"STRATEGY";position:absolute;right:-8px;bottom:-18px;
+  font-size:64px;font-weight:700;letter-spacing:.08em;color:rgba(200,164,92,.06);pointer-events:none}
+.st-hero-eyebrow{font-size:var(--fs-10);letter-spacing:.12em;color:var(--brand);font-weight:600}
+.st-hero h1{margin-top:var(--sp-2);font-size:var(--fs-20);font-weight:600;color:var(--g-12)}
+.st-hero p{margin-top:var(--sp-1);font-size:var(--fs-12);color:var(--g-9)}
+.st-hbar{margin:var(--sp-3) var(--pad) 0;font-size:var(--fs-11);color:var(--g-8);line-height:1.5}
+.st-hbar b{color:var(--brand);font-weight:500}
+.st-head{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-5) var(--pad) var(--sp-2)}
+.st-bar{width:3px;height:14px;border-radius:2px;background:var(--brand)}
+.st-head h2{font-size:var(--fs-16);font-weight:600;color:var(--g-12)}
+.st-count{margin-left:auto;font-size:var(--fs-11);color:var(--g-8)}
+.st-tabs{margin:0 var(--pad) var(--sp-3)}
+.st-tabs button{font-size:var(--fs-12);padding:0 var(--sp-2)}
+.st-pane{display:none}
+.st-pane.on{display:block}
+.st-grp{margin:var(--sp-4) var(--pad) 0;font-size:var(--fs-11);color:var(--g-8);
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2)}
+.st-grp b{color:var(--brand);font-weight:500}
+.st-card{margin:var(--sp-2) var(--pad) 0;padding:var(--sp-3) var(--sp-3) var(--sp-3);
+  background:var(--g-2);border:1px solid var(--g-5);border-left:3px solid var(--brand);
+  border-radius:var(--r-8);text-align:left;width:calc(100% - 2 * var(--pad));display:block}
+.st-card:active{background:var(--g-3)}
+.st-card-no{font-size:var(--fs-10);letter-spacing:.12em;color:var(--brand);font-weight:600}
+.st-card-name{margin-top:2px;font-size:var(--fs-16);font-weight:600;color:var(--g-12);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-card-desc{margin-top:var(--sp-1);font-size:var(--fs-11);color:var(--g-8);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st-metrics{display:grid;grid-template-columns:repeat(3,1fr);margin-top:var(--sp-3);
+  padding-top:var(--sp-2);border-top:1px solid var(--g-5)}
+.st-metric{text-align:center;position:relative}
+.st-metric + .st-metric::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:1px;background:var(--g-5)}
+.st-metric .v{font-size:var(--fs-16);font-weight:600;line-height:1.2;color:var(--g-12)}
+.st-metric .l{margin-top:4px;font-size:var(--fs-10);color:var(--g-8)}
+.st-todo{margin:var(--sp-5) var(--pad);padding:var(--sp-4);background:var(--g-2);
+  border:1px solid var(--g-5);border-radius:var(--r-8);font-size:var(--fs-12);color:var(--g-8);line-height:1.6}
+.st-foot{margin:var(--sp-5) var(--pad) var(--sp-6);font-size:var(--fs-10);color:var(--g-7);line-height:1.6}
+/* 业绩 / 持仓 / 调仓 通用表 */
+.st-tbl-wrap{margin:var(--sp-3) var(--pad) 0;overflow-x:auto}
+.st-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-11);white-space:nowrap}
+.st-tbl th,.st-tbl td{padding:var(--sp-2) var(--sp-2);border-bottom:1px solid var(--g-5);text-align:right}
+.st-tbl th:first-child,.st-tbl td:first-child{text-align:left}
+.st-tbl th{color:var(--g-8);font-weight:500}
+.st-tbl td{color:var(--g-11)}
+.st-empty{margin:var(--sp-4) var(--pad);font-size:var(--fs-12);color:var(--g-8);line-height:1.6}
+/* 详情抽屉 */
+.st-d-name{margin-top:var(--sp-1);font-size:var(--fs-20);font-weight:600;color:var(--g-12)}
+.st-d-full{margin-top:var(--sp-1);font-size:var(--fs-12);color:var(--g-9);line-height:1.5}
+.st-d-meta{margin-top:var(--sp-2);font-size:var(--fs-10);color:var(--g-8)}
+.st-d-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-3)}
+.st-d-chip{font-size:var(--fs-10);padding:3px 8px;border-radius:var(--r-4);
+  color:var(--brand);background:var(--brand-wash);border:1px solid var(--brand-dim)}
+.st-d-chip.idx{color:var(--g-10);background:var(--g-3);border-color:var(--g-5)}
+.st-d-chart{margin-top:var(--sp-4);padding:var(--sp-2);background:var(--g-2);
+  border:1px solid var(--g-5);border-radius:var(--r-8)}
+.st-d-chart-hd{display:flex;justify-content:space-between;font-size:var(--fs-10);color:var(--g-8);padding:0 var(--sp-1)}
+.st-d-chart svg{display:block;width:100%;height:auto;margin-top:var(--sp-1)}
+.st-d-sec{margin-top:var(--sp-5);font-size:var(--fs-12);color:var(--brand);font-weight:600;
+  padding-left:var(--sp-2);border-left:2px solid var(--brand)}
+.st-d-row{display:flex;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-2) 0;
+  border-bottom:1px solid var(--g-5);font-size:var(--fs-12);color:var(--g-11)}
+.st-d-row span:first-child{color:var(--g-8)}
 
 /* ---------- 配置 Sheet ---------- */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(5,6,5,.72);display:none}
@@ -539,6 +606,40 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
     <p class="src">内容为公开语录与常识的归纳整理，不构成投资建议。</p>
   </section>
 
+  <!-- ================= 策略（聚合策略商城） ================= -->
+  <section class="view" id="v-strategy">
+    <div class="st-hero">
+      <div class="st-hero-eyebrow">STRATEGY MALL · 聚合策略研究</div>
+      <h1>聚合策略商城</h1>
+      <p>每日更新 · 多策略绩效与信号跟踪</p>
+    </div>
+    <div class="st-hbar" id="stHbar"></div>
+    <div class="st-head"><span class="st-bar"></span><h2>策略总览</h2><span class="st-count" id="stCount"></span></div>
+    <div class="seg st-tabs" id="stTabs" role="tablist">
+      <button type="button" class="on" data-stab="list" role="tab" aria-selected="true">策略</button>
+      <button type="button" data-stab="perf" role="tab" aria-selected="false">业绩</button>
+      <button type="button" data-stab="holding" role="tab" aria-selected="false">持仓</button>
+      <button type="button" data-stab="rebalance" role="tab" aria-selected="false">调仓</button>
+    </div>
+    <div class="st-pane on" id="stPane-list"></div>
+    <div class="st-pane" id="stPane-perf"></div>
+    <div class="st-pane" id="stPane-holding"></div>
+    <div class="st-pane" id="stPane-rebalance"></div>
+    <div class="st-foot">策略数据来自公开源与本地回测，仅用于研究记录与信号复核，不构成投资建议。市场有风险，投资需谨慎。</div>
+  </section>
+
+</div>
+
+<!-- 策略详情抽屉 -->
+<div class="sheet" id="stSheet" aria-hidden="true">
+  <div class="panel" role="dialog" aria-label="策略详情">
+    <div class="hd">
+      <button type="button" id="stSClose">关闭</button>
+      <span class="ttl" id="stSTitle">策略详情</span>
+      <button class="done" type="button" id="stSDone">完成</button>
+    </div>
+    <div class="bd" id="stSBody"></div>
+  </div>
 </div>
 
 <!-- 底部 Tab：线性 SVG 图标 + 文字 -->
@@ -554,6 +655,10 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
   <button type="button" data-v="check" role="tab" aria-selected="false">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 9h16"/><path d="M9 14l2 2 4-4"/></svg>
     <span>打卡</span>
+  </button>
+  <button type="button" data-v="strategy" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 5-8"/><path d="M17 7h4v4"/></svg>
+    <span>策略</span>
   </button>
 </nav>
 
@@ -1323,7 +1428,7 @@ document.getElementById("sBody").addEventListener("click", function(e){
 
 /* ============ 视图切换 ============ */
 function showView(v){
-  var views = ["home","calc","check"];
+  var views = ["home","calc","check","strategy"];
   for(var i=0;i<views.length;i++){
     var el = document.getElementById("v-" + views[i]);
     el.classList.toggle("on", views[i] === v);
@@ -1337,6 +1442,7 @@ function showView(v){
   window.scrollTo(0,0);
   if(v === "check"){ renderCheck(); }
   if(v === "calc"){ runA(); runB(); }
+  if(v === "strategy"){ renderStrategy(); }
 }
 document.querySelector(".tab").addEventListener("click", function(e){
   var b = e.target.closest("button"); if(!b) return;
@@ -1851,6 +1957,235 @@ function shareHomeImage(uri){
 }
 document.getElementById("homeShare").addEventListener("click", exportHomeImage);
 
+/* ============ 聚合策略商城 ============ */
+var STRAT_API = "data/strategies.json";
+var STRAT_CACHE = "st_strat_cache";
+var STRAT_DATA = null;
+var stratState = "loading";
+var stratTab = "list";
+
+function loadStratCache(){
+  try{
+    var raw = localStorage.getItem(STRAT_CACHE);
+    if(!raw) return null;
+    var o = JSON.parse(raw);
+    return (o && o.ok && Array.isArray(o.strategies) && o.strategies.length) ? o : null;
+  }catch(e){ return null; }
+}
+function saveStratCache(o){
+  try{ localStorage.setItem(STRAT_CACHE, JSON.stringify(o)); }catch(e){}
+}
+function fetchStratLive(){
+  if(location.protocol === "file:"){ stratState = STRAT_DATA ? "ok" : "empty"; renderStrategy(); return; }  /* file:// 跳过，避免 CORS 报错 */
+  stratState = STRAT_DATA ? "ok" : "loading";
+  renderStrategy();
+  fetch(STRAT_API, {cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function(o){
+    if(!o || !Array.isArray(o.strategies) || !o.strategies.length) throw new Error("空数据");
+    STRAT_DATA = o; stratState = "ok"; saveStratCache(o); renderStrategy();
+  }).catch(function(){
+    STRAT_DATA = loadStratCache(); stratState = STRAT_DATA ? "ok" : "error"; renderStrategy();
+  });
+}
+function stratFmt(v, unit, digits){
+  if(v == null || !isFinite(v)) return "—";
+  var d = digits == null ? 2 : digits;
+  return (v > 0 ? "+" : "") + Number(v).toFixed(d) + (unit || "");
+}
+function stratCls(v){ return v == null ? "" : (v > 0 ? "up" : (v < 0 ? "down" : "")); }
+function stratGroupOf(id){
+  if(!STRAT_DATA) return "";
+  for(var i=0;i<(STRAT_DATA.groups||[]).length;i++)
+    if(STRAT_DATA.groups[i].id === id) return STRAT_DATA.groups[i].name;
+  return id;
+}
+function stratCurveSVG(curve){
+  var pts = (curve || []).filter(function(p){ return p && p.v != null && isFinite(p.v); });
+  if(pts.length < 2) return "";
+  var W = 300, H = 84, pad = 6;
+  var vs = pts.map(function(p){ return p.v; });
+  var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+  if(hi === lo) hi = lo + 1;
+  var n = pts.length;
+  function xy(i){
+    return [pad + (W - 2*pad) * i / (n - 1), H - pad - (H - 2*pad) * (pts[i].v - lo) / (hi - lo)];
+  }
+  var d = "", a = xy(0);
+  d += "M " + a[0].toFixed(1) + " " + a[1].toFixed(1);
+  for(var i=1;i<n;i++){ var p = xy(i); d += " L " + p[0].toFixed(1) + " " + p[1].toFixed(1); }
+  var last = xy(n-1);
+  var area = d + " L " + last[0].toFixed(1) + " " + (H - pad) + " L " + a[0].toFixed(1) + " " + (H - pad) + " Z";
+  var col = pts[n-1].v >= 0 ? "var(--up)" : "var(--down)";
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="累计收益曲线">' +
+    '<defs><linearGradient id="stcg" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0%" stop-color="' + col + '" stop-opacity=".22"/>' +
+    '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="' + area + '" fill="url(#stcg)"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+    '</svg>';
+}
+function stratCardTpl(s){
+  var m = s.metrics || {};
+  var cached = s.cached ? '<span class="st-card-no" style="color:var(--g-8)"> · 缓存 ' + esc(s.cachedDate || "") + '</span>' : "";
+  return '<button type="button" class="st-card" data-sid="' + esc(s.id) + '">' +
+    '<div class="st-card-no">' + esc(s.no || "") + cached + '</div>' +
+    '<div class="st-card-name">' + esc(s.name) + '</div>' +
+    '<div class="st-card-desc">' + esc(s.intro || "") + '</div>' +
+    '<div class="st-metrics">' +
+      '<div class="st-metric"><div class="v ' + stratCls(m.annual) + '">' + stratFmt(m.annual, "%") + '</div><div class="l">年化收益</div></div>' +
+      '<div class="st-metric"><div class="v ' + stratCls(m.maxDD) + '">' + stratFmt(m.maxDD, "%") + '</div><div class="l">最大回撤</div></div>' +
+      '<div class="st-metric"><div class="v">' + (m.sharpe != null ? Number(m.sharpe).toFixed(2) : "—") + '</div><div class="l">夏普比率</div></div>' +
+    '</div></button>';
+}
+function renderStratList(){
+  var el = document.getElementById("stPane-list");
+  if(!STRAT_DATA || !STRAT_DATA.strategies.length){
+    el.innerHTML = '<div class="st-todo">' + (stratState === "error" ? "策略数据获取失败 · 待连接数据源" :
+      stratState === "loading" ? "策略数据加载中…" : "策略数据待连接 · 连接数据源后自动显示") + '</div>';
+    return;
+  }
+  var groups = STRAT_DATA.groups || [{id:"", name:""}];
+  var html = "";
+  for(var g=0;g<groups.length;g++){
+    var gid = groups[g].id;
+    var list = STRAT_DATA.strategies.filter(function(s){ return s.group === gid; });
+    if(!list.length) continue;
+    html += '<div class="st-grp"><span><b>▎</b>' + esc(groups[g].name) + '</span><span>' + list.length + ' 个</span></div>';
+    for(var i=0;i<list.length;i++) html += stratCardTpl(list[i]);
+  }
+  el.innerHTML = html;
+}
+function renderStratPerf(){
+  var el = document.getElementById("stPane-perf");
+  if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
+  var html = '<div class="st-tbl-wrap"><table class="st-tbl"><thead><tr>' +
+    '<th>策略</th><th>年化</th><th>回撤</th><th>夏普</th><th>今年</th><th>近1年</th></tr></thead><tbody>';
+  for(var i=0;i<STRAT_DATA.strategies.length;i++){
+    var s = STRAT_DATA.strategies[i], m = s.metrics || {};
+    html += '<tr><td>' + esc(s.no + " " + s.name) + '</td>' +
+      '<td class="' + stratCls(m.annual) + '">' + stratFmt(m.annual, "%") + '</td>' +
+      '<td class="' + stratCls(m.maxDD) + '">' + stratFmt(m.maxDD, "%") + '</td>' +
+      '<td>' + (m.sharpe != null ? Number(m.sharpe).toFixed(2) : "—") + '</td>' +
+      '<td class="' + stratCls(m.ytd) + '">' + stratFmt(m.ytd, "%") + '</td>' +
+      '<td class="' + stratCls(m.r1y) + '">' + stratFmt(m.r1y, "%") + '</td></tr>';
+  }
+  html += '</tbody></table></div><div class="st-foot">不同来源回测口径不同，仅作并列展示，不作横向排名。</div>';
+  el.innerHTML = html;
+}
+function renderStratHolding(){
+  var el = document.getElementById("stPane-holding");
+  if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
+  var html = "";
+  for(var i=0;i<STRAT_DATA.strategies.length;i++){
+    var s = STRAT_DATA.strategies[i];
+    if(!s.holding || !s.holding.length) continue;
+    html += '<div class="st-grp"><span><b>▎</b>' + esc(s.no + " " + s.name) + '</span><span>' + esc(s.asOf || "") + '</span></div>';
+    html += '<div class="st-tbl-wrap"><table class="st-tbl"><thead><tr><th>标的</th><th>权重</th><th>累计盈亏</th></tr></thead><tbody>';
+    for(var j=0;j<s.holding.length;j++){
+      var h = s.holding[j];
+      html += '<tr><td>' + esc(h.name || "—") + '</td><td>' + esc(h.weight || "—") + '</td><td>' + esc(h.cumPnl || "—") + '</td></tr>';
+    }
+    html += '</tbody></table></div>';
+  }
+  el.innerHTML = html || '<div class="st-empty">暂无持仓数据。</div>';
+}
+function renderStratRebalance(){
+  var el = document.getElementById("stPane-rebalance");
+  if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
+  var html = "";
+  for(var i=0;i<STRAT_DATA.strategies.length;i++){
+    var s = STRAT_DATA.strategies[i];
+    if(!s.rebalance || !s.rebalance.length) continue;
+    html += '<div class="st-grp"><span><b>▎</b>' + esc(s.no + " " + s.name) + '</span></div>';
+    for(var j=0;j<s.rebalance.length;j++){
+      var r = s.rebalance[j];
+      html += '<div class="st-d-row"><span>' + esc(r.date || "—") + '</span><span>' + esc(r.summary || "—") + '</span></div>';
+    }
+  }
+  el.innerHTML = html || '<div class="st-empty">暂无调仓记录。</div>';
+}
+function renderStrategy(){
+  var bar = document.getElementById("stHbar");
+  var cnt = document.getElementById("stCount");
+  if(!STRAT_DATA || !STRAT_DATA.strategies.length){
+    bar.innerHTML = "数据日期 — · 仅研究展示，不构成投资建议";
+    cnt.textContent = "";
+  } else {
+    var cnote = STRAT_DATA.errors && STRAT_DATA.errors.length ? ' · <span style="color:var(--warn)">部分源用缓存</span>' : "";
+    bar.innerHTML = '数据日期 <b>' + esc(STRAT_DATA.asOf || "—") + '</b> · 仅研究展示，不构成投资建议' + cnote;
+    cnt.textContent = "共 " + STRAT_DATA.strategies.length + " 个策略";
+  }
+  renderStratList(); renderStratPerf(); renderStratHolding(); renderStratRebalance();
+}
+function openStratDetail(sid){
+  if(!STRAT_DATA) return;
+  var s = null;
+  for(var i=0;i<STRAT_DATA.strategies.length;i++) if(STRAT_DATA.strategies[i].id === sid){ s = STRAT_DATA.strategies[i]; break; }
+  if(!s) return;
+  var m = s.metrics || {};
+  document.getElementById("stSTitle").textContent = s.no + " 策略详情";
+  var html = '<div class="st-card-no">' + esc(stratGroupOf(s.group)) + (s.cached ? ' · 缓存 ' + esc(s.cachedDate || "") : '') + '</div>' +
+    '<div class="st-d-name">' + esc(s.name) + '</div>' +
+    '<div class="st-d-full">' + esc(s.fullName || s.intro || "") + '</div>' +
+    '<div class="st-d-meta">数据日期 ' + esc(s.asOf || "—") + ' · 来源 ' + esc(s.source || "—") + '</div>';
+  if(s.keywords && s.keywords.length || s.indices && s.indices.length){
+    html += '<div class="st-d-chips">';
+    for(var k=0;k<(s.keywords||[]).length;k++) html += '<span class="st-d-chip">' + esc(s.keywords[k]) + '</span>';
+    for(var x=0;x<(s.indices||[]).length;x++) html += '<span class="st-d-chip idx">' + esc(s.indices[x]) + '</span>';
+    html += '</div>';
+  }
+  html += '<div class="st-metrics">' +
+    '<div class="st-metric"><div class="v ' + stratCls(m.annual) + '">' + stratFmt(m.annual, "%") + '</div><div class="l">年化收益</div></div>' +
+    '<div class="st-metric"><div class="v ' + stratCls(m.maxDD) + '">' + stratFmt(m.maxDD, "%") + '</div><div class="l">最大回撤</div></div>' +
+    '<div class="st-metric"><div class="v">' + (m.sharpe != null ? Number(m.sharpe).toFixed(2) : "—") + '</div><div class="l">夏普比率</div></div>' +
+    '</div>';
+  var svg = stratCurveSVG(s.curve);
+  if(svg){
+    html += '<div class="st-d-chart"><div class="st-d-chart-hd"><span>累计收益曲线</span><span>' +
+      (s.curve.length) + ' 点抽样</span></div>' + svg + '</div>';
+  }
+  if(s.intro){ html += '<div class="st-d-sec">策略逻辑</div><div class="st-d-full" style="margin-top:var(--sp-2);color:var(--g-10)">' + esc(s.intro) + '</div>'; }
+  if(s.holding && s.holding.length){
+    html += '<div class="st-d-sec">当前持仓</div>';
+    for(var h=0;h<s.holding.length;h++)
+      html += '<div class="st-d-row"><span>' + esc(s.holding[h].name || "—") + '</span><span>' + esc(s.holding[h].weight || "—") + ' ' + esc(s.holding[h].cumPnl || "") + '</span></div>';
+  }
+  if(s.rebalance && s.rebalance.length){
+    html += '<div class="st-d-sec">最近调仓</div>';
+    for(var r=0;r<s.rebalance.length;r++)
+      html += '<div class="st-d-row"><span>' + esc(s.rebalance[r].date || "—") + '</span><span>' + esc(s.rebalance[r].summary || "—") + '</span></div>';
+  }
+  html += '<div class="st-foot">来源：' + esc(s.source || "—") + '。仅研究记录，不构成投资建议。</div>';
+  document.getElementById("stSBody").innerHTML = html;
+  document.getElementById("stSheet").classList.add("on");
+  document.getElementById("stSheet").setAttribute("aria-hidden", "false");
+}
+function closeStratDetail(){
+  document.getElementById("stSheet").classList.remove("on");
+  document.getElementById("stSheet").setAttribute("aria-hidden", "true");
+}
+document.getElementById("stTabs").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  stratTab = b.getAttribute("data-stab");
+  var bs = this.querySelectorAll("button");
+  for(var i=0;i<bs.length;i++){
+    var on = bs[i] === b;
+    bs[i].classList.toggle("on", on);
+    bs[i].setAttribute("aria-selected", on ? "true" : "false");
+  }
+  var panes = document.querySelectorAll(".st-pane");
+  for(var j=0;j<panes.length;j++) panes[j].classList.toggle("on", panes[j].id === "stPane-" + stratTab);
+});
+document.getElementById("stPane-list").addEventListener("click", function(e){
+  var c = e.target.closest(".st-card"); if(!c) return;
+  openStratDetail(c.getAttribute("data-sid"));
+});
+document.getElementById("stSClose").addEventListener("click", closeStratDetail);
+document.getElementById("stSDone").addEventListener("click", closeStratDetail);
+document.getElementById("stSheet").addEventListener("click", function(e){ if(e.target === this) closeStratDetail(); });
+
 /* ============ 跨天刷新 ============ */
 var lastDay = today();
 function tick(){
@@ -1877,6 +2212,10 @@ var _dashInit = loadDashCache();       /* 仪表盘：先读缓存即时渲染�
 if(_dashInit){ dashLive = _dashInit; }
 renderDashViews();      /* 温度 + 仪表盘同源渲染 */
 fetchDashLive();        /* 异步拉取仪表盘数据（温度随之刷新）；失败时保留缓存/待连接 */
+var _stratInit = loadStratCache();     /* 聚合策略商城：先读缓存即时渲染，再异步刷新 */
+if(_stratInit){ STRAT_DATA = _stratInit; stratState = "ok"; }
+renderStrategy();
+fetchStratLive();       /* 异步拉取策略数据；失败时保留缓存/待连接 */
 </script>
 </body>
 </html>

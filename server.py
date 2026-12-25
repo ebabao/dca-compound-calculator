@@ -714,6 +714,11 @@ def dashboard_api():
         return JSONResponse(status_code=503, content={"ok": False, "error": str(e)})
 
 
+# 策略商城管理 API（挂载到同一服务，复用 8766 端口）
+from backend.admin_api import router as admin_router  # noqa: E402
+app.include_router(admin_router)
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8766)
