@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-24T23:25:12.013331+00:00",
+  "ts": "2026-12-25T05:45:15.101943+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -9,7 +9,7 @@
       "index": {
         "name": "纳斯达克100",
         "ticker": "QQQM / NDX",
-        "close": 28003.51171875,
+        "close": 28003.509765625,
         "changePct": 0.5
       },
       "meta": {
