@@ -255,7 +255,8 @@ function showLogin(keepCred){
   if(curP) document.getElementById('lPass').value = curP;
 }
 function showMain(){ document.getElementById('loginView').style.display='none';
-  document.getElementById('mainView').style.display='block'; }
+  document.getElementById('mainView').style.display='block';
+  var le = document.getElementById('loginErr'); if(le) le.textContent = ''; }
 function isLoginVisible(){
   return document.getElementById('loginView').style.display !== 'none';
 }
@@ -502,6 +503,7 @@ function load(){
         (d.self_heal && d.self_heal.running ? ('运行中 · ' + (d.self_heal.healthy ? '健康' : '异常') + ' · 已修 ' + d.self_heal.heals + ' 次') : '未启动') + '</b></span>' +
       (d.published.errors.length ? '<span class="warn">缓存兜底：' + esc(d.published.errors.join(',')) + '</span>' : '');
     renderActions(); renderStrategies(); renderSources(); renderUiLayout(); renderPublish(); renderLogs();
+    showMain();
     switchTab(UI_TAB);
   }).catch(function(e){ msg('加载失败：' + e.message, true); });
 }
@@ -884,6 +886,12 @@ function rollback(seq){
 }
 
 if(tok()){ load(); } else { restorePrefs(); showLogin(true); }
+// 兜底：页面可见性恢复或跨标签页令牌变化时自动校准，不把在线用户踢回登录页
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden && tok() && isLoginVisible() && !document.getElementById('loginErr').textContent){
+    load();
+  }
+});
 </script>
 </body>
 </html>
