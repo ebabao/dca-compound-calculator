@@ -146,10 +146,13 @@
     {
       "id": "gv_nav",
       "name": "行业轮动B",
-      "adapter": "generic_nav",
+      "adapter": "gv_rotation",
       "base_url": "https://ebabao.github.io/gv_nav/data/",
       "endpoints": [
-        "nav.json"
+        "nav.json",
+        "signal.json",
+        "flow.json",
+        "meta.json"
       ],
       "enabled": true,
       "source": "开源研究院",

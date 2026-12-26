@@ -109,6 +109,29 @@ class TestAdaptersAndRegistry(unittest.TestCase):
             adp.build_from_docs({"id": "bad", "adapter": "generic_nav", "series_path": "missing"},
                                 {"nav": doc["nav"]}, False, None)
 
+    def test_gv_rotation_holding_and_rebalance(self):
+        dates, navs = make_series(days=500, step_pct=0.05)
+        src = {"id": "gv_nav", "adapter": "gv_rotation", "series_path": "blend"}
+        signal = {"as_of": "2026-12-25", "engines": {
+            "blend": {"growth_weight": 0.25, "value_weight": 0.75,
+                      "last_change": "2026-12-22", "action": "以价值为主", "target": "价值75% / 成长25%"}}}
+        flow = {"as_of": "2026-12-25", "rows": [
+            {"date": "2026-12-04", "engine": "blend", "action": "减至全仓价值", "target": "全仓价值"},
+            {"date": "2026-08-11", "engine": "blend", "action": "减仓", "target": "价值为主"},
+            {"date": "2026-01-12", "engine": "blend", "action": "切换", "target": "全仓价值"},
+            {"date": "2026-12-01", "engine": "main", "action": "切换", "target": "全仓成长"},
+        ]}
+        docs = {"nav": {"dates": dates, "blend": navs}, "signal": signal,
+                "flow": flow, "meta": {"as_of": "2026-12-25"}}
+        res = adp.build_from_docs(src, docs, False, None)
+        self.assertEqual(res["asOf"], "2026-12-25")
+        self.assertEqual(len(res["holding"]), 3)
+        self.assertEqual([h["weight"] for h in res["holding"]], ["75.00%", "12.50%", "12.50%"])
+        # 最近半年（2026-06-25 起）+ signal 最新切换；排除半年前与其他引擎
+        self.assertEqual([r["date"] for r in res["rebalance"]],
+                         ["2026-12-22", "2026-12-04", "2026-08-11"])
+        self.assertGreater(res["metrics"]["annual"], 0)
+
     def test_validate_truth_spec_and_layout(self):
         t = {"strategies": [{"id": "A", "name": "甲", "group": "g", "spec": {"选股逻辑": "动量"}}],
              "ui": {"layout": reg.DEFAULT_LAYOUT}}

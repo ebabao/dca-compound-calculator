@@ -335,6 +335,54 @@ def parse_generic_nav(docs, src, cached, cdate, label):
     return res
 
 
+def parse_gv_rotation(docs, src, cached, cdate, label):
+    """成长价值轮动（gv_nav）多引擎解析器：复用通用净值派生 + 从 signal.json 解析真实仓位与最近切换。
+
+    标的口径来自源站 meta.json.price_convention：
+      价值腿 = 红利低波ETF(512890)；成长腿 = 创业板ETF(159915) 50% + 科创50ETF(588000) 50%。
+    源站仅给出最近一次切换日期 last_change，不编造历史调仓明细。
+    """
+    res = parse_generic_nav(docs, src, cached, cdate, label)
+    signal = docs.get("signal") or {}
+    meta = docs.get("meta") or {}
+    eng_key = src.get("series_path") or "blend"
+    eng = (signal.get("engines") or {}).get(eng_key) or {}
+    gw = num(eng.get("growth_weight"))
+    vw = num(eng.get("value_weight"))
+    holding = []
+    if vw is not None and vw > 0:
+        holding.append({"name": "红利低波ETF(512890)",
+                        "weight": "%.2f%%" % (vw * 100), "cumPnl": None})
+    if gw is not None and gw > 0:
+        holding.append({"name": "创业板ETF(159915)",
+                        "weight": "%.2f%%" % (gw * 50), "cumPnl": None})
+        holding.append({"name": "科创50ETF(588000)",
+                        "weight": "%.2f%%" % (gw * 50), "cumPnl": None})
+    res["asOf"] = meta.get("as_of") or signal.get("as_of") or res.get("asOf")
+    # 调仓流水：优先 flow.json 中该引擎的真实切换记录，按最近半年（自然月）筛选；
+    # signal.last_change 若更新且未重复则补入首条。源站无流水时不编造。
+    rebalance = []
+    flow = docs.get("flow") or {}
+    end_dt = _parse_date(res.get("asOf")) or _parse_date(flow.get("as_of"))
+    cutoff = _shift_months(end_dt, 6) if end_dt else None
+    rows = [r for r in (flow.get("rows") or [])
+            if r.get("engine") == eng_key and _parse_date(r.get("date"))]
+    if cutoff:
+        rows = [r for r in rows if _parse_date(r["date"]) >= cutoff]
+    rows.sort(key=lambda r: r["date"], reverse=True)
+    for r in rows[:12]:
+        summary = " · ".join(x for x in (r.get("action"), r.get("target")) if x)
+        rebalance.append({"date": r["date"], "summary": summary})
+    lc = eng.get("last_change")
+    if lc and _parse_date(lc) and all(x["date"] != lc for x in rebalance):
+        if not cutoff or _parse_date(lc) >= cutoff:
+            summary = " · ".join(x for x in (eng.get("action"), eng.get("target")) if x)
+            rebalance.insert(0, {"date": lc, "summary": summary})
+    res["holding"] = holding
+    res["rebalance"] = rebalance
+    return res
+
+
 ADAPTERS = {
     "nav_metrics": {
         "label": "净值+指标型（nav.json 带 metrics，百分数口径）",
@@ -353,6 +401,12 @@ ADAPTERS = {
         "roles": ["nav"],
         "default_endpoints": ["nav.json"],
         "parse": parse_generic_nav,
+    },
+    "gv_rotation": {
+        "label": "成长价值轮动多引擎型（nav 多序列 + signal 真实仓位 + flow 最近半年调仓流水，指标由真实净值派生）",
+        "roles": ["nav", "signal", "flow", "meta"],
+        "default_endpoints": ["nav.json", "signal.json", "flow.json", "meta.json"],
+        "parse": parse_gv_rotation,
     },
 }
 
