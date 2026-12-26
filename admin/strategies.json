@@ -114,6 +114,19 @@
       "timeout_sec": 20,
       "cache_file": "data/strategies_cache.json",
       "adapter": "nav_segments"
+    },
+    {
+      "id": "src_v_probe",
+      "name": "实测探针",
+      "adapter": "nav_metrics",
+      "base_url": "https://ebabao.github.io/style-rotation-nav/data/",
+      "endpoints": [
+        "nav.json",
+        "signal.json",
+        "meta.json"
+      ],
+      "enabled": true,
+      "source": "自定义源"
     }
   ],
   "ui": {
@@ -152,8 +165,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-26T21:08:12.537018+00:00",
+  "updated_at": "2026-12-26T21:17:38.493784+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 11
+  "version": 12
 }

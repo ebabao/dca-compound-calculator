@@ -30,3 +30,6 @@
 {"ts": "2026-12-26T21:07:41.385837+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v10"}}
 {"ts": "2026-12-26T21:08:12.537519+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "11", "detail": {"strategy_count": 2}}
 {"ts": "2026-12-26T21:08:12.558971+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 2}}
+{"ts": "2026-12-26T21:17:38.494394+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "12", "detail": {"strategy_count": 2}}
+{"ts": "2026-12-26T21:17:38.499150+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 2}}
+{"ts": "2026-12-26T21:17:38.499361+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v12"}}
