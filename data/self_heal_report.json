@@ -1,1 +1,1 @@
-{"ts":"2026-12-26T21:34:06.297587+00:00","healthy":true,"healed":false,"issues":[],"advices":[{"type":"manual_strategy","target":"MANUAL-03","message":"纯手工策略无数据源绑定，绩效字段需人工维护或后续接入解析器"}],"as_of":"2026-12-25","strategy_count":2}
+{"ts":"2026-12-26T21:50:51.466623+00:00","healthy":true,"healed":false,"issues":[],"advices":[{"type":"manual_strategy","target":"MANUAL-04","message":"纯手工策略无数据源绑定，绩效字段需人工维护或后续接入解析器"}],"as_of":"2026-12-25","strategy_count":2}
