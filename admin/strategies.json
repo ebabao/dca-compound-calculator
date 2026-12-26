@@ -87,7 +87,7 @@
         "成长",
         "价值"
       ],
-      "status": "active",
+      "status": "archived",
       "visible": 1,
       "sort_order": 3,
       "url": "",
@@ -194,8 +194,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-26T21:48:37.867559+00:00",
+  "updated_at": "2026-12-26T21:49:59.573782+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 17
+  "version": 18
 }
