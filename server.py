@@ -746,12 +746,14 @@ _DATA_DIR = os.path.join(_WEB_ROOT, "data")
 @app.get("/", include_in_schema=False)
 @app.get("/admin", include_in_schema=False)
 def web_admin():
-    return FileResponse(_ADMIN_UI, media_type="text/html")
+    return FileResponse(_ADMIN_UI, media_type="text/html",
+                        headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 @app.get("/app", include_in_schema=False)
 def web_app():
-    return FileResponse(_APP_UI, media_type="text/html")
+    return FileResponse(_APP_UI, media_type="text/html",
+                        headers={"Cache-Control": "no-store, no-cache, must-revalidate"})
 
 
 # 注意：strategies_sync.json / strategies_cache.json / publish_snapshots.json / users.db
