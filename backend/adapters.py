@@ -210,7 +210,23 @@ def _map_metrics(mapping, root):
     return out
 
 
-def _finish(metrics, holding, rebalance, dates, values, cached, cdate, label):
+REBALANCE_MONTHS = 6  # 所有策略的「最近调仓」统一按最近半年（自然月）
+
+
+def recent_rebalances(rebalance, as_of, months=REBALANCE_MONTHS, limit=24):
+    """统一按最近半年筛选真实调仓记录，按日期降序（最新在前）；无 as_of 时以最新记录日为基准。"""
+    rows = [r for r in (rebalance or []) if r.get("date") and _parse_date(r.get("date"))]
+    ref = _parse_date(as_of) if as_of else None
+    if not ref and rows:
+        ref = max(_parse_date(r["date"]) for r in rows)
+    if ref:
+        cutoff = _shift_months(ref, months)
+        rows = [r for r in rows if _parse_date(r["date"]) >= cutoff]
+    rows.sort(key=lambda r: r["date"], reverse=True)
+    return rows[:limit]
+
+
+def _finish(metrics, holding, rebalance, dates, values, cached, cdate, label, as_of=None):
     drv = derive_from_series(dates, values)
     merged = dict(drv)
     merged.pop("startDate", None)
@@ -224,9 +240,9 @@ def _finish(metrics, holding, rebalance, dates, values, cached, cdate, label):
     return {
         "metrics": merged,
         "holding": holding or [],
-        "rebalance": rebalance or [],
+        "rebalance": recent_rebalances(rebalance, as_of),
         "curve": build_curve(dates, values),
-        "asOf": None,  # 由调用方填
+        "asOf": as_of,
         "source": label,
         "cached": bool(cached),
         "cachedDate": cdate if cached else None,
@@ -254,10 +270,16 @@ def parse_nav_metrics(docs, src, cached, cdate, label):
     holding = [{"name": x.get("name"),
                 "weight": ("%.2f%%" % x["weight"]) if x.get("weight") is not None else None,
                 "cumPnl": None} for x in cur]
-    rb = [{"date": signal.get("decision_date"), "summary": str(c)}
-          for c in (signal.get("changed") or [])[:6]]
-    res = _finish(m, holding, rb, nav.get("dates"), nav.get("nav"), cached, cdate, label)
-    res["asOf"] = meta.get("as_of") or nav.get("as_of")
+    # 调仓流水优先用 signal.rebalances（真实历史），回退 decision_date + changed
+    if signal.get("rebalances"):
+        rb = [{"date": r.get("date"),
+               "summary": " · ".join(x for x in (r.get("kind"), r.get("names"), r.get("reason")) if x)}
+              for r in signal["rebalances"]]
+    else:
+        rb = [{"date": signal.get("decision_date"), "summary": str(c)}
+              for c in (signal.get("changed") or [])]
+    as_of = meta.get("as_of") or signal.get("as_of") or nav.get("as_of")
+    res = _finish(m, holding, rb, nav.get("dates"), nav.get("nav"), cached, cdate, label, as_of)
     return res
 
 
@@ -287,9 +309,9 @@ def parse_nav_segments(docs, src, cached, cdate, label):
         holding.append({"name": "国债/避险", "weight": "%.0f%%" % (sh * 100), "cumPnl": None})
     rb = [{"date": r.get("eff_date") or r.get("date"),
            "summary": r.get("target_desc") or r.get("actual") or ""}
-          for r in (holdings_raw.get("rebalances") or [])[-6:]]
-    res = _finish(m, holding, rb, nav.get("dates"), nav.get("strategy"), cached, cdate, label)
-    res["asOf"] = meta.get("as_of") or holdings_raw.get("as_of") or nav.get("as_of")
+          for r in (holdings_raw.get("rebalances") or [])]
+    as_of = meta.get("as_of") or holdings_raw.get("as_of") or nav.get("as_of")
+    res = _finish(m, holding, rb, nav.get("dates"), nav.get("strategy"), cached, cdate, label, as_of)
     return res
 
 
@@ -329,9 +351,10 @@ def parse_generic_nav(docs, src, cached, cdate, label):
     for p in (_get_path(docs.get("holdings") or {}, "positions") or [])[:30]:
         holding.append({"name": p.get("name") or p.get("asset") or p.get("symbol"),
                         "weight": p.get("weight"), "cumPnl": None})
-    res = _finish(m, holding, [], dates, values, cached, cdate, label)
     meta = docs.get("meta") or {}
-    res["asOf"] = meta.get("as_of") or nav_doc.get("as_of") or (res["curve"][-1]["date"] if res["curve"] else None)
+    curve = build_curve(dates, values)
+    as_of = meta.get("as_of") or nav_doc.get("as_of") or (curve[-1]["date"] if curve else None)
+    res = _finish(m, holding, [], dates, values, cached, cdate, label, as_of)
     return res
 
 
@@ -358,28 +381,20 @@ def parse_gv_rotation(docs, src, cached, cdate, label):
                         "weight": "%.2f%%" % (gw * 50), "cumPnl": None})
         holding.append({"name": "科创50ETF(588000)",
                         "weight": "%.2f%%" % (gw * 50), "cumPnl": None})
-    res["asOf"] = meta.get("as_of") or signal.get("as_of") or res.get("asOf")
-    # 调仓流水：优先 flow.json 中该引擎的真实切换记录，按最近半年（自然月）筛选；
-    # signal.last_change 若更新且未重复则补入首条。源站无流水时不编造。
-    rebalance = []
+    as_of = meta.get("as_of") or signal.get("as_of") or res.get("asOf")
+    res["asOf"] = as_of
+    # 调仓流水：flow.json 中该引擎的真实切换记录 + signal.last_change 补首条，统一按最近半年筛选
     flow = docs.get("flow") or {}
-    end_dt = _parse_date(res.get("asOf")) or _parse_date(flow.get("as_of"))
-    cutoff = _shift_months(end_dt, 6) if end_dt else None
-    rows = [r for r in (flow.get("rows") or [])
-            if r.get("engine") == eng_key and _parse_date(r.get("date"))]
-    if cutoff:
-        rows = [r for r in rows if _parse_date(r["date"]) >= cutoff]
-    rows.sort(key=lambda r: r["date"], reverse=True)
-    for r in rows[:12]:
-        summary = " · ".join(x for x in (r.get("action"), r.get("target")) if x)
-        rebalance.append({"date": r["date"], "summary": summary})
+    rebalance = [{"date": r["date"],
+                  "summary": " · ".join(x for x in (r.get("action"), r.get("target")) if x)}
+                 for r in (flow.get("rows") or [])
+                 if r.get("engine") == eng_key and _parse_date(r.get("date"))]
     lc = eng.get("last_change")
     if lc and _parse_date(lc) and all(x["date"] != lc for x in rebalance):
-        if not cutoff or _parse_date(lc) >= cutoff:
-            summary = " · ".join(x for x in (eng.get("action"), eng.get("target")) if x)
-            rebalance.insert(0, {"date": lc, "summary": summary})
+        summary = " · ".join(x for x in (eng.get("action"), eng.get("target")) if x)
+        rebalance.append({"date": lc, "summary": summary})
     res["holding"] = holding
-    res["rebalance"] = rebalance
+    res["rebalance"] = recent_rebalances(rebalance, as_of or flow.get("as_of"))
     return res
 
 

@@ -132,6 +132,34 @@ class TestAdaptersAndRegistry(unittest.TestCase):
                          ["2026-12-22", "2026-12-04", "2026-08-11"])
         self.assertGreater(res["metrics"]["annual"], 0)
 
+    def test_recent_rebalances_half_year_all_adapters(self):
+        """所有适配器的「最近调仓」统一按最近半年（自然月）筛选，按日期降序。"""
+        dates, navs = make_series(days=500, step_pct=0.04)
+        # nav_metrics：signal.rebalances 含半年前与半年内记录
+        signal = {"as_of": "2026-12-25", "current": [{"name": "国债ETF", "weight": 1.0}],
+                  "rebalances": [
+                      {"date": "2026-12-21", "kind": "换仓", "names": "国债ETF", "reason": "避险"},
+                      {"date": "2026-07-10", "kind": "换仓", "names": "黄金ETF", "reason": "动量"},
+                      {"date": "2025-12-01", "kind": "换仓", "names": "纳指", "reason": "旧"},
+                  ]}
+        r1 = adp.build_from_docs({"id": "srn", "adapter": "nav_metrics"},
+                                 {"nav": {"dates": dates, "nav": navs,
+                                          "metrics": {"cagr": 20.0}}, "signal": signal,
+                                  "meta": {"as_of": "2026-12-25"}}, False, None)
+        self.assertEqual([r["date"] for r in r1["rebalance"]], ["2026-12-21", "2026-07-10"])
+        self.assertIn("换仓 · 国债ETF", r1["rebalance"][0]["summary"])
+        # nav_segments：holdings.rebalances 含半年前与半年内记录
+        holdings = {"as_of": "2026-12-24", "positions": [{"asset": "科创50", "weight": 1.0}],
+                    "rebalances": [
+                        {"eff_date": "2026-12-14", "target_desc": "科创50 100%"},
+                        {"eff_date": "2026-07-03", "target_desc": "国债ETF 100%"},
+                        {"eff_date": "2025-10-01", "target_desc": "旧调仓"},
+                    ]}
+        r2 = adp.build_from_docs({"id": "srnav", "adapter": "nav_segments"},
+                                 {"nav": {"dates": dates, "strategy": navs, "segments": [{"cagr": 0.25}]},
+                                  "holdings": holdings, "meta": {"as_of": "2026-12-24"}}, False, None)
+        self.assertEqual([r["date"] for r in r2["rebalance"]], ["2026-12-14", "2026-07-03"])
+
     def test_validate_truth_spec_and_layout(self):
         t = {"strategies": [{"id": "A", "name": "甲", "group": "g", "spec": {"选股逻辑": "动量"}}],
              "ui": {"layout": reg.DEFAULT_LAYOUT}}
