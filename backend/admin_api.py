@@ -142,9 +142,9 @@ def _publish_payload(truth, actor, note="manual"):
     sync_map = pub.load_json(pub.SYNC, {}) or {}
     payload = pub.render(truth, sync_map)
     for s in payload["strategies"]:
-        m = s.get("metrics") or {}
-        if not s.get("group") or m.get("annual") is None or m.get("maxDD") is None:
-            raise HTTPException(422, "策略 %s 缺少分组或关键指标，拒绝发布（不编造）" % s.get("id"))
+        # 纯手工策略允许无真实指标/曲线上线（前台显示「—」，不编造数字）；仅强制分组必填
+        if not s.get("group"):
+            raise HTTPException(422, "策略 %s 缺少分组，拒绝发布" % s.get("id"))
     old = pub.load_json(pub.OUT)
     changed = old is None or pub.content_hash(old) != pub.content_hash(payload)
     snap = pub.record_snapshot(payload, note=note, published_by=actor) if changed else None

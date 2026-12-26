@@ -919,10 +919,11 @@ const STRAT_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/strategies.js
   const vals = await cards.locator('.st-metric .v').allTextContents();
   const countTxt = (await page.locator('#stCount').textContent()).trim();
   const hbar = (await page.locator('#stHbar').textContent()).trim();
-  const passList = cardCnt === 2 &&
-    names.some(n => /大类资产轮动/.test(n)) && names.some(n => /行业轮动增强/.test(n)) &&
-    vals.some(v => /%/.test(v)) && /共 2 个策略/.test(countTxt) && /不构成投资建议/.test(hbar);
-  ok('T-S1', '策略列表：2 个轮动策略卡片/名称/指标/计数/免责', passList,
+  const expectCnt = STRAT_FIX.strategies.length;
+  const namesMatch = STRAT_FIX.strategies.every(s => names.some(n => n.includes(s.name)));
+  const passList = cardCnt === expectCnt && namesMatch &&
+    vals.some(v => /%/.test(v)) && countTxt.includes('共 ' + expectCnt + ' 个策略') && /不构成投资建议/.test(hbar);
+  ok('T-S1', '策略列表：卡片/名称/指标/计数/免责与发布产物一致', passList,
     `卡片=${cardCnt} 名称=${names.join('|')} 计数="${countTxt}"`);
 
   // 点击卡片打开详情抽屉：SVG 曲线 + 当前持仓 + 策略逻辑
@@ -966,8 +967,8 @@ const STRAT_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/strategies.js
     if (!on) passTabs = false;
   }
   const perfRows = await page.locator('#stPane-perf .st-tbl tbody tr').count();
-  ok('T-S3', '子 Tab 切换：业绩/持仓/调仓 + 业绩表行数', passTabs && perfRows === 2,
-    `业绩表行=${perfRows}`);
+  ok('T-S3', '子 Tab 切换：业绩/持仓/调仓 + 业绩表行数', passTabs && perfRows === expectCnt,
+    `业绩表行=${perfRows} 预期=${expectCnt}`);
 
   // 移动端无横向滚动 + 热区
   const m = await page.evaluate(() => ({

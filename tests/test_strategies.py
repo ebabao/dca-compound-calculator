@@ -66,15 +66,22 @@ class TestStrategies(unittest.TestCase):
     def test_output_contract(self):
         with open(os.path.join(ROOT, "data", "strategies.json"), encoding="utf-8") as f:
             d = json.load(f)
+        with open(os.path.join(ROOT, "admin", "strategies.json"), encoding="utf-8") as f:
+            truth = json.load(f)
         self.assertTrue(d["ok"])
-        self.assertEqual(len(d["strategies"]), 2)
+        expected = {s["id"] for s in truth["strategies"]
+                    if s.get("status") == "active" and s.get("visible", 1) == 1}
         ids = {s["id"] for s in d["strategies"]}
-        self.assertEqual(ids, {"SRN-v142", "SRNAV-v10"})
+        self.assertEqual(ids, expected)
+        self.assertTrue({"SRN-v142", "SRNAV-v10"}.issubset(ids))
         for s in d["strategies"]:
-            self.assertIsNotNone(s["metrics"]["annual"])
-            self.assertIsNotNone(s["metrics"]["maxDD"])
             self.assertIn("url", s)
-            self.assertTrue(len(s["curve"]) >= 2)
+            m = s.get("metrics") or {}
+            # 同步策略须有真实指标与曲线；纯手工策略允许空指标/空曲线（前台显示「—」，不编造）
+            if s["id"] in ("SRN-v142", "SRNAV-v10"):
+                self.assertIsNotNone(m.get("annual"))
+                self.assertIsNotNone(m.get("maxDD"))
+                self.assertTrue(len(s["curve"]) >= 2)
 
 
 if __name__ == "__main__":

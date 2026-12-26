@@ -66,8 +66,9 @@ def check_contract(payload, truth):
         c = s.get("curve") or []
         if c and len(c) < 2:
             issues.append("%s 曲线点数不足: %d" % (sid, len(c)))
-        if not s.get("asOf"):
-            issues.append("%s 缺少数据日期 asOf" % sid)
+        # 纯手工策略无同步数据时允许 asOf 为空（前台显示「—」，不编造）
+        if not s.get("asOf") and (s.get("curve") or (s.get("metrics") or {}).get("annual") is not None):
+            issues.append("%s 有数据但缺少数据日期 asOf" % sid)
         if s.get("holding") or s.get("rebalance"):
             issues.append("%s 公开产物包含未脱敏的持仓/调仓数据" % sid)
     return issues

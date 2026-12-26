@@ -18,6 +18,7 @@ if ROOT not in sys.path:
 
 from fastapi.testclient import TestClient  # noqa: E402
 from backend import registry as reg, adapters as adp, actions as act, publish as pub, admin_auth as auth  # noqa: E402
+from backend import admin_api as api, self_heal  # noqa: E402
 import server  # noqa: E402
 
 
@@ -192,6 +193,23 @@ class TestAdminExtensibilityAPI(unittest.TestCase):
         bad["strategies"] = [dict(bad["strategies"][0], spec="bad-spec")]
         r2 = self.c.put("/api/admin/truth", headers=self.h, json=bad)
         self.assertEqual(r2.status_code, 400)
+
+    def test_manual_strategy_without_metrics_can_publish(self):
+        """纯手工策略无真实指标/曲线也可上线（前台显示「—」，不编造），且自愈健康。"""
+        truth = pub.load_json(self.truth)
+        manual = {"id": "MANUAL-99", "no": "99", "name": "手工策略", "group": "rotation",
+                  "status": "active", "visible": 1, "sort_order": 99, "source_id": None,
+                  "source_strategy_key": None, "intro": "", "url": "", "spec": {}}
+        truth["strategies"] = list(truth["strategies"]) + [manual]
+        res = api._publish_payload(truth, "admin", note="manual")
+        self.assertTrue(res["ok"])
+        self.assertTrue(res["changed"])
+        out = pub.load_json(pub.OUT)
+        found = next((s for s in out["strategies"] if s["id"] == "MANUAL-99"), None)
+        self.assertIsNotNone(found)
+        self.assertEqual(found["metrics"], {})
+        self.assertEqual(found["curve"], [])
+        self.assertEqual(self_heal.check_contract(out, truth), [])
 
 
 if __name__ == "__main__":

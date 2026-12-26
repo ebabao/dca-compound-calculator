@@ -630,10 +630,10 @@ function addStrategy(){
     id:'MANUAL-'+String(n).padStart(2,'0'), source_strategy_key:null,
     group:(T.groups[0]||{}).id||'rotation', source_id:null,
     no:String(n).padStart(2,'0'), name:'新策略 '+n, fullName:'', intro:'',
-    keywords:[], indices:[], status:'draft', visible:1, sort_order:n, url:'',
+    keywords:[], indices:[], status:'active', visible:1, sort_order:n, url:'',
     spec:{'所用策略':'', '选股逻辑':''}
   });
-  renderStrategies(); msg('已新增草稿策略，填写后点「保存并上线」', false);
+  renderStrategies(); msg('已新增策略（默认上线，无真实指标/曲线时前台显示「—」，不编造）；填写后点「保存并上线」', false);
 }
 function delStrategy(i){ T.strategies[i].status = 'archived'; renderStrategies(); msg('已标为归档，保存后生效', false); }
 
