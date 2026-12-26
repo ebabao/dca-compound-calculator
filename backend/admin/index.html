@@ -856,8 +856,13 @@ function saveTruth(){
     return api('/truth', {method:'PUT', body:payload})
       .then(function(d){
         var p = d.publish || {}, u = d.push || {};
+        if(p.error){
+          msg('真相源已保存 v' + d.version + '，但发布被拒：' + p.error +
+              '（新增策略需绑定数据源并同步出真实指标后，再把状态改为 active 才会上线；不编造指标）', true);
+          return load();
+        }
         var s = '已保存真相源 v' + d.version + ' 并发布（' + (p.changed ? '产物已更新' : '产物无变化') + ' · asOf=' + (p.asOf||'—') + '）' + pushNote(u);
-        msg(s, !!(p.error || u.error)); return load();
+        msg(s, !!u.error); return load();
       })
       .catch(function(e){
         // 版本冲突（其他标签页或后台操作更新了真相源）：取最新版本号重试一次，保留当前编辑
