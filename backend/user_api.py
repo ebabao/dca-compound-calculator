@@ -44,15 +44,39 @@ def _bearer(authorization: str = Header(default="")) -> str:
     return ""
 
 
-def current_user(authorization: str = Header(default="")):
-    u = umod.user_by_token(_bearer(authorization))
+def _candidate_tokens(authorization="", x_user_token="", token="", ut=""):
+    # 公网代理会用分享码 Bearer 覆盖 Authorization，因此多个候选逐个尝试
+    return [t for t in (
+        (x_user_token or "").strip(),
+        (ut or "").strip(),
+        (token or "").strip(),
+        _bearer(authorization),
+    ) if t]
+
+
+def _resolve_user(authorization="", x_user_token="", token="", ut=""):
+    for t in _candidate_tokens(authorization, x_user_token, token, ut):
+        u = umod.user_by_token(t)
+        if u:
+            return u
+    return None
+
+
+def current_user(authorization: str = Header(default=""),
+                 x_user_token: str = Header(default=""),
+                 token: str = Query(default=""),
+                 ut: str = Query(default="")):
+    u = _resolve_user(authorization, x_user_token, token, ut)
     if not u:
         raise HTTPException(401, "请先登录或登录已过期")
     return u
 
 
-def require_whitelist(authorization: str = Header(default="")):
-    u = current_user(authorization)
+def require_whitelist(authorization: str = Header(default=""),
+                      x_user_token: str = Header(default=""),
+                      token: str = Query(default=""),
+                      ut: str = Query(default="")):
+    u = current_user(authorization, x_user_token, token, ut)
     if not u["isWhitelisted"]:
         raise HTTPException(403, "该功能仅对白名单会员开放")
     return u
@@ -126,10 +150,14 @@ def api_login(body: LoginIn, x_forwarded_for: str = Header(default="")):
 
 
 @auth_router.post("/logout")
-def api_logout(authorization: str = Header(default="")):
-    tok = _bearer(authorization)
-    if tok:
-        umod.logout(tok)
+def api_logout(authorization: str = Header(default=""),
+               x_user_token: str = Header(default=""),
+               token: str = Query(default=""),
+               ut: str = Query(default="")):
+    for t in _candidate_tokens(authorization, x_user_token, token, ut):
+        if umod.user_by_token(t):
+            umod.logout(t)
+            break
     return {"ok": True}
 
 

@@ -2753,11 +2753,16 @@ function userApi(path, opt, auth){
   var headers = {"Content-Type": "application/json"};
   if(auth !== false){
     var t = meState.token || loadToken();
-    if(t) headers["Authorization"] = "Bearer " + t;
+    if(t){ headers["Authorization"] = "Bearer " + t; headers["X-User-Token"] = t; }
   }
   var base = userApiBase();
+  var authToken = auth !== false ? (meState.token || loadToken()) : "";
   function call(b, allowFallback){
     var url = withShare(b + path);
+    // 公网代理会用分享码覆盖 Authorization，附带 ?ut= 兜底保证会员态可用
+    if(authToken && url.indexOf("ut=") < 0){
+      url += (url.indexOf("?") >= 0 ? "&" : "?") + "ut=" + encodeURIComponent(authToken);
+    }
     return fetch(url, {
       method: opt.method || "GET",
       headers: headers,
