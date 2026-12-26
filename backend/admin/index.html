@@ -290,7 +290,7 @@ async function api(path, opt){
       _reloginErr || '登录状态已失效，请重新登录后继续操作';
     throw new Error(d.detail || '登录已过期');
   }
-  if(!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+  if(!r.ok){ var err = new Error(d.detail || ('HTTP ' + r.status)); err.status = r.status; throw err; }
   return d;
 }
 function silentRelogin(){
@@ -847,14 +847,29 @@ function pushNote(d){
 }
 function saveTruth(){
   blurActive();
-  syncSpecs(); syncSources(); syncUi();
-  api('/truth', {method:'PUT', body:{version:T.version, strategies:T.strategies, groups:T.groups, sources:T.sources, ui:T.ui, updated_at:T.updated_at, note:T.note, version_lock:true, auto_publish:true, auto_push:true}})
-    .then(function(d){
-      var p = d.publish || {}, u = d.push || {};
-      var s = '已保存真相源 v' + d.version + ' 并发布（' + (p.changed ? '产物已更新' : '产物无变化') + ' · asOf=' + (p.asOf||'—') + '）' + pushNote(u);
-      msg(s, !!(p.error || u.error)); return load();
-    })
-    .catch(function(e){ msg('保存失败：'+e.message, true); });
+  syncSpecs(); var srcOk = syncSources(); syncUi();
+  if(!srcOk){ msg('保存已中止：数据源配置中有 JSON 格式错误，请修正后再保存', true); return; }
+  var payload = {strategies:T.strategies, groups:T.groups, sources:T.sources, ui:T.ui,
+                 updated_at:T.updated_at, note:T.note, version_lock:true, auto_publish:true, auto_push:true};
+  function submit(ver, retried){
+    payload.version = ver;
+    return api('/truth', {method:'PUT', body:payload})
+      .then(function(d){
+        var p = d.publish || {}, u = d.push || {};
+        var s = '已保存真相源 v' + d.version + ' 并发布（' + (p.changed ? '产物已更新' : '产物无变化') + ' · asOf=' + (p.asOf||'—') + '）' + pushNote(u);
+        msg(s, !!(p.error || u.error)); return load();
+      })
+      .catch(function(e){
+        // 版本冲突（其他标签页或后台操作更新了真相源）：取最新版本号重试一次，保留当前编辑
+        if(e.status === 409 && !retried){
+          return api('/state').then(function(st){
+            return submit(st.truth.version, true);
+          }).catch(function(){ msg('保存失败：'+e.message, true); });
+        }
+        msg('保存失败：'+e.message, true);
+      });
+  }
+  return submit(T.version, false);
 }
 function syncNow(){
   msg('同步中…', false);
