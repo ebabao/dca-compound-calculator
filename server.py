@@ -58,7 +58,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],       # 本地小程序（file:// / localhost）跨域读取
     allow_credentials=False,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -727,12 +727,16 @@ def dashboard_api():
 
 # 策略商城管理 API（挂载到同一服务，复用 8766 端口）
 from backend.admin_api import router as admin_router  # noqa: E402
+from backend.user_api import auth_router as user_auth_router, member_router, admin_users_router  # noqa: E402
 from backend import self_heal as _self_heal  # noqa: E402
 app.include_router(admin_router)
+app.include_router(user_auth_router)
+app.include_router(member_router)
+app.include_router(admin_users_router)
 # 启动后台常驻自动修复守护（受控、只修数据层、每 5 分钟巡检；STRAT_HEAL_INTERVAL=0 可关闭）
 _self_heal.start_daemon()
 
-# 公网单端口路由：/ 与 /admin 直达管理后台登录页；/app 为定投小程序；/data/*.json 为静态数据
+# 公网单端口路由：/ 与 /admin 直达管理后台登录页；/app 为定投小程序（会员登录/持仓查看）；/data/*.json 仅公开白名单
 _WEB_ROOT = os.path.dirname(os.path.abspath(__file__))
 _ADMIN_UI = os.path.join(_WEB_ROOT, "backend", "admin", "index.html")
 _APP_UI = os.path.join(_WEB_ROOT, "index.html")
@@ -750,9 +754,11 @@ def web_app():
     return FileResponse(_APP_UI, media_type="text/html")
 
 
+# 注意：strategies_sync.json / strategies_cache.json / publish_snapshots.json / users.db
+# 含有非公开原始缓存、历史快照或用户数据，绝不通过公网 /data/ 直接下载！
 _DATA_WHITELIST = {
-    "dashboard.json", "strategies.json", "strategies_sync.json",
-    "strategies_cache.json", "breadth_cache.json", "publish_snapshots.json",
+    "dashboard.json", "strategies.json",
+    "breadth_cache.json",
     "self_heal_report.json",
 }
 

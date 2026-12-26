@@ -48,12 +48,13 @@ def content_hash(payload):
     return hashlib.sha256(json.dumps(core, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()
 
 
-def render(truth, sync_map, errors=None, ts=None):
+def render(truth, sync_map, errors=None, ts=None, include_private=False):
     """合并真相源与同步数据，产出前端契约 payload。
 
     truth: admin/strategies.json 解析结果
     sync_map: {source_strategy_key: {metrics, holding, rebalance, curve, asOf, source, cached, cachedDate}}
     errors: 同步阶段失败的源标识列表（用于前端「部分源用缓存」提示）
+    include_private: 默认 False（公开产物不含持仓/调仓）；仅会员接口传 True 时输出私有字段。
     """
     errors = errors or []
     sources = {s["id"]: s for s in (truth.get("sources") or [])}
@@ -80,8 +81,8 @@ def render(truth, sync_map, errors=None, ts=None):
             "keywords": s.get("keywords") or [],
             "indices": s.get("indices") or [],
             "metrics": syn.get("metrics") or {},
-            "holding": syn.get("holding") or [],
-            "rebalance": syn.get("rebalance") or [],
+            "holding": (syn.get("holding") or []) if include_private else [],
+            "rebalance": (syn.get("rebalance") or []) if include_private else [],
             "curve": syn.get("curve") or [],
             "asOf": syn.get("asOf"),
             "source": syn.get("source") or src.get("source"),

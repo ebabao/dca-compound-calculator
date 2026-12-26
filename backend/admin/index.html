@@ -130,6 +130,7 @@ a{color:var(--brand);text-decoration:none}
     <button type="button" data-mod="ui" onclick="switchTab('ui')">指标与布局</button>
     <button type="button" data-mod="publish" onclick="switchTab('publish')">发布与自愈</button>
     <button type="button" data-mod="logs" onclick="switchTab('logs')">任务与审计</button>
+    <button type="button" data-mod="users" onclick="switchTab('users')">用户与白名单</button>
   </div>
 
   <div class="mod-pane" id="mod-strategies">
@@ -179,6 +180,29 @@ a{color:var(--brand);text-decoration:none}
     <div class="card">
       <div class="card-hd"><b>操作审计（最近 50 条）</b></div>
       <div id="audit"></div>
+    </div>
+  </div>
+
+  <div class="mod-pane" id="mod-users" style="display:none">
+    <div class="card">
+      <div class="card-hd"><b>用户与白名单管理</b><span class="muted">加入白名单后，用户在「我的」页刷新会员状态即可查看当前持仓与最新调仓</span></div>
+      <div class="bar" style="margin-bottom:10px">
+        <span>注册用户 <b id="uTotal">0</b></span>
+        <span>白名单会员 <b id="uVip">0</b></span>
+        <span class="ok">当前筛选 <b id="uShown">0</b></span>
+      </div>
+      <div class="bar" style="margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <input id="uQ" type="text" placeholder="按用户名搜索" style="padding:8px 10px;border-radius:6px;border:1px solid var(--line,#333);background:transparent;color:inherit;min-width:160px">
+        <select id="uOnly" style="padding:8px;border-radius:6px;border:1px solid var(--line,#333);background:#1b1d1b;color:inherit">
+          <option value="0">全部用户</option>
+          <option value="1">仅白名单</option>
+        </select>
+        <button type="button" onclick="loadUsers()">查询</button>
+        <button type="button" class="primary" onclick="uBatch(true)">批量加入白名单</button>
+        <button type="button" onclick="uBatch(false)">批量移出白名单</button>
+        <button type="button" onclick="uToggleAll()">全选 / 反选</button>
+      </div>
+      <div id="uList" class="tbl-wrap"></div>
     </div>
   </div>
 </div>
@@ -325,6 +349,88 @@ function switchTab(name){
   for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-mod')===name);
   var panes = document.querySelectorAll('.mod-pane');
   for(var j=0;j<panes.length;j++) panes[j].style.display = (panes[j].id === 'mod-' + name) ? 'block' : 'none';
+  if(name === 'users') loadUsers();
+}
+
+/* ---------- 用户与白名单 ---------- */
+var U_ITEMS = [];
+async function loadUsers(){
+  var q = encodeURIComponent((document.getElementById('uQ')||{}).value || '');
+  var only = (document.getElementById('uOnly')||{}).value === '1';
+  try{
+    var d = await api('/users?q=' + q + '&whitelistOnly=' + (only ? 'true' : 'false'));
+    U_ITEMS = d.items || [];
+    document.getElementById('uTotal').textContent = d.total || 0;
+    document.getElementById('uVip').textContent = d.whitelisted || 0;
+    document.getElementById('uShown').textContent = U_ITEMS.length;
+    var h = '<table style="width:100%;border-collapse:collapse;font-size:13px">' +
+      '<thead><tr style="text-align:left;border-bottom:1px solid rgba(255,255,255,.12)">' +
+      '<th style="padding:8px 6px">ID</th><th>用户名</th><th>白名单状态</th><th>权限操作</th><th>备注</th><th>注册时间</th><th>最近登录</th><th>账号管理</th></tr></thead><tbody>';
+    U_ITEMS.forEach(function(u){
+      h += '<tr style="border-bottom:1px solid rgba(255,255,255,.06)">' +
+        '<td style="padding:8px 6px"><input type="checkbox" class="u-chk" value="' + u.id + '"> ' + u.id + '</td>' +
+        '<td><b>' + esc(u.username) + '</b></td>' +
+        '<td>' + (u.isWhitelisted ? '<span class="ok">● 已开通白名单</span>' : '<span class="muted">未开通</span>') + '</td>' +
+        '<td><button type="button" onclick="uOne(' + u.id + ',' + (!u.isWhitelisted) + ')">' + (u.isWhitelisted ? '移出白名单' : '加入白名单') + '</button></td>' +
+        '<td><div style="display:flex;gap:6px"><input type="text" id="uNote' + u.id + '" value="' + esc(u.note || '') + '" placeholder="备注" style="width:110px;padding:5px;border-radius:5px;border:1px solid rgba(255,255,255,.15);background:transparent;color:inherit">' +
+        '<button type="button" onclick="uSaveNote(' + u.id + ')">保存</button></div></td>' +
+        '<td class="muted">' + fmtTime(u.createdAt) + '</td>' +
+        '<td class="muted">' + fmtTime(u.lastLoginAt) + '</td>' +
+        '<td><div style="display:flex;gap:6px"><button type="button" onclick="uResetPwd(' + u.id + ')">重置密码</button>' +
+        '<button type="button" class="danger" onclick="uDel(' + u.id + ')">删除</button></div></td></tr>';
+    });
+    h += '</tbody></table>';
+    if(!U_ITEMS.length) h = '<p class="muted" style="padding:14px 0">暂无匹配的用户</p>';
+    document.getElementById('uList').innerHTML = h;
+  }catch(e){ msg('加载用户失败：' + e.message, true); }
+}
+function uSelected(){
+  return Array.prototype.map.call(document.querySelectorAll('.u-chk:checked'), function(c){ return +c.value; });
+}
+async function uOne(uid, wl){
+  await uSetWl([uid], wl);
+}
+async function uBatch(wl){
+  var ids = uSelected();
+  if(!ids.length){ msg('请先勾选用户', true); return; }
+  await uSetWl(ids, wl);
+}
+async function uSetWl(ids, wl){
+  try{
+    var note = wl ? prompt('可为这批会员填写备注（可留空）：', '') : null;
+    var body = {userIds: ids, whitelisted: wl};
+    if(note !== null && note !== '') body.note = note;
+    await api('/users/whitelist', {method:'POST', body: body});
+    msg(wl ? '已加入白名单' : '已移出白名单', false);
+    loadUsers();
+  }catch(e){ msg(e.message, true); }
+}
+function uToggleAll(){
+  var all = document.querySelectorAll('.u-chk');
+  var anyUnchecked = Array.prototype.some.call(all, function(c){ return !c.checked; });
+  for(var i=0;i<all.length;i++) all[i].checked = anyUnchecked;
+}
+async function uSaveNote(uid){
+  try{
+    await api('/users/note', {method:'POST', body:{userId: uid, note: document.getElementById('uNote' + uid).value}});
+    msg('备注已保存', false);
+  }catch(e){ msg(e.message, true); }
+}
+async function uResetPwd(uid){
+  var p = prompt('为该用户设置新密码（至少 6 位）：');
+  if(!p) return;
+  try{
+    await api('/users/reset-password', {method:'POST', body:{userId: uid, newPassword: p}});
+    msg('密码已重置，该用户旧会话已失效', false);
+  }catch(e){ msg(e.message, true); }
+}
+async function uDel(uid){
+  if(!confirm('确认删除该用户？此操作不可恢复。')) return;
+  try{
+    await api('/users/' + uid, {method:'DELETE'});
+    msg('用户已删除', false);
+    loadUsers();
+  }catch(e){ msg(e.message, true); }
 }
 function renderActions(){
   var box = document.getElementById('actionBox');

@@ -21,8 +21,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTROLLED = [
     "admin/strategies.json",
     "data/strategies.json",
-    "data/strategies_sync.json",
-    "data/strategies_cache.json",
     "data/publish_snapshots.json",
     "data/admin_audit.jsonl",
 ]

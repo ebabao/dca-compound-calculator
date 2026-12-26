@@ -104,6 +104,7 @@ class TestAdminAuth(unittest.TestCase):
         self.assertIn("策略商城管理后台", self.c.get("/").text)
         self.assertIn("loginForm", self.c.get("/admin").text)
         self.assertIn("var views", self.c.get("/app").text)
+        self.assertEqual(self.c.get("/app").status_code, 200)
         self.assertEqual(self.c.get("/data/strategies.json").status_code, 200)
         self.assertEqual(self.c.get("/data/admin_cred.json").status_code, 404)
         self.assertEqual(self.c.get("/data/../backend/admin_auth.py").status_code, 404)

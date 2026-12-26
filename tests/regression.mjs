@@ -94,16 +94,16 @@ setGroup('基础');
 {
   const tabs = page.locator('.tab button');
   const cnt = await tabs.count();
-  let pass = cnt === 4;
-  for (const v of ['home', 'calc', 'check', 'strategy']) {
+  let pass = cnt === 5;
+  for (const v of ['home', 'calc', 'check', 'strategy', 'me']) {
     await page.click(`.tab button[data-v="${v}"]`);
     const vis = await page.locator(`#v-${v}`).isVisible();
     const others = [];
-    for (const o of ['home', 'calc', 'check', 'strategy']) if (o !== v) others.push(await page.locator(`#v-${o}`).isVisible());
+    for (const o of ['home', 'calc', 'check', 'strategy', 'me']) if (o !== v) others.push(await page.locator(`#v-${o}`).isVisible());
     if (!vis || others.some(Boolean)) pass = false;
   }
   await page.click('.tab button[data-v="home"]');
-  ok('T01', '四板块 Tab 切换（含策略栏目）', pass, `tab 数=${cnt}`);
+  ok('T01', '五板块 Tab 切换（含策略与我的栏目）', pass, `tab 数=${cnt}`);
 }
 
 /* ============ T02 首页默认数据 ============ */
@@ -846,7 +846,7 @@ await page.click('.tab button[data-v="check"]');
       dlHref: (document.getElementById('mDl').getAttribute('href') || '').startsWith('blob:')
     };
   });
-  const srcText = await page.locator('.src').innerText();
+  const srcText = await page.locator('#v-check .src').innerText();
   const pass = !tpl.err && !tpl.hasImg && tpl.quoteEm >= 1 && /远足/.test(tpl.sign || '') &&
     /远足复利组合实盘/.test(tpl.brand || '') && /定投|复利|价值/.test(tpl.kicker || '') &&
     /对抗人性|考人性|停止扣款/.test(tpl.quote || '') &&

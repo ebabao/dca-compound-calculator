@@ -341,7 +341,7 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 
 /* ---------- 底部导航：线性 SVG 图标 + 文字 ---------- */
 .tab{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:440px;
-  display:grid;grid-template-columns:repeat(4,1fr);background:var(--g-1);
+  display:grid;grid-template-columns:repeat(5,1fr);background:var(--g-1);
   border-top:1px solid var(--g-5);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
 .tab button{position:relative;min-height:var(--tab-h);display:flex;flex-direction:column;
   align-items:center;justify-content:center;gap:var(--sp-1);font-size:var(--fs-12);color:var(--g-8);
@@ -404,6 +404,68 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .st-tbl th{color:var(--g-8);font-weight:500}
 .st-tbl td{color:var(--g-11)}
 .st-empty{margin:var(--sp-4) var(--pad);font-size:var(--fs-12);color:var(--g-8);line-height:1.6}
+/* ---------- 用户体系与白名单权限（墨金风格延续） ---------- */
+.st-lock-ico{display:inline-flex;vertical-align:-2px;margin-left:2px;color:var(--brand-dim)}
+.st-lock-ico svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:1.8}
+.vip-lock{margin:var(--sp-4) var(--pad) 0;padding:var(--sp-6) var(--sp-4) var(--sp-5);
+  background:var(--g-2);border:1px solid var(--g-5);border-radius:var(--r-8);
+  display:flex;flex-direction:column;align-items:center;text-align:center}
+.vip-lock-ico{width:56px;height:56px;border-radius:50%;background:var(--brand-wash);
+  border:1px solid var(--brand-dim);display:flex;align-items:center;justify-content:center;color:var(--brand);margin-bottom:var(--sp-3)}
+.vip-lock-ico svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vip-lock h3{font-size:var(--fs-16);font-weight:600;color:var(--g-11)}
+.vip-lock p{margin-top:var(--sp-2);font-size:var(--fs-12);color:var(--g-9);line-height:1.65;max-width:320px}
+.vip-chips{display:flex;gap:var(--sp-2);flex-wrap:wrap;justify-content:center;margin-top:var(--sp-4)}
+.vip-chips span{font-size:var(--fs-10);color:var(--brand);background:var(--brand-wash);
+  padding:4px 10px;border-radius:99px;border:1px solid rgba(200,164,92,.25)}
+.vip-lock .vip-btn{margin-top:var(--sp-5);width:100%;min-height:44px;border-radius:var(--r-6);
+  background:var(--brand);color:#15130C;font-size:var(--fs-14);font-weight:600}
+.vip-lock .vip-btn.sub{background:transparent;border:1px solid var(--brand);color:var(--brand)}
+.st-d-sec + .vip-lock{margin-left:0;margin-right:0}
+#stSBody .vip-lock{margin-left:0;margin-right:0}
+.me-hero{margin:calc(env(safe-area-inset-top,0px) + var(--sp-4)) var(--pad) 0;
+  padding:var(--sp-5) var(--sp-4);border-radius:var(--r-8);
+  background:linear-gradient(125deg,#1F1C14 0%,#2A2416 55%,#151614 100%);border:1px solid var(--brand-dim)}
+.me-prof{display:flex;align-items:center;gap:var(--sp-3)}
+.me-ava{width:52px;height:52px;border-radius:50%;background:var(--brand-wash);border:1px solid var(--brand-dim);
+  color:var(--brand);font-size:var(--fs-20);font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.me-name{font-size:var(--fs-18);font-weight:600;color:var(--g-12);display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.me-badge{font-size:var(--fs-10);font-weight:500;padding:2px 8px;border-radius:99px;background:var(--g-4);color:var(--g-9);border:1px solid var(--g-6)}
+.me-badge.vip{background:var(--brand-wash);color:var(--brand);border-color:var(--brand-dim)}
+.me-sub{margin-top:var(--sp-2);font-size:var(--fs-12);color:var(--g-9)}
+.me-card{margin:var(--sp-4) var(--pad) 0;padding:var(--sp-4);background:var(--g-2);border:1px solid var(--g-5);border-radius:var(--r-8)}
+.me-card h4{font-size:var(--fs-14);font-weight:600;color:var(--g-11);margin-bottom:var(--sp-2)}
+.me-card p{font-size:var(--fs-12);color:var(--g-9);line-height:1.6}
+.me-benefit{display:flex;align-items:center;justify-content:space-between;padding:var(--sp-3) 0;border-bottom:1px solid var(--g-4);font-size:var(--fs-13);color:var(--g-11)}
+.me-benefit:last-child{border-bottom:none}
+.me-benefit .st-tag{font-size:var(--fs-11);color:var(--brand)}
+.me-benefit .st-tag.off{color:var(--g-8)}
+.me-menu{margin:var(--sp-4) var(--pad) 0;background:var(--g-2);border:1px solid var(--g-5);border-radius:var(--r-8);overflow:hidden}
+.me-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);
+  min-height:50px;padding:0 var(--sp-4);border-bottom:1px solid var(--g-4);font-size:var(--fs-14);color:var(--g-11);text-align:left}
+.me-row:last-child{border-bottom:none}
+.me-row .r{font-size:var(--fs-12);color:var(--g-8);display:flex;align-items:center;gap:var(--sp-1)}
+.me-row.danger{color:var(--danger);justify-content:center;font-weight:500}
+.me-btns{display:flex;gap:var(--sp-2);margin-top:var(--sp-3)}
+.me-btns button{flex:1;min-height:44px;border-radius:var(--r-4);font-size:var(--fs-14)}
+.me-btns .gold{background:var(--brand);color:#15130C;font-weight:600}
+.me-btns .line{border:1px solid var(--brand);color:var(--brand)}
+.auth-box{background:var(--g-2);border:1px solid var(--g-6);border-radius:var(--r-8);padding:var(--sp-5) var(--sp-4);width:100%;max-width:340px}
+.auth-box h3{font-size:var(--fs-16);font-weight:600;color:var(--g-12);margin-bottom:var(--sp-3)}
+.auth-box .seg{margin:0 0 var(--sp-4)}
+.auth-field{margin-bottom:var(--sp-3)}
+.auth-field label{display:block;font-size:var(--fs-12);color:var(--g-9);margin-bottom:var(--sp-1)}
+.auth-field input{width:100%;height:44px;padding:0 var(--sp-3);background:var(--g-3);
+  border:1px solid var(--g-6);border-radius:var(--r-4);color:var(--g-12);font-size:var(--fs-14)}
+.auth-field input:focus{border-color:var(--brand)}
+.auth-err{min-height:20px;font-size:var(--fs-12);color:var(--up);margin:var(--sp-1) 0;line-height:1.4}
+.auth-submit{width:100%;min-height:44px;border-radius:var(--r-4);background:var(--brand);color:#15130C;font-size:var(--fs-14);font-weight:600}
+.auth-submit[disabled]{opacity:.6}
+.auth-note{margin-top:var(--sp-3);font-size:var(--fs-10);color:var(--g-8);line-height:1.5;text-align:center}
+.auth-close{width:100%;margin-top:var(--sp-2);min-height:40px;color:var(--g-9);font-size:var(--fs-13)}
+.vip-kv{display:flex;justify-content:space-between;padding:var(--sp-2) 0;border-bottom:1px solid var(--g-4);font-size:var(--fs-12);color:var(--g-9)}
+.vip-kv b{color:var(--g-11);font-weight:500}
+
 /* 详情抽屉 */
 .st-d-name{margin-top:var(--sp-1);font-size:var(--fs-20);font-weight:600;color:var(--g-12)}
 .st-d-full{margin-top:var(--sp-1);font-size:var(--fs-12);color:var(--g-9);line-height:1.5}
@@ -665,14 +727,20 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
     <div class="seg st-tabs" id="stTabs" role="tablist">
       <button type="button" class="on" data-stab="list" role="tab" aria-selected="true">策略</button>
       <button type="button" data-stab="perf" role="tab" aria-selected="false">业绩</button>
-      <button type="button" data-stab="holding" role="tab" aria-selected="false">持仓</button>
-      <button type="button" data-stab="rebalance" role="tab" aria-selected="false">调仓</button>
+      <button type="button" data-stab="holding" role="tab" aria-selected="false">当前持仓<span class="st-lock-ico" data-lockico="1" style="display:none"></span></button>
+      <button type="button" data-stab="rebalance" role="tab" aria-selected="false">最新调仓<span class="st-lock-ico" data-lockico="1" style="display:none"></span></button>
     </div>
     <div class="st-pane on" id="stPane-list"></div>
     <div class="st-pane" id="stPane-perf"></div>
     <div class="st-pane" id="stPane-holding"></div>
     <div class="st-pane" id="stPane-rebalance"></div>
     <div class="st-foot">策略数据来自公开源与本地回测，仅用于研究记录与信号复核，不构成投资建议。市场有风险，投资需谨慎。</div>
+  </section>
+
+  <section class="view" id="v-me">
+    <div class="me-hero" id="meHero"></div>
+    <div id="meBody"></div>
+    <p class="src">密码经 PBKDF2 加盐哈希加密存储；白名单权限由管理员在后台统一配置，开通后点击「刷新会员状态」立即生效。</p>
   </section>
 
 </div>
@@ -707,7 +775,68 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 5-8"/><path d="M17 7h4v4"/></svg>
     <span>策略</span>
   </button>
+  <button type="button" data-v="me" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+    <span>我的</span>
+  </button>
 </nav>
+
+<!-- 登录 / 注册弹层 -->
+<div class="modal" id="authModal" aria-hidden="true">
+  <div class="auth-box" role="dialog" aria-label="登录或注册">
+    <h3 id="authTitle">登录账户</h3>
+    <div class="seg" id="authSeg">
+      <button type="button" class="on" data-amode="login">登录</button>
+      <button type="button" data-amode="register">注册</button>
+    </div>
+    <div class="auth-field"><label for="authUser">用户名</label>
+      <input id="authUser" type="text" maxlength="20" autocomplete="username" placeholder="3–20 位字母、数字或中文"></div>
+    <div class="auth-field"><label for="authPwd">密码</label>
+      <input id="authPwd" type="password" maxlength="72" autocomplete="current-password" placeholder="至少 6 位密码"></div>
+    <div class="auth-field" id="authPwd2Wrap" style="display:none"><label for="authPwd2">确认密码</label>
+      <input id="authPwd2" type="password" maxlength="72" autocomplete="new-password" placeholder="再次输入密码"></div>
+    <div class="auth-err" id="authErr"></div>
+    <button type="button" class="auth-submit" id="authSubmit">登录</button>
+    <button type="button" class="auth-close" id="authClose">取消</button>
+    <p class="auth-note">注册后默认为普通账户；持仓与最新调仓需管理员开通白名单后解锁。</p>
+  </div>
+</div>
+
+<!-- 会员权益 / 白名单说明弹层 -->
+<div class="modal" id="vipModal" aria-hidden="true">
+  <div class="auth-box" role="dialog" aria-label="会员专享权益">
+    <h3>策略会员专享权益</h3>
+    <div class="vip-kv"><span>当前账户</span><b id="vipWho">未登录</b></div>
+    <div class="vip-kv"><span>会员状态</span><b id="vipStatus">未开通</b></div>
+    <p class="txt" style="text-align:left;margin-top:var(--sp-3);line-height:1.7">
+      · 当前持仓：一次查看全部策略当前持有的标的、权重与累计盈亏<br>
+      · 最新调仓：查看各策略最新调入/调出方向与信号日期<br>
+      · 详情解锁：策略详情页内的持仓与调仓明细同步开放<br><br>
+      白名单由管理员在管理后台审核开通。开通后点击下方「刷新会员状态」即可立即解锁，无需重新注册。
+    </p>
+    <div class="btns" style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="p" id="vipRefresh" style="flex:1">刷新会员状态</button>
+      <button type="button" id="vipClose" style="flex:1">知道了</button>
+    </div>
+    <button type="button" class="auth-close" id="vipApiCfg" style="font-size:11px;color:var(--g-7)">设置接口服务地址</button>
+  </div>
+</div>
+
+<!-- 修改密码弹层 -->
+<div class="modal" id="pwdModal" aria-hidden="true">
+  <div class="auth-box" role="dialog" aria-label="修改密码">
+    <h3>修改登录密码</h3>
+    <div class="auth-field"><label for="pwdOld">原密码</label>
+      <input id="pwdOld" type="password" autocomplete="current-password"></div>
+    <div class="auth-field"><label for="pwdNew">新密码</label>
+      <input id="pwdNew" type="password" autocomplete="new-password" placeholder="6–72 位"></div>
+    <div class="auth-err" id="pwdErr"></div>
+    <div class="btns" style="display:flex;gap:8px">
+      <button type="button" id="pwdCancel" style="flex:1">取消</button>
+      <button type="button" class="p" id="pwdSubmit" style="flex:1">确认修改</button>
+    </div>
+  </div>
+</div>
 
 <!-- 配置 Sheet -->
 <div class="sheet" id="sheet" aria-hidden="true">
@@ -1475,7 +1604,7 @@ document.getElementById("sBody").addEventListener("click", function(e){
 
 /* ============ 视图切换 ============ */
 function showView(v){
-  var views = ["home","calc","check","strategy"];
+  var views = ["home","calc","check","strategy","me"];
   for(var i=0;i<views.length;i++){
     var el = document.getElementById("v-" + views[i]);
     el.classList.toggle("on", views[i] === v);
@@ -1490,6 +1619,7 @@ function showView(v){
   if(v === "check"){ renderCheck(); }
   if(v === "calc"){ runA(); runB(); }
   if(v === "strategy"){ renderStrategy(); }
+  if(v === "me"){ renderMe(); }
 }
 document.querySelector(".tab").addEventListener("click", function(e){
   var b = e.target.closest("button"); if(!b) return;
@@ -2005,22 +2135,30 @@ function shareHomeImage(uri){
 document.getElementById("homeShare").addEventListener("click", exportHomeImage);
 
 /* ============ 聚合策略商城 ============ */
-var STRAT_API = "data/strategies.json";
+var STRAT_API = (location.pathname.indexOf("/") !== location.pathname.lastIndexOf("/") ? "./data/strategies.json" : "data/strategies.json");
 var STRAT_CACHE = "st_strat_cache";
 var STRAT_DATA = null;
 var stratState = "loading";
 var stratTab = "list";
+var MEMBER_DATA = null;
+var MEMBER_LOADING = false;
 
+function stripStratPrivate(o){
+  if(o && o.strategies){
+    for(var i=0;i<o.strategies.length;i++){ o.strategies[i].holding = []; o.strategies[i].rebalance = []; }
+  }
+  return o;
+}
 function loadStratCache(){
   try{
     var raw = localStorage.getItem(STRAT_CACHE);
     if(!raw) return null;
     var o = JSON.parse(raw);
-    return (o && o.ok && Array.isArray(o.strategies) && o.strategies.length) ? o : null;
+    return (o && o.ok && Array.isArray(o.strategies) && o.strategies.length) ? stripStratPrivate(o) : null;
   }catch(e){ return null; }
 }
 function saveStratCache(o){
-  try{ localStorage.setItem(STRAT_CACHE, JSON.stringify(o)); }catch(e){}
+  try{ localStorage.setItem(STRAT_CACHE, JSON.stringify(stripStratPrivate(JSON.parse(JSON.stringify(o))))); }catch(e){}
 }
 function fetchStratLive(){
   if(location.protocol === "file:"){ stratState = STRAT_DATA ? "ok" : "empty"; renderStrategy(); return; }  /* file:// 跳过，避免 CORS 报错 */
@@ -2031,7 +2169,7 @@ function fetchStratLive(){
     return r.json();
   }).then(function(o){
     if(!o || !Array.isArray(o.strategies) || !o.strategies.length) throw new Error("空数据");
-    STRAT_DATA = o; stratState = "ok"; saveStratCache(o); renderStrategy();
+    STRAT_DATA = stripStratPrivate(o); stratState = "ok"; saveStratCache(o); renderStrategy();
   }).catch(function(){
     STRAT_DATA = loadStratCache(); stratState = STRAT_DATA ? "ok" : "error"; renderStrategy();
   });
@@ -2291,8 +2429,64 @@ function renderStratPerf(){
   html += '</tbody></table></div><div class="st-foot">不同来源回测口径不同，仅作并列展示，不作横向排名。</div>';
   el.innerHTML = html;
 }
+function isVipUser(){ return !!(meState.user && meState.user.isWhitelisted); }
+function stratLockTpl(kind){
+  var isH = kind === "holding";
+  var title = isH ? "全部策略持仓仅对会员开放" : "全部策略调仓仅对会员开放";
+  var desc = isH
+    ? "开通后可在策略页一次查看所有策略当前持有的标的、权重与累计盈亏，无需逐个进入详情页。"
+    : "开通后可在策略页一次查看所有策略的最新调仓方向与信号时间；历史调仓明细同样仅对会员开放。";
+  var btn = isVipUser()
+    ? '<button type="button" class="vip-btn" data-vip-act="refresh">刷新会员数据</button>'
+    : (meState.user
+        ? '<button type="button" class="vip-btn" data-vip-act="benefit">了解会员权益</button>'
+        : '<button type="button" class="vip-btn" data-vip-act="login">登录 / 注册会员账号</button>');
+  return '<div class="vip-lock">' +
+    '<div class="vip-lock-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
+    '<h3>' + title + '</h3><p>' + desc + '</p>' +
+    '<div class="vip-chips"><span>当前持仓</span><span>调仓信号</span><span>明细解锁</span></div>' +
+    btn + '</div>';
+}
+function fetchMemberData(cb){
+  if(!isVipUser()){ MEMBER_DATA = null; return; }
+  if(MEMBER_LOADING) return;
+  MEMBER_LOADING = true;
+  userApi("/api/member/strategies", {method:"GET"}, true).then(function(res){
+    MEMBER_LOADING = false;
+    if(res && res.ok && Array.isArray(res.items)){
+      var map = {};
+      for(var i=0;i<res.items.length;i++) map[res.items[i].id] = res.items[i];
+      if(STRAT_DATA && STRAT_DATA.strategies){
+        for(var j=0;j<STRAT_DATA.strategies.length;j++){
+          var s = STRAT_DATA.strategies[j], it = map[s.id];
+          if(it){ s.holding = it.holding || []; s.rebalance = it.rebalance || []; if(it.asOf) s.asOf = it.asOf; }
+        }
+      }
+      MEMBER_DATA = res;
+    }
+    renderStrategy();
+    var sheetEl = document.getElementById("stSheet");
+    if(sheetEl && sheetEl.classList.contains("on") && typeof stDetailData !== "undefined" && stDetailData){
+      openStratDetail(stDetailData.id);
+    }
+    if(cb) cb(true);
+  }).catch(function(err){
+    MEMBER_LOADING = false;
+    renderStrategy();
+    if(cb) cb(false, err);
+  });
+}
 function renderStratHolding(){
   var el = document.getElementById("stPane-holding");
+  if(!isVipUser()){
+    el.innerHTML = stratLockTpl("holding");
+    return;
+  }
+  if(!MEMBER_DATA && !MEMBER_LOADING){
+    el.innerHTML = '<div class="st-todo">正在安全加载会员持仓数据…</div>';
+    fetchMemberData();
+    return;
+  }
   if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
   var html = "";
   for(var i=0;i<STRAT_DATA.strategies.length;i++){
@@ -2310,6 +2504,15 @@ function renderStratHolding(){
 }
 function renderStratRebalance(){
   var el = document.getElementById("stPane-rebalance");
+  if(!isVipUser()){
+    el.innerHTML = stratLockTpl("rebalance");
+    return;
+  }
+  if(!MEMBER_DATA && !MEMBER_LOADING){
+    el.innerHTML = '<div class="st-todo">正在安全加载会员调仓数据…</div>';
+    fetchMemberData();
+    return;
+  }
   if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
   var html = "";
   for(var i=0;i<STRAT_DATA.strategies.length;i++){
@@ -2334,6 +2537,12 @@ function renderStrategy(){
     bar.innerHTML = '数据日期 <b>' + esc(STRAT_DATA.asOf || "—") + '</b> · 仅研究展示，不构成投资建议' + cnote;
     cnt.textContent = "共 " + STRAT_DATA.strategies.length + " 个策略";
   }
+  var locks = document.querySelectorAll("[data-lockico]");
+  for(var k=0;k<locks.length;k++){
+    locks[k].innerHTML = '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+    locks[k].style.display = isVipUser() ? "none" : "inline-flex";
+  }
+  if(STRAT_DATA && STRAT_DATA.strategies.length) cnt.textContent = cnt.textContent + (isVipUser() ? " · 会员已解锁" : " · 持仓/调仓会员专享");
   renderStratList(); renderStratPerf(); renderStratHolding(); renderStratRebalance();
 }
 var stDetailData = null, stRange = "y3";
@@ -2440,17 +2649,22 @@ function openStratDetail(sid){
     '<div id="stSpecPane">' + sr + '</div>' +
     '<div id="stPoolPane" style="display:none">' + poolHtml + '</div></div>';
 
-  if(s.holding && s.holding.length){
-    html += '<div class="sd-card"><div class="st-d-sec" style="margin-top:0">当前持仓</div>';
-    for(var h = 0; h < s.holding.length; h++)
-      html += '<div class="st-d-row"><span>' + esc(s.holding[h].name || "—") + '</span><span>' + esc(s.holding[h].weight || "—") + ' ' + esc(s.holding[h].cumPnl || "") + '</span></div>';
-    html += '</div>';
-  }
-  if(s.rebalance && s.rebalance.length){
-    html += '<div class="sd-card"><div class="st-d-sec" style="margin-top:0">最近调仓</div>';
-    for(var rb = 0; rb < s.rebalance.length; rb++)
-      html += '<div class="st-d-row"><span>' + esc(s.rebalance[rb].date || "—") + '</span><span>' + esc(s.rebalance[rb].summary || "—") + '</span></div>';
-    html += '</div>';
+  if(!isVipUser()){
+    html += '<div class="sd-card"><div class="st-d-sec" style="margin-top:0">当前持仓 · 最新调仓（会员专享）</div>' + stratLockTpl("holding") + '</div>';
+  } else {
+    if(!MEMBER_DATA && !MEMBER_LOADING) fetchMemberData();
+    if(s.holding && s.holding.length){
+      html += '<div class="sd-card"><div class="st-d-sec" style="margin-top:0">当前持仓</div>';
+      for(var h = 0; h < s.holding.length; h++)
+        html += '<div class="st-d-row"><span>' + esc(s.holding[h].name || "—") + '</span><span>' + esc(s.holding[h].weight || "—") + ' ' + esc(s.holding[h].cumPnl || "") + '</span></div>';
+      html += '</div>';
+    }
+    if(s.rebalance && s.rebalance.length){
+      html += '<div class="sd-card"><div class="st-d-sec" style="margin-top:0">最近调仓</div>';
+      for(var rb = 0; rb < s.rebalance.length; rb++)
+        html += '<div class="st-d-row"><span>' + esc(s.rebalance[rb].date || "—") + '</span><span>' + esc(s.rebalance[rb].summary || "—") + '</span></div>';
+      html += '</div>';
+    }
   }
   html += '<div class="st-foot">来源：' + esc(s.source || "—") + '。不同来源回测口径不同，仅作研究记录，不构成投资建议。</div>';
   document.getElementById("stSBody").innerHTML = html;
@@ -2489,6 +2703,290 @@ document.getElementById("stPane-list").addEventListener("click", function(e){
 document.getElementById("stSClose").addEventListener("click", closeStratDetail);
 document.getElementById("stSDone").addEventListener("click", closeStratDetail);
 document.getElementById("stSheet").addEventListener("click", function(e){ if(e.target === this) closeStratDetail(); });
+
+/* ============ 用户体系（登录 / 注册 / 我的 / 白名单状态） ============ */
+var USER_API_KEY = "dca_user_api_base";
+var USER_TOKEN_KEY = "dca_user_token";
+var meState = {
+  user: null,
+  token: "",
+  loading: false,
+  authMode: "login"
+};
+
+function userApiBase(){
+  try{
+    var q = new URLSearchParams(location.search).get("api");
+    if(q){ localStorage.setItem(USER_API_KEY, q.replace(/\/+$/, "")); }
+    var saved = localStorage.getItem(USER_API_KEY) || "";
+    return saved.replace(/\/+$/, "");
+  }catch(e){ return ""; }
+}
+function loadToken(){
+  try{ return localStorage.getItem(USER_TOKEN_KEY) || ""; }catch(e){ return ""; }
+}
+function saveToken(t){
+  try{ if(t) localStorage.setItem(USER_TOKEN_KEY, t); else localStorage.removeItem(USER_TOKEN_KEY); }catch(e){}
+}
+meState.token = loadToken();
+
+function userApi(path, opt, auth){
+  opt = opt || {};
+  var headers = {"Content-Type": "application/json"};
+  if(auth !== false){
+    var t = meState.token || loadToken();
+    if(t) headers["Authorization"] = "Bearer " + t;
+  }
+  var base = userApiBase();
+  var url = base + path;
+  return fetch(url, {
+    method: opt.method || "GET",
+    headers: headers,
+    body: opt.body ? JSON.stringify(opt.body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      if(!r.ok){
+        var msg = j.detail || ("请求失败 (HTTP " + r.status + ")");
+        var err = new Error(msg);
+        err.status = r.status;
+        throw err;
+      }
+      return j;
+    });
+  }).catch(function(e){
+    if(e && e.status) throw e;
+    throw new Error("无法连接用户服务" + (base ? "（" + base + "）" : "") + "，请确认后端服务已启动");
+  });
+}
+
+function applyAuthUser(u){
+  if(u && u.token){ meState.token = u.token; saveToken(u.token); }
+  meState.user = u || null;
+  if(!isVipUser()){ MEMBER_DATA = null; clearPrivateFromStrat(); }
+  renderStrategy();
+  renderMe();
+}
+
+function clearPrivateFromStrat(){
+  if(STRAT_DATA && STRAT_DATA.strategies){
+    for(var i=0;i<STRAT_DATA.strategies.length;i++){
+      STRAT_DATA.strategies[i].holding = [];
+      STRAT_DATA.strategies[i].rebalance = [];
+    }
+  }
+}
+
+function refreshMe(silent){
+  var t = meState.token || loadToken();
+  if(!t){
+    meState.user = null; renderMe();
+    return Promise.resolve(null);
+  }
+  meState.token = t;
+  return userApi("/api/auth/me", {method:"GET"}, true).then(function(r){
+    applyAuthUser(r.user);
+    if(isVipUser()) fetchMemberData();
+    return r.user;
+  }).catch(function(e){
+    if(e && e.status === 401){ meState.token = ""; saveToken(""); meState.user = null; MEMBER_DATA = null; clearPrivateFromStrat(); }
+    renderMe();
+    if(!silent && e) alert(e.message || String(e));
+    return null;
+  });
+}
+
+function renderMe(){
+  var hero = document.getElementById("meHero");
+  var body = document.getElementById("meBody");
+  if(!hero || !body) return;
+  var u = meState.user;
+  if(!u){
+    hero.innerHTML = '<div class="me-prof"><div class="me-ava">客</div><div>' +
+      '<div class="me-name">未登录用户</div>' +
+      '<div class="me-sub">登录后可同步白名单会员权益</div></div></div>';
+    body.innerHTML =
+      '<div class="me-card"><h4>账户登录 / 注册</h4><p>登录后系统自动校验你的白名单会员身份。新用户可直接注册，密码加盐哈希存储。</p>' +
+      '<div class="me-btns"><button type="button" class="gold" data-me-act="login">登录</button><button type="button" class="line" data-me-act="register">注册新账户</button></div></div>' +
+      '<div class="me-card"><h4>会员专享权益</h4>' +
+        '<div class="me-benefit"><span>全部策略当前持仓</span><span class="st-tag off">会员可见</span></div>' +
+        '<div class="me-benefit"><span>全部策略最新调仓</span><span class="st-tag off">会员可见</span></div>' +
+        '<div class="me-benefit"><span>策略详情持仓与调仓明细</span><span class="st-tag off">会员可见</span></div>' +
+        '<div class="me-btns"><button type="button" class="line" data-me-act="benefit">了解会员权益</button></div></div>';
+    return;
+  }
+  var vip = !!u.isWhitelisted;
+  var badge = vip ? '<span class="me-badge vip">白名单会员</span>' : '<span class="me-badge">普通账户</span>';
+  hero.innerHTML = '<div class="me-prof"><div class="me-ava">' + esc(u.username.slice(0,1).toUpperCase()) + '</div><div>' +
+    '<div class="me-name">' + esc(u.username) + badge + '</div>' +
+    '<div class="me-sub">' + (vip ? "已解锁当前持仓与最新调仓全部权限" : "已登录 · 持仓与调仓暂未开通白名单") + '</div></div></div>';
+  body.innerHTML =
+    '<div class="me-card"><h4>我的白名单权限</h4>' +
+      '<div class="me-benefit"><span>当前持仓</span><span class="st-tag ' + (vip ? "" : "off") + '">' + (vip ? "已解锁 ✓" : "未开通 🔒") + '</span></div>' +
+      '<div class="me-benefit"><span>最新调仓</span><span class="st-tag ' + (vip ? "" : "off") + '">' + (vip ? "已解锁 ✓" : "未开通 🔒") + '</span></div>' +
+      (vip ? "" : '<div class="me-btns"><button type="button" class="line" data-me-act="benefit">了解如何开通白名单</button></div>') +
+    '</div>' +
+    '<div class="me-menu">' +
+      '<button type="button" class="me-row" data-me-act="refresh"><span>刷新会员状态</span><span class="r">同步最新权限 ›</span></button>' +
+      '<button type="button" class="me-row" data-me-act="pwd"><span>修改登录密码</span><span class="r">›</span></button>' +
+      '<button type="button" class="me-row" data-me-act="api"><span>接口服务地址</span><span class="r">' + esc(userApiBase() || "同域默认") + '</span></button>' +
+      '<button type="button" class="me-row danger" data-me-act="logout">退出登录</button>' +
+    '</div>';
+}
+
+function openAuth(mode){
+  meState.authMode = mode === "register" ? "register" : "login";
+  document.getElementById("authErr").textContent = "";
+  document.getElementById("authModal").classList.add("on");
+  document.getElementById("authModal").setAttribute("aria-hidden", "false");
+  syncAuthModeUI();
+  setTimeout(function(){ document.getElementById("authUser").focus(); }, 60);
+}
+function closeAuth(){
+  document.getElementById("authModal").classList.remove("on");
+  document.getElementById("authModal").setAttribute("aria-hidden", "true");
+}
+function syncAuthModeUI(){
+  var reg = meState.authMode === "register";
+  document.getElementById("authTitle").textContent = reg ? "注册新账户" : "登录账户";
+  document.getElementById("authPwd2Wrap").style.display = reg ? "block" : "none";
+  document.getElementById("authSubmit").textContent = reg ? "注册并登录" : "登录";
+  document.getElementById("authPwd").setAttribute("autocomplete", reg ? "new-password" : "current-password");
+  var bs = document.querySelectorAll("#authSeg button");
+  for(var i=0;i<bs.length;i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-amode") === meState.authMode);
+}
+
+function submitAuth(){
+  var mode = meState.authMode;
+  var username = document.getElementById("authUser").value.trim();
+  var pwd = document.getElementById("authPwd").value;
+  var errEl = document.getElementById("authErr");
+  errEl.textContent = "";
+  if(!username || !pwd){ errEl.textContent = "请填写用户名和密码"; return; }
+  if(mode === "register"){
+    if(pwd !== document.getElementById("authPwd2").value){ errEl.textContent = "两次输入的密码不一致"; return; }
+  }
+  var btn = document.getElementById("authSubmit");
+  btn.disabled = true;
+  userApi("/api/auth/" + mode, {method:"POST", body:{username:username, password:pwd}}, false)
+    .then(function(r){
+      btn.disabled = false;
+      applyAuthUser(r.user);
+      closeAuth();
+      if(r.user && !r.user.isWhitelisted && stratTab !== "list" && stratTab !== "perf"){ /* 留在当前 Tab 展示会员引导 */ }
+    })
+    .catch(function(e){
+      btn.disabled = false;
+      errEl.textContent = e.message || "操作失败";
+    });
+}
+
+function openVipModal(){
+  var u = meState.user;
+  document.getElementById("vipWho").textContent = u ? u.username : "未登录";
+  document.getElementById("vipStatus").textContent = !u ? "未登录" : (u.isWhitelisted ? "白名单会员 · 已解锁" : "普通账户 · 待开通");
+  document.getElementById("vipModal").classList.add("on");
+  document.getElementById("vipModal").setAttribute("aria-hidden", "false");
+}
+function closeVipModal(){
+  document.getElementById("vipModal").classList.remove("on");
+  document.getElementById("vipModal").setAttribute("aria-hidden", "true");
+}
+function openPwdModal(){
+  document.getElementById("pwdOld").value = "";
+  document.getElementById("pwdNew").value = "";
+  document.getElementById("pwdErr").textContent = "";
+  document.getElementById("pwdModal").classList.add("on");
+  document.getElementById("pwdModal").setAttribute("aria-hidden", "false");
+}
+function closePwdModal(){
+  document.getElementById("pwdModal").classList.remove("on");
+  document.getElementById("pwdModal").setAttribute("aria-hidden", "true");
+}
+function doLogout(){
+  var t = meState.token || loadToken();
+  if(t) userApi("/api/auth/logout", {method:"POST"}, true).catch(function(){});
+  meState.token = ""; saveToken("");
+  applyAuthUser(null);
+}
+
+/* 事件绑定 */
+document.getElementById("meBody").addEventListener("click", function(e){
+  var b = e.target.closest("[data-me-act]"); if(!b) return;
+  var act = b.getAttribute("data-me-act");
+  if(act === "login") openAuth("login");
+  else if(act === "register") openAuth("register");
+  else if(act === "benefit") openVipModal();
+  else if(act === "refresh"){ refreshMe(false); }
+  else if(act === "pwd") openPwdModal();
+  else if(act === "logout") doLogout();
+  else if(act === "api"){
+    var cur = userApiBase();
+    var v = prompt("输入用户后端服务地址（留空表示与网页同域，例如 https://api.example.com）：", cur);
+    if(v !== null){
+      try{ localStorage.setItem(USER_API_KEY, v.trim().replace(/\/+$/, "")); }catch(err){}
+      renderMe();
+    }
+  }
+});
+document.getElementById("stPane-holding").addEventListener("click", onLockAction);
+document.getElementById("stPane-rebalance").addEventListener("click", onLockAction);
+document.getElementById("stSBody").addEventListener("click", onLockAction);
+function onLockAction(e){
+  var b = e.target.closest("[data-vip-act]"); if(!b) return;
+  var act = b.getAttribute("data-vip-act");
+  if(act === "login") openAuth("login");
+  else if(act === "benefit") openVipModal();
+  else if(act === "refresh") fetchMemberData(function(ok, err){ if(!ok && err) alert(err.message || "加载失败"); });
+}
+document.getElementById("authSeg").addEventListener("click", function(e){
+  var b = e.target.closest("button"); if(!b) return;
+  meState.authMode = b.getAttribute("data-amode");
+  document.getElementById("authErr").textContent = "";
+  syncAuthModeUI();
+});
+document.getElementById("authSubmit").addEventListener("click", submitAuth);
+document.getElementById("authPwd").addEventListener("keydown", function(e){ if(e.key === "Enter") submitAuth(); });
+document.getElementById("authClose").addEventListener("click", closeAuth);
+document.getElementById("authModal").addEventListener("click", function(e){ if(e.target === this) closeAuth(); });
+document.getElementById("vipClose").addEventListener("click", closeVipModal);
+document.getElementById("vipModal").addEventListener("click", function(e){ if(e.target === this) closeVipModal(); });
+document.getElementById("vipRefresh").addEventListener("click", function(){
+  var btn = this;
+  if(!meState.user){ closeVipModal(); openAuth("login"); return; }
+  btn.textContent = "同步中…";
+  refreshMe(true).then(function(u){
+    btn.textContent = "刷新会员状态";
+    if(u && u.isWhitelisted){ closeVipModal(); alert("白名单已生效，持仓与调仓已解锁！"); }
+    else alert(u ? "当前账号尚未开通白名单，请联系管理员开通后再刷新。" : "登录状态已失效，请重新登录。");
+  });
+});
+document.getElementById("vipApiCfg").addEventListener("click", function(){
+  var cur = userApiBase();
+  var v = prompt("输入用户后端服务地址（留空表示与网页同域）：", cur);
+  if(v !== null){
+    try{ localStorage.setItem(USER_API_KEY, v.trim().replace(/\/+$/, "")); }catch(err){}
+    renderMe();
+  }
+});
+document.getElementById("pwdCancel").addEventListener("click", closePwdModal);
+document.getElementById("pwdModal").addEventListener("click", function(e){ if(e.target === this) closePwdModal(); });
+document.getElementById("pwdSubmit").addEventListener("click", function(){
+  var o = document.getElementById("pwdOld").value, n = document.getElementById("pwdNew").value;
+  if(n.length < 6){ document.getElementById("pwdErr").textContent = "新密码至少 6 位"; return; }
+  var btn = this; btn.disabled = true;
+  userApi("/api/auth/password", {method:"POST", body:{oldPassword:o, newPassword:n}}, true)
+    .then(function(r){
+      btn.disabled = false;
+      applyAuthUser(r.user);
+      closePwdModal();
+      alert("密码已修改，其它设备会话已自动退出。");
+    })
+    .catch(function(e){ btn.disabled = false; document.getElementById("pwdErr").textContent = e.message || "修改失败"; });
+});
+
+/* 首次启动：若本地存有 Token，静默恢复会话与白名单身份 */
+clearPrivateFromStrat();
+if(meState.token){ refreshMe(true); }
 
 /* ============ 跨天刷新 ============ */
 var lastDay = today();

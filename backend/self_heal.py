@@ -68,6 +68,8 @@ def check_contract(payload, truth):
             issues.append("%s 曲线点数不足: %d" % (sid, len(c)))
         if not s.get("asOf"):
             issues.append("%s 缺少数据日期 asOf" % sid)
+        if s.get("holding") or s.get("rebalance"):
+            issues.append("%s 公开产物包含未脱敏的持仓/调仓数据" % sid)
     return issues
 
 

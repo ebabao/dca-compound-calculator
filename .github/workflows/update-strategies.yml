@@ -52,8 +52,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          for f in admin/strategies.json data/strategies.json data/strategies_sync.json \
-                   data/strategies_cache.json data/publish_snapshots.json \
+          for f in admin/strategies.json data/strategies.json data/publish_snapshots.json \
                    data/self_heal_report.json data/admin_audit.jsonl index.html; do
             [ -f "$f" ] && git add "$f"
           done
