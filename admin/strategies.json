@@ -71,6 +71,26 @@
         "参考测算资金": null,
         "回撤承受范围": null
       }
+    },
+    {
+      "id": "MANUAL-03",
+      "source_strategy_key": null,
+      "group": "rotation",
+      "source_id": null,
+      "no": "03",
+      "name": "新策略 3",
+      "fullName": "",
+      "intro": "",
+      "keywords": [],
+      "indices": [],
+      "status": "draft",
+      "visible": 1,
+      "sort_order": 3,
+      "url": "",
+      "spec": {
+        "所用策略": null,
+        "选股逻辑": null
+      }
     }
   ],
   "groups": [
@@ -114,6 +134,20 @@
       "timeout_sec": 20,
       "cache_file": "data/strategies_cache.json",
       "adapter": "nav_segments"
+    },
+    {
+      "id": "src_1",
+      "name": "行业轮动B",
+      "adapter": "generic_nav",
+      "base_url": "https://ebabao.github.io/gv_nav/data/",
+      "endpoints": [
+        "nav.json",
+        "signal.json",
+        "holdings.json",
+        "meta.json"
+      ],
+      "enabled": true,
+      "source": "keyto"
     }
   ],
   "ui": {
@@ -152,8 +186,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-26T21:17:51.535151+00:00",
+  "updated_at": "2026-12-26T21:31:48.524001+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 13
+  "version": 14
 }

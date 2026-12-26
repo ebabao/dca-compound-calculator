@@ -36,3 +36,6 @@
 {"ts": "2026-12-26T21:17:51.535765+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "13", "detail": {"strategy_count": 2}}
 {"ts": "2026-12-26T21:17:51.564228+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 2}}
 {"ts": "2026-12-26T21:28:11.325993+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
+{"ts": "2026-12-26T21:31:48.524752+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "14", "detail": {"strategy_count": 3}}
+{"ts": "2026-12-26T21:31:48.533174+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 2}}
+{"ts": "2026-12-26T21:31:48.533547+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v14"}}
