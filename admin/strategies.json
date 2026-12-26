@@ -84,14 +84,14 @@
   "sources": [
     {
       "id": "srn",
-      "name": "大类资产轮动 v1.4.2",
+      "name": "大类资产轮动",
       "base_url": "https://ebabao.github.io/style-rotation-nav/data/",
       "endpoints": [
         "nav.json",
         "signal.json",
         "meta.json"
       ],
-      "source": "ebabao.github.io/style-rotation-nav",
+      "source": "keyto",
       "enabled": true,
       "interval_min": 1440,
       "timeout_sec": 20,
@@ -100,7 +100,7 @@
     },
     {
       "id": "srnav",
-      "name": "行业轮动增强 v1.0",
+      "name": "行业轮动增强",
       "base_url": "https://ebabao.github.io/sr-nav/data/",
       "endpoints": [
         "nav.json",
@@ -108,7 +108,7 @@
         "holdings.json",
         "meta.json"
       ],
-      "source": "ebabao.github.io/sr-nav",
+      "source": "白夜",
       "enabled": true,
       "interval_min": 1440,
       "timeout_sec": 20,
@@ -152,8 +152,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-26T10:44:03.509685+00:00",
+  "updated_at": "2026-12-26T20:47:39.093008+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 6
+  "version": 7
 }
