@@ -182,7 +182,6 @@ a{color:var(--brand);text-decoration:none}
       <div id="audit"></div>
     </div>
   </div>
-
   <div class="mod-pane" id="mod-users" style="display:none">
     <div class="card">
       <div class="card-hd"><b>用户与白名单管理</b><span class="muted">加入白名单后，用户在「我的」页刷新会员状态即可查看当前持仓与最新调仓</span></div>
@@ -246,19 +245,28 @@ function restorePrefs(){
   document.getElementById('lSavePwd').checked = !!(c.u && c.p);
 }
 function showLogin(keepCred){
+  var curU = document.getElementById('lUser').value;
+  var curP = document.getElementById('lPass').value;
   setTok(''); document.getElementById('mainView').style.display='none';
   document.getElementById('loginView').style.display='flex';
-  if(!keepCred) document.getElementById('lPass').value='';
+  if(!keepCred){ curP = ''; }
   restorePrefs();
+  if(curU) document.getElementById('lUser').value = curU;
+  if(curP) document.getElementById('lPass').value = curP;
 }
 function showMain(){ document.getElementById('loginView').style.display='none';
   document.getElementById('mainView').style.display='block'; }
+function isLoginVisible(){
+  return document.getElementById('loginView').style.display !== 'none';
+}
 function msg(s, bad){
+  if(isLoginVisible()) return;
   var m = document.getElementById('msg');
   m.textContent = s; m.className = bad ? 'err' : 'ok';
   m.style.display = 'block'; clearTimeout(m._t);
   m._t = setTimeout(function(){ m.style.display = 'none'; }, 4200);
 }
+var _reloginPromise = null, _lastReloginFail = 0, _reloginErr = '';
 async function api(path, opt){
   opt = opt || {};
   opt.headers = Object.assign({'X-Admin-Token': tok()}, opt.headers || {});
@@ -266,32 +274,52 @@ async function api(path, opt){
   var r = await fetch('/api/admin' + path, opt);
   var d = await r.json().catch(function(){ return {}; });
   if(r.status === 401){
-    setTok(''); showLogin();
-    var c = savedCred();
-    if(c.u && c.p && !opt._noRetry){
-      return autoLogin().then(function(ok){
-        if(!ok) throw new Error(d.detail || '登录已过期');
-        var next = Object.assign({}, opt, {_noRetry:true});
+    // 1) 先无感重登（并发请求共享同一次登录 Promise），不清 token、不切登录页、不丢未保存编辑
+    if(!opt._noRetry){
+      var ok = await silentRelogin();
+      if(ok){
+        var next = Object.assign({}, opt, {_noRetry:true, headers:Object.assign({}, opt.headers)});
+        next.headers['X-Admin-Token'] = tok();
         return api(path, next);
-      });
+      }
     }
+    // 2) 静默重登确实失败才回到登录页，并保留已输入账号/密码与明确原因
+    showLogin(true);
+    document.getElementById('loginErr').textContent =
+      _reloginErr || '登录状态已失效，请重新登录后继续操作';
     throw new Error(d.detail || '登录已过期');
   }
   if(!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
   return d;
 }
-async function autoLogin(){
+function silentRelogin(){
   var c = savedCred();
-  if(!c.u || !c.p) return false;
-  try{
-    var remember = localStorage.getItem('adm_remember') === '1';
-    var r = await fetch('/api/admin/login', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({username:c.u, password:c.p, remember:remember})});
-    var d = await r.json().catch(function(){return {};});
-    if(!r.ok) return false;
-    setTok(d.token, !!d.remember); showMain(); return true;
-  }catch(ex){ return false; }
+  if(!c.u || !c.p) return Promise.resolve(false);
+  if(_reloginPromise) return _reloginPromise;
+  if(Date.now() - _lastReloginFail < 15000) return Promise.resolve(false);
+  var remember = localStorage.getItem('adm_remember') === '1';
+  _reloginPromise = fetch('/api/admin/login', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:c.u, password:c.p, remember:remember})})
+    .then(function(r){
+      return r.json().catch(function(){return {};}).then(function(d){ return {ok:r.ok, status:r.status, d:d}; });
+    })
+    .then(function(res){
+      if(res.ok && res.d.token){
+        setTok(res.d.token, remember); showMain(); _reloginErr = ''; return true;
+      }
+      _lastReloginFail = Date.now();
+      _reloginErr = res.d.detail ? ('自动续登失败：' + res.d.detail) : '';
+      return false;
+    })
+    .catch(function(){
+      _lastReloginFail = Date.now();
+      _reloginErr = '自动续登网络异常，请手动点击登录';
+      return false;
+    })
+    .then(function(ok){ _reloginPromise = null; return ok; });
+  return _reloginPromise;
 }
+async function autoLogin(){ return silentRelogin(); }
 async function doLogin(e){
   if(e) e.preventDefault();
   var err = document.getElementById('loginErr'); err.textContent = '';

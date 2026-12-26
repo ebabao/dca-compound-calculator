@@ -23,6 +23,7 @@ Thumbs.db
 
 # 后台动作运行记录（本地状态，不入 Git）
 data/admin_jobs.json
+data/admin_audit.jsonl
 
 # 非公开持仓同步缓存（仅在本地/服务端使用，不提交公开仓库）
 data/strategies_sync.json

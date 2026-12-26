@@ -18,23 +18,82 @@ import hmac
 import json
 import os
 import secrets
+import threading
 import time
 
 from fastapi import APIRouter, HTTPException, Request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CRED_FILE = os.path.join(ROOT, "backend", ".cred", "admin_cred.json")
+SESSION_FILE = os.path.join(ROOT, "backend", ".cred", "admin_sessions.json")
 DEFAULT_USER = "admin"
 DEFAULT_PASS = "Strat@2026"
-SESSION_TTL = 7 * 24 * 3600        # 普通会话 7 天
-REMEMBER_TTL = 30 * 24 * 3600      # 保持登录状态 30 天
+SESSION_TTL = 7 * 24 * 3600        # 普通会话 7 天（滑动续期）
+REMEMBER_TTL = 30 * 24 * 3600      # 保持登录状态 30 天（滑动续期）
+SESSION_SLIDE_SEC = 60             # 活跃会话距上次落盘超过该秒数则滑动续期并落盘
+MAX_SESSIONS = 200                 # 落盘会话上限，超出淘汰最久未活跃会话
 MAX_FAIL = 5                       # 连续失败上限
 LOCK_SECONDS = 60                  # 锁定时长
 
 router = APIRouter(tags=["策略商城鉴权"])  # 由 admin_api.router（prefix=/api/admin）统一挂载
 _sessions = {}                     # token -> {"user": str, "ts": float, "ttl": int}
+_sessions_loaded = False
+_sessions_mtime = 0.0
+_sessions_lock = threading.RLock()
 _fail = {}                         # ip -> {"n": int, "ts": float}
 _cred_cache = None                 # 进程内缓存，改密后刷新
+
+
+def _persist_sessions_locked():
+    """原子写会话文件（0600），落盘前清理过期会话并限制条数。"""
+    global _sessions_mtime
+    try:
+        now = time.time()
+        for k in [k for k, s in _sessions.items() if now - s.get("ts", 0) >= s.get("ttl", SESSION_TTL)]:
+            _sessions.pop(k, None)
+        if len(_sessions) > MAX_SESSIONS:
+            ordered = sorted(_sessions.items(), key=lambda kv: kv[1].get("ts", 0), reverse=True)
+            keep = {k: v for k, v in ordered[:MAX_SESSIONS]}
+            _sessions.clear()
+            _sessions.update(keep)
+        os.makedirs(os.path.dirname(SESSION_FILE), exist_ok=True)
+        tmp = "%s.%d.%d.tmp" % (SESSION_FILE, os.getpid(), threading.get_ident())
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(_sessions, f, ensure_ascii=False)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, SESSION_FILE)
+        _sessions_mtime = os.path.getmtime(SESSION_FILE)
+    except Exception:
+        # 持久化失败不影响本次请求内存态校验
+        pass
+
+
+def _load_sessions_locked():
+    """从磁盘合并会话；文件未变化且已加载时直接用内存（兼容测试内直接改 _sessions）。"""
+    global _sessions_loaded, _sessions_mtime
+    try:
+        mtime = os.path.getmtime(SESSION_FILE)
+    except OSError:
+        _sessions_loaded = True
+        return
+    if _sessions_loaded and mtime <= _sessions_mtime:
+        return
+    try:
+        with open(SESSION_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        now = time.time()
+        if isinstance(data, dict):
+            for tok, s in data.items():
+                if isinstance(s, dict) and now - s.get("ts", 0) < s.get("ttl", SESSION_TTL):
+                    cur = _sessions.get(tok)
+                    if not cur or s.get("ts", 0) >= cur.get("ts", 0):
+                        _sessions[tok] = {"user": s.get("user", DEFAULT_USER),
+                                          "ts": float(s.get("ts", now)),
+                                          "ttl": int(s.get("ttl", SESSION_TTL))}
+        _sessions_mtime = mtime
+    except Exception:
+        pass
+    _sessions_loaded = True
 
 
 def _pbkdf2(password, salt):
@@ -109,13 +168,23 @@ def _note_fail(ip):
 
 
 def verify_token(token):
-    """校验 X-Admin-Token：会话令牌或 STRAT_ADMIN_TOKEN；返回身份字符串或 None。"""
+    """校验 X-Admin-Token：会话令牌（落盘持久化+活跃滑动续期）或 STRAT_ADMIN_TOKEN。"""
     token = (token or "").strip()
     if not token:
         return None
-    sess = _sessions.get(token)
-    if sess and time.time() - sess["ts"] < sess.get("ttl", SESSION_TTL):
-        return sess["user"]
+    with _sessions_lock:
+        _load_sessions_locked()
+        sess = _sessions.get(token)
+        if sess:
+            now = time.time()
+            if now - sess["ts"] < sess.get("ttl", SESSION_TTL):
+                user = sess["user"]
+                if now - sess["ts"] >= SESSION_SLIDE_SEC:
+                    sess["ts"] = now
+                    _persist_sessions_locked()
+                return user
+            _sessions.pop(token, None)
+            _persist_sessions_locked()
     env_token = os.environ.get("STRAT_ADMIN_TOKEN", "").strip()
     if env_token and hmac.compare_digest(token, env_token):
         return "env-token"
@@ -127,8 +196,11 @@ def actor_of(token):
 
 
 def rotate_session(token):
-    """改密/登出时销毁旧会话。"""
-    _sessions.pop((token or "").strip(), None)
+    """改密/登出时销毁旧会话（同步落盘）。"""
+    with _sessions_lock:
+        _load_sessions_locked()
+        _sessions.pop((token or "").strip(), None)
+        _persist_sessions_locked()
 
 
 @router.post("/login")
@@ -146,7 +218,10 @@ def login(body: dict, request: Request):
     remember = bool(body.get("remember"))
     ttl = REMEMBER_TTL if remember else SESSION_TTL
     token = secrets.token_urlsafe(32)
-    _sessions[token] = {"user": expect_user, "ts": time.time(), "ttl": ttl}
+    with _sessions_lock:
+        _load_sessions_locked()
+        _sessions[token] = {"user": expect_user, "ts": time.time(), "ttl": ttl}
+        _persist_sessions_locked()
     return {"ok": True, "token": token, "username": expect_user,
             "expires_in": ttl, "remember": remember,
             "default_credential": bool(not (os.environ.get("STRAT_ADMIN_USER") and
@@ -171,11 +246,14 @@ def change_password(body: dict, request: Request):
     old = str(body.get("old_password") or "")
     new = str(body.get("new_password") or "")
     if not hmac.compare_digest(_pbkdf2(old, salt), expect_hash):
-        raise HTTPException(401, "旧密码错误")
+        # 旧密码填错属于表单校验错误（400），不触发前端“会话过期自动退出”
+        raise HTTPException(400, "旧密码错误")
     if len(new) < 8:
         raise HTTPException(400, "新密码至少 8 位")
     if os.environ.get("STRAT_ADMIN_PASS"):
         raise HTTPException(400, "当前由环境变量 STRAT_ADMIN_PASS 管理密码，请修改环境变量后重启")
     _save_cred(user, new)
-    _sessions.clear()                  # 改密后强制所有会话重新登录
+    with _sessions_lock:
+        _sessions.clear()              # 改密后强制所有会话重新登录
+        _persist_sessions_locked()
     return {"ok": True, "note": "密码已更新，请重新登录"}

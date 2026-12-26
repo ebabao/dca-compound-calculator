@@ -21,22 +21,30 @@ class TestAdminAuth(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.cred = os.path.join(self.tmp.name, "admin_cred.json")
+        self.sess_file = os.path.join(self.tmp.name, "admin_sessions.json")
         auth._sessions.clear()
         auth._fail.clear()
         auth._cred_cache = None
+        auth._sessions_loaded = False
+        auth._sessions_mtime = 0.0
         os.environ.pop("STRAT_ADMIN_TOKEN", None)
         os.environ.pop("STRAT_ADMIN_USER", None)
         os.environ.pop("STRAT_ADMIN_PASS", None)
         self.patcher = patch.object(auth, "CRED_FILE", self.cred)
         self.patcher.start()
+        self.patcher2 = patch.object(auth, "SESSION_FILE", self.sess_file)
+        self.patcher2.start()
         self.c = TestClient(server.app)
 
     def tearDown(self):
         self.patcher.stop()
+        self.patcher2.stop()
         self.tmp.cleanup()
         auth._sessions.clear()
         auth._fail.clear()
         auth._cred_cache = None
+        auth._sessions_loaded = False
+        auth._sessions_mtime = 0.0
 
     def test_default_login_and_write_auth(self):
         """默认账号密码登录 → 会话令牌可写；无令牌写拒绝。"""
@@ -83,15 +91,45 @@ class TestAdminAuth(unittest.TestCase):
         self.assertEqual(r_long.json()["expires_in"], auth.REMEMBER_TTL)
         self.assertTrue(r_long.json()["remember"])
         tok_s, tok_l = r_short.json()["token"], r_long.json()["token"]
-        # 回拨 8 天：普通会话过期，长效会话仍有效
+        # 回拨 8 天：普通会话过期，长效会话仍有效（同时回写落盘，模拟持久化记录）
         now = auth.time.time()
         auth._sessions[tok_s]["ts"] = now - auth.SESSION_TTL - 60
         auth._sessions[tok_l]["ts"] = now - auth.SESSION_TTL - 60
+        auth._persist_sessions_locked()
         self.assertIsNone(auth.verify_token(tok_s))
         self.assertEqual(auth.verify_token(tok_l), "admin")
         # 回拨 31 天：长效会话也过期
         auth._sessions[tok_l]["ts"] = now - auth.REMEMBER_TTL - 60
+        auth._persist_sessions_locked()
         self.assertIsNone(auth.verify_token(tok_l))
+
+    def test_session_survives_restart_and_slides(self):
+        """服务重启（内存清空）后会话从磁盘恢复仍有效；活跃会话滑动续期。"""
+        r = self.c.post("/api/admin/login", json={"username": "admin", "password": "Strat@2026", "remember": True})
+        tok = r.json()["token"]
+        self.assertTrue(os.path.exists(self.sess_file))
+        # 模拟进程重启：清空内存缓存与已加载标记，令牌仍能校验通过
+        auth._sessions.clear()
+        auth._sessions_loaded = False
+        self.assertEqual(self.c.get("/api/admin/state", headers={"X-Admin-Token": tok}).status_code, 200)
+        # 活跃滑动：回拨 2 天但不足 8 天，verify 后 ts 被刷新且写回磁盘
+        old_ts = auth.time.time() - 2 * 24 * 3600
+        auth._sessions[tok]["ts"] = old_ts
+        self.assertEqual(auth.verify_token(tok), "admin")
+        self.assertGreater(auth._sessions[tok]["ts"], old_ts + 3600)
+        # 主动登出后落盘同步销毁，重启也不恢复
+        self.c.post("/api/admin/logout", headers={"X-Admin-Token": tok})
+        auth._sessions.clear()
+        auth._sessions_loaded = False
+        self.assertIsNone(auth.verify_token(tok))
+
+    def test_wrong_old_password_does_not_logout(self):
+        """改密弹窗旧密码填错返回 400，不销毁当前会话。"""
+        tok = self.c.post("/api/admin/login", json={"username": "admin", "password": "Strat@2026"}).json()["token"]
+        r = self.c.post("/api/admin/password", headers={"X-Admin-Token": tok},
+                        json={"old_password": "WrongOld", "new_password": "NewPass@2026"})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(self.c.get("/api/admin/state", headers={"X-Admin-Token": tok}).status_code, 200)
 
     def test_env_token_compatibility(self):
         """STRAT_ADMIN_TOKEN 仍然兼容既有自动化。"""
@@ -104,7 +142,6 @@ class TestAdminAuth(unittest.TestCase):
         self.assertIn("策略商城管理后台", self.c.get("/").text)
         self.assertIn("loginForm", self.c.get("/admin").text)
         self.assertIn("var views", self.c.get("/app").text)
-        self.assertEqual(self.c.get("/app").status_code, 200)
         self.assertEqual(self.c.get("/data/strategies.json").status_code, 200)
         self.assertEqual(self.c.get("/data/admin_cred.json").status_code, 404)
         self.assertEqual(self.c.get("/data/../backend/admin_auth.py").status_code, 404)
