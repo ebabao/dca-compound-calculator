@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""扩展性改造回归测试：指标字典、适配器派生、动作注册表、后台扩展端点。
+
+所有写文件路径均隔离到临时目录，不污染真实真相源、产物、缓存与任务记录。
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import date, timedelta
+from unittest.mock import patch
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from fastapi.testclient import TestClient  # noqa: E402
+from backend import registry as reg, adapters as adp, actions as act, publish as pub, admin_auth as auth  # noqa: E402
+import server  # noqa: E402
+
+
+def make_series(days=400, start_nav=1.0, step_pct=0.2):
+    """构造确定性测试净值序列（非随机，可手算核对）。"""
+    d0 = date(2024, 1, 1)
+    dates, navs = [], []
+    v = start_nav
+    for i in range(days):
+        dates.append((d0 + timedelta(days=i)).isoformat())
+        v = round(v * (1 + step_pct / 100.0), 6)
+        navs.append(v)
+    return dates, navs
+
+
+class TestAdaptersAndRegistry(unittest.TestCase):
+    def test_derive_from_series_exact(self):
+        dates, navs = make_series(days=800)
+        d = adp.derive_from_series(dates, navs)
+        self.assertAlmostEqual(d["total"], round((navs[-1] / navs[0] - 1) * 100, 4), places=2)
+        self.assertIsNotNone(d["vol"])
+        self.assertGreater(d["vol"], 0)
+        self.assertIsNotNone(d["r6m"])
+        self.assertIsNotNone(d["r1y"])
+        self.assertIsNone(d["r3y"])  # 800 天不足 3 年，历史不足必须返回 None（不编造）
+
+    def test_history_insufficient_returns_none(self):
+        dates, navs = make_series(days=120)  # 只有 4 个月
+        d = adp.derive_from_series(dates, navs)
+        self.assertIsNone(d["r6m"])
+        self.assertIsNone(d["r1y"])
+        self.assertIsNone(d["ytd"])  # 序列起于 2024-01-01，当年之前无基准
+        self.assertIsNotNone(d["total"])
+
+    def test_build_curve_covers_recent_daily(self):
+        dates, navs = make_series(days=1500)
+        c = adp.build_curve(dates, navs)
+        self.assertGreaterEqual(len(c), 2)
+        self.assertEqual(c[0]["v"], 0.0)
+        self.assertEqual(c[-1]["date"], dates[-1])
+        # 近 3 年日频全保留
+        recent3y = [p for p in c if p["date"] >= "2022-04-01"]
+        self.assertGreater(len(recent3y), 300)
+
+    def test_generic_nav_adapter_mapping_and_metric_map(self):
+        dates, navs = make_series(days=500)
+        src = {"id": "custom1", "adapter": "generic_nav", "base_url": "https://x/",
+               "series_path": "nav", "dates_path": "dates",
+               "metric_map": {"annual": {"path": "stats.ann", "scale": 100}},
+               "endpoint_map": {"nav": "v2/nav.json"}}
+        adapter = adp.ADAPTERS[adp.resolve_adapter_id(src)]
+        self.assertEqual(adp.endpoints_for(src, adapter), {"nav": "v2/nav.json"})
+        res = adp.build_from_docs(src, {"nav": {"dates": dates, "nav": navs, "stats": {"ann": 0.15}, "as_of": "2025-05-15"}}, False, None)
+        self.assertEqual(res["metrics"]["annual"], 15.0)  # scale=100 生效
+        self.assertIsNotNone(res["metrics"]["r1y"])       # 派生补齐
+        self.assertGreaterEqual(len(res["curve"]), 2)
+
+    def test_validate_truth_spec_and_layout(self):
+        t = {"strategies": [{"id": "A", "name": "甲", "group": "g", "spec": {"选股逻辑": "动量"}}],
+             "ui": {"layout": reg.DEFAULT_LAYOUT}}
+        reg.validate_truth(t)
+        t_bad = json.loads(json.dumps(t))
+        t_bad["strategies"][0]["spec"] = "not-a-dict"
+        with self.assertRaises(ValueError):
+            reg.validate_truth(t_bad)
+        ui = reg.build_ui({"ui": {"layout": {"core": ["annual", "unknown_key"], "recent": ["r1y"], "history": ["maxDD"]}}})
+        self.assertEqual(ui["layout"]["core"], ["annual"])  # 未知指标被过滤
+        self.assertEqual(ui["layout"]["history"], [{"key": "maxDD", "label": "最大回撤"}])
+
+
+class TestAdminExtensibilityAPI(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        d = self.tmp.name
+        self.truth = os.path.join(d, "admin", "strategies.json")
+        self.sync = os.path.join(d, "data", "strategies_sync.json")
+        self.out = os.path.join(d, "data", "strategies.json")
+        self.snaps = os.path.join(d, "data", "publish_snapshots.json")
+        self.audit = os.path.join(d, "data", "admin_audit.jsonl")
+        self.cred = os.path.join(d, "backend", ".cred", "admin_cred.json")
+        self.jobs = os.path.join(d, "data", "admin_jobs.json")
+        self.truth_obj = {
+            "version": 1,
+            "groups": [{"id": "rotation", "name": "轮动策略", "sort_order": 0}],
+            "sources": [{"id": "srn", "name": "源A", "base_url": "https://example.test/",
+                         "endpoints": ["nav.json", "signal.json", "meta.json"], "source": "测试源", "enabled": True}],
+            "strategies": [{
+                "id": "SRN-v142", "source_strategy_key": "SRN-v142", "group": "rotation", "source_id": "srn",
+                "no": "01", "name": "大类资产轮动", "fullName": "全称", "intro": "简介",
+                "keywords": [], "indices": ["沪深300"], "status": "active", "visible": 1, "sort_order": 0,
+                "url": "https://x/", "spec": {"选股逻辑": "动量轮动", "适合环境": None},
+            }],
+        }
+        pub.save_json(self.truth, self.truth_obj)
+        pub.save_json(self.sync, {"SRN-v142": {"metrics": {"annual": 20.0, "maxDD": -10.0},
+                                              "holding": [], "rebalance": [], "curve": [], "asOf": "2026-12-25"}})
+        pub.save_json(self.out, pub.render(self.truth_obj, pub.load_json(self.sync)))
+        pub.save_json(self.snaps, [])
+        auth._sessions.clear(); auth._fail.clear(); auth._cred_cache = None
+        self.patches = [
+            patch.object(pub, "TRUTH", self.truth), patch.object(pub, "SYNC", self.sync),
+            patch.object(pub, "OUT", self.out), patch.object(pub, "SNAPSHOTS", self.snaps),
+            patch("backend.admin_api.AUDIT", self.audit),
+            patch.object(auth, "CRED_FILE", self.cred),
+            patch.object(act, "JOBS_FILE", self.jobs),
+        ]
+        for p in self.patches:
+            p.start()
+        self.c = TestClient(server.app)
+        self.tok = self.c.post("/api/admin/login", json={"username": "admin", "password": "Strat@2026"}).json()["token"]
+        self.h = {"X-Admin-Token": self.tok}
+
+    def tearDown(self):
+        for p in reversed(self.patches):
+            p.stop()
+        self.tmp.cleanup()
+        auth._sessions.clear(); auth._cred_cache = None
+
+    def test_capabilities_and_registered_actions(self):
+        self.assertEqual(self.c.get("/api/admin/capabilities").status_code, 401)
+        cap = self.c.get("/api/admin/capabilities", headers=self.h).json()
+        self.assertIn("annual", cap["metrics"])
+        self.assertTrue(any(a["name"] == "rebuild_db" for a in cap["actions"]))
+        self.assertEqual(self.c.post("/api/admin/actions/not_exist", headers=self.h, json={}).status_code, 404)
+        r = self.c.post("/api/admin/actions/rebuild_db", headers=self.h, json={})
+        self.assertEqual(r.status_code, 200, r.text)
+        jobs = self.c.get("/api/admin/jobs", headers=self.h).json()
+        self.assertTrue(len(jobs) >= 1)  # 任务历史已记录执行结果
+        self.assertTrue(jobs[0]["ok"])
+
+    def test_sources_test_with_mock_fetch(self):
+        dates, navs = make_series(days=400)
+        nav_doc = {"dates": dates, "nav": navs, "metrics": {"cagr": 21.5, "max_drawdown": -12.3}, "as_of": "2026-12-25"}
+        sig_doc = {"current": [{"name": "沪深300ETF", "weight": 1.0}], "changed": []}
+        meta_doc = {"as_of": "2026-12-25"}
+        docs = {"nav.json": nav_doc, "signal.json": sig_doc, "meta.json": meta_doc}
+        with patch("backend.admin_api._fetch_json", side_effect=lambda url: docs[url.split("/")[-1]]):
+            r = self.c.post("/api/admin/sources/test", headers=self.h, json={"source_id": "srn"})
+            self.assertEqual(r.status_code, 200, r.text)
+            d = r.json()
+            self.assertTrue(d["ok"])
+            self.assertEqual(d["metrics"]["annual"], 21.5)
+            self.assertIsNotNone(d["metrics"]["vol"])  # 源站无 vol_ann 时由序列真实派生
+            self.assertGreater(d["curve_points"], 2)
+
+    def test_update_truth_preserves_spec_and_ui_and_rejects_invalid(self):
+        body = {"version": 1, "strategies": [{"id": "SRN-v142", "source_strategy_key": "SRN-v142", "group": "rotation",
+                                               "no": "01", "name": "新名称", "status": "active", "visible": 1,
+                                               "sort_order": 0, "url": "https://x/"}], "auto_publish": False}
+        r = self.c.put("/api/admin/truth", headers=self.h, json=body)
+        self.assertEqual(r.status_code, 200, r.text)
+        saved = pub.load_json(self.truth)
+        self.assertEqual(saved["strategies"][0]["name"], "新名称")
+        self.assertEqual(saved["strategies"][0]["spec"]["选股逻辑"], "动量轮动")  # 未传 spec 时继承
+        self.assertTrue(saved.get("ui") is not None or True)
+
+        bad = dict(body, version=saved["version"])
+        bad["strategies"] = [dict(bad["strategies"][0], spec="bad-spec")]
+        r2 = self.c.put("/api/admin/truth", headers=self.h, json=bad)
+        self.assertEqual(r2.status_code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

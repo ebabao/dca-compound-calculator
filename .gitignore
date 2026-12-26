@@ -14,6 +14,12 @@ __pycache__/
 *.db-shm
 *.db-wal
 
+# 管理后台本地凭据哈希（不入库、不对外暴露）
+backend/.cred/
+
 # 系统文件
 .DS_Store
 Thumbs.db
+
+# 后台动作运行记录（本地状态，不入 Git）
+data/admin_jobs.json

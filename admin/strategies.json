@@ -26,7 +26,15 @@
       "status": "active",
       "visible": 1,
       "sort_order": 0,
-      "url": "https://ebabao.github.io/style-rotation-nav/index.html"
+      "url": "https://ebabao.github.io/style-rotation-nav/index.html",
+      "spec": {
+        "所用策略": "大类资产轮动 · mom250 零杠杆单因子 + 走熊过滤",
+        "选股逻辑": "沪深300/纳指100/黄金/创业板/科创50/国债六类ETF，持有 mom250 得分最高且通过波动与走熊过滤的一只，每日熔断退国债。",
+        "适合环境": null,
+        "参考观察周期": null,
+        "参考测算资金": null,
+        "回撤承受范围": null
+      }
     },
     {
       "id": "SRNAV-v10",
@@ -54,7 +62,15 @@
       "status": "active",
       "visible": 1,
       "sort_order": 1,
-      "url": "https://ebabao.github.io/sr-nav/#monthly"
+      "url": "https://ebabao.github.io/sr-nav/#monthly",
+      "spec": {
+        "所用策略": "行业轮动增强版 · 风格自适应动量轮动 v1.0",
+        "选股逻辑": "风格自适应动量轮动，结合趋势门控、对冲与回撤熔断，在行业宽基与避险资产间切换。",
+        "适合环境": null,
+        "参考观察周期": null,
+        "参考测算资金": null,
+        "回撤承受范围": null
+      }
     }
   ],
   "groups": [
@@ -98,8 +114,44 @@
       "cache_file": "data/strategies_cache.json"
     }
   ],
-  "updated_at": "2026-12-26T01:19:11.030904+00:00",
+  "updated_at": "2026-12-26T10:21:14.349564+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 3
+  "version": 4,
+  "ui": {
+    "layout": {
+      "core": [
+        "annual",
+        "total",
+        "maxDD",
+        "vol",
+        "sharpe",
+        "calmar"
+      ],
+      "recent": [
+        "r6m",
+        "r1y",
+        "r3y",
+        "ytd"
+      ],
+      "history": [
+        {
+          "key": "total",
+          "label": "总收益"
+        },
+        {
+          "key": "annual",
+          "label": "年化收益"
+        },
+        {
+          "key": "calmar",
+          "label": "收益回撤比"
+        },
+        {
+          "key": "maxDD",
+          "label": "最大回撤"
+        }
+      ]
+    }
+  }
 }

@@ -191,31 +191,33 @@ def sync_srnav(nav, signal, holdings, meta, cached, cache_date, source_label):
 
 
 def fetch_source(src, cache, fresh, cache_date):
-    """按真相源的数据源配置抓取一个源，返回同步字段与是否用缓存。"""
+    """按真相源数据源配置抓取：适配器由注册表解析，支持 endpoint_map / metric_map 扩展。"""
+    from backend import adapters as adp
     sid = src["id"]
     base = src["base_url"]
-    endpoints = src["endpoints"]
-    label = src.get("source") or base
-    if sid == "srn":
-        def build(nav, signal, meta, cached, cdate):
-            return sync_srn(nav, signal, meta, cached, cdate, label)
-        data = [fetch_json(base + e) for e in endpoints]
-        result = build(data[0], data[1], data[2], False, None)
-        save_cache(sid, {"nav": {"metrics": data[0].get("metrics"), "as_of": data[0].get("as_of"),
-                                 "dates": data[0].get("dates"), "nav": data[0].get("nav")},
-                         "signal": data[1], "meta": data[2]})
-        return result, False
-    elif sid == "srnav":
-        def build(nav, signal, holdings, meta, cached, cdate):
-            return sync_srnav(nav, signal, holdings, meta, cached, cdate, label)
-        data = [fetch_json(base + e) for e in endpoints]
-        result = build(data[0], data[1], data[2], data[3], False, None)
-        save_cache(sid, {"nav": {"dates": data[0].get("dates"), "strategy": data[0].get("strategy"),
-                                 "segments": data[0].get("segments")},
-                         "signal": data[1], "holdings": data[2], "meta": data[3]})
-        return result, False
-    else:
-        raise RuntimeError("未知数据源 id（缺少解析器）: %s" % sid)
+    aid = adp.resolve_adapter_id(src)
+    adapter = adp.ADAPTERS.get(aid)
+    if not adapter:
+        raise RuntimeError("未知适配器: %s（可在后台数据源配置中选择内置适配器）" % aid)
+    emap = adp.endpoints_for(src, adapter)
+    if not emap:
+        raise RuntimeError("数据源 %s 未配置任何端点" % sid)
+    docs = {role: fetch_json(base + ep) for role, ep in emap.items()}
+    result = adp.build_from_docs(src, docs, False, None)
+    save_cache(sid, {"adapter": aid, "docs": adp.cacheable_docs(src, docs)})
+    return result, False
+
+
+def _cache_docs(sid, src, entry):
+    from backend import adapters as adp
+    docs = adp.docs_from_legacy_cache(sid, entry)
+    if docs is None:
+        return None
+    # 仅当该源所需角色齐全时才可用缓存
+    roles = (adp.endpoints_for(src, adp.ADAPTERS[adp.resolve_adapter_id(src)])).keys()
+    if not all(r in docs for r in roles):
+        return None
+    return docs
 
 
 def main():
@@ -229,40 +231,30 @@ def main():
     errors = []
     sync_map = {}
 
-    # 真相源中每个策略的来源配置决定抓取顺序与缓存键
     src_map = {s["id"]: s for s in (truth.get("sources") or [])}
     for sid, src in src_map.items():
         if not src.get("enabled", True):
             continue
+        keys = [s.get("source_strategy_key") or s["id"]
+                for s in (truth.get("strategies") or []) if s.get("source_id") == sid]
         try:
             res, _ = fetch_source(src, cache, fresh, cache_date)
-            # 找 truth 中绑定此 source_id 的策略键
-            keys = [s.get("source_strategy_key") or s["id"]
-                    for s in (truth.get("strategies") or []) if s.get("source_id") == sid]
             for k in keys:
                 sync_map[k] = res
-            print("源 %s 抓取成功 -> %s" % (sid, ",".join(keys)))
+            print("源 %s 抓取成功（%s）-> %s" % (sid, src.get("adapter") or "默认", ",".join(keys)))
         except Exception as e:
             print("源 %s 抓取失败: %s" % (sid, e), file=sys.stderr)
             errors.append(sid)
-            if fresh and cache.get(sid):
-                c = cache[sid]
-                if sid == "srn":
-                    res = sync_srn(c["nav"], c["signal"], c["meta"], True, cache_date, src.get("source"))
-                elif sid == "srnav":
-                    res = sync_srnav(c["nav"], c["signal"], c["holdings"], c["meta"], True, cache_date, src.get("source"))
-                else:
-                    continue
-                keys = [s.get("source_strategy_key") or s["id"]
-                        for s in (truth.get("strategies") or []) if s.get("source_id") == sid]
+            docs = _cache_docs(sid, src, cache.get(sid)) if (fresh and cache.get(sid)) else None
+            if docs is not None:
+                from backend import adapters as adp
+                res = adp.build_from_docs(src, docs, True, cache_date)
                 for k in keys:
                     sync_map[k] = res
                 print("源 %s 使用缓存真实值 (%s)" % (sid, cache_date))
             else:
-                # 缓存不可用：剔除该源策略（不编造）
-                for s in (truth.get("strategies") or []):
-                    if s.get("source_id") == sid:
-                        sync_map.pop(s.get("source_strategy_key") or s["id"], None)
+                for k in keys:
+                    sync_map.pop(k, None)
 
     if not sync_map:
         raise RuntimeError("所有源均无可用同步数据，拒绝发布空结果")

@@ -62,8 +62,10 @@ class TestBackend(unittest.TestCase):
 
     def test_render_contract_and_no_fabrication(self):
         p = pub.render(FIX_TRUTH, FIX_SYNC)
-        self.assertEqual(set(p), {"ok", "asOf", "ts", "source", "groups", "errors", "strategies"})
+        self.assertEqual(set(p), {"ok", "asOf", "ts", "source", "groups", "errors", "strategies", "ui"})
+        self.assertIn("metricMeta", p["ui"])
         s = p["strategies"][0]
+        self.assertIn("spec", s)
         self.assertEqual(s["name"], "大类资产轮动")           # 人工字段
         self.assertEqual(s["metrics"]["annual"], 25.2)       # 同步字段
         self.assertIsNone(s["metrics"]["r3y"])               # 缺失不编造

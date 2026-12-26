@@ -88,6 +88,7 @@ def render(truth, sync_map, errors=None, ts=None):
             "url": s.get("url") or syn.get("url"),
             "cached": bool(syn.get("cached", False)),
             "cachedDate": syn.get("cachedDate"),
+            "spec": s.get("spec") or {},
         }
         out_strategies.append(merged)
         used_groups.add(s.get("group"))
@@ -98,6 +99,7 @@ def render(truth, sync_map, errors=None, ts=None):
         if g["id"] in used_groups
     ]
     as_of = max([s.get("asOf") or "" for s in out_strategies if s.get("asOf")] or [""])
+    from backend import registry as reg
     return {
         "ok": True,
         "asOf": as_of,
@@ -106,6 +108,7 @@ def render(truth, sync_map, errors=None, ts=None):
         "groups": out_groups,
         "errors": errors,
         "strategies": out_strategies,
+        "ui": reg.build_ui(truth),
     }
 
 
@@ -127,8 +130,8 @@ def record_snapshot(payload, note="", published_by="system", snapshots_path=None
         "published_at": now_iso(),
         "note": note,
     })
-    # 仅保留最近 60 个快照，防止无限增长
-    snaps = snaps[-60:]
+    # 仅保留最近 30 个快照，防止曲线加密后快照无限膨胀
+    snaps = snaps[-30:]
     save_json(snapshots_path, snaps)
     return {"id": len(snaps), "dedup": False, "hash": h}
 

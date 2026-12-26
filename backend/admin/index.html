@@ -52,19 +52,65 @@ summary{cursor:pointer;color:var(--brand);font-size:12px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .kpi{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--g-8)}
 .kpi b{color:var(--g-12);font-weight:600}
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-box{width:100%;max-width:360px;background:var(--g-2);border:1px solid var(--g-4);
+  border-radius:8px;padding:28px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.login-box h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.login-box .sub{color:var(--g-8);font-size:11px;margin-bottom:20px}
+.login-box .f{margin-bottom:12px}
+.login-box input{width:100%;padding:9px 10px;font-size:13px}
+.login-box button{width:100%;padding:9px;margin-top:6px}
+#loginErr{color:var(--danger);font-size:12px;min-height:18px;margin-top:8px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;
+  justify-content:center;z-index:20;padding:20px}
+.modal{width:100%;max-width:340px;background:var(--g-2);border:1px solid var(--g-5);
+  border-radius:8px;padding:20px}
+.modal h3{font-size:14px;margin-bottom:14px}
+a{color:var(--brand);text-decoration:none}
+
+.mod-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.mod-tabs button{padding:8px 16px}
+.mod-tabs button.on{background:var(--brand-wash);border-color:var(--brand);color:var(--brand);font-weight:600}
+.sub-h{font-size:13px;color:var(--brand);margin:12px 0 6px;font-weight:600}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div id="loginView">
+  <form class="login-box" id="loginForm" onsubmit="doLogin(event)">
+    <h2>策略商城管理后台</h2>
+    <div class="sub">Git 真相源 · 本地 SQLite 缓存 · 自动发布</div>
+    <div class="f"><label>账号</label><input id="lUser" autocomplete="username" required></div>
+    <div class="f"><label>密码</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+    <div class="f" style="margin:-2px 0 12px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input id="lRemember" type="checkbox" style="width:auto;padding:0;accent-color:var(--brand)">
+        保持登录状态（30 天免登录）
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;margin-top:6px">
+        <input id="lSavePwd" type="checkbox" style="width:auto;padding:0;accent-color:var(--brand)">
+        记住账号密码（自动登录 · 仅本机，公共设备勿勾选）
+      </label>
+    </div>
+    <button class="primary" type="submit">登录</button>
+    <div id="loginErr"></div>
+  </form>
+</div>
+
+
+<div class="wrap" id="mainView" style="display:none">
   <header>
-    <h1>策略商城管理后台 <span>Git 真相源 · 本地 SQLite 缓存 · 自动发布</span></h1>
+    <h1>策略商城管理后台 <span>Git 真相源 · 适配器注册 · 指标可配 · 自动发布</span></h1>
     <div class="bar">
-      <input id="token" type="password" placeholder="STRAT_ADMIN_TOKEN" style="width:180px">
       <button onclick="load()">刷新</button>
-      <button class="primary" onclick="saveTruth()">保存真相源</button>
+      <button class="primary" onclick="saveTruth()">保存并上线</button>
       <button onclick="syncNow()">立即同步</button>
-      <button class="primary" onclick="publishNow()">发布上线</button>
-      <button onclick="addStrategy()">+ 新增策略</button>
+      <button onclick="publishNow()">发布产物</button>
+      <button onclick="pushOnly()">推送上线</button>
+      <button onclick="healNow()">立即自愈</button>
+      <span class="muted" id="who"></span>
+      <button onclick="openPwd()">改密</button>
+      <button onclick="doLogout()">退出</button>
+      <a href="/app">小程序首页</a>
     </div>
   </header>
 
@@ -74,29 +120,115 @@ summary{cursor:pointer;color:var(--brand);font-size:12px}
   </div>
 
   <div class="card">
-    <div class="card-hd"><b>策略元数据（人工真相源）</b><span class="muted">仅改展示/治理字段；绩效由每日同步覆盖，不在此编辑</span></div>
-    <div id="strategies"></div>
+    <div class="card-hd"><b>扩展动作（动作注册表驱动）</b><span class="muted">新注册的后台动作会自动出现在这里</span></div>
+    <div class="bar" id="actionBox"></div>
   </div>
 
-  <div class="card">
-    <div class="card-hd"><b>数据源</b><span class="muted">变更需同步修改 scripts/fetch_strategies.py 解析器</span></div>
-    <div id="sources"></div>
+  <div class="mod-tabs" role="tablist">
+    <button type="button" class="on" data-mod="strategies" onclick="switchTab('strategies')">策略管理</button>
+    <button type="button" data-mod="sources" onclick="switchTab('sources')">数据源与适配器</button>
+    <button type="button" data-mod="ui" onclick="switchTab('ui')">指标与布局</button>
+    <button type="button" data-mod="publish" onclick="switchTab('publish')">发布与自愈</button>
+    <button type="button" data-mod="logs" onclick="switchTab('logs')">任务与审计</button>
   </div>
 
-  <div class="card">
-    <div class="card-hd"><b>发布快照与回滚</b><span class="muted">回滚只恢复发布产物，后续同步仍以 Git 真相源为准</span></div>
-    <div id="snapshots"></div>
+  <div class="mod-pane" id="mod-strategies">
+    <div class="card">
+      <div class="card-hd"><b>策略元数据（人工真相源）</b><span class="muted">绩效/持仓/曲线由同步生成，不在此编辑</span></div>
+      <div class="bar" style="margin-bottom:10px"><button onclick="addStrategy()">+ 新增策略</button></div>
+      <div id="strategies"></div>
+    </div>
   </div>
 
-  <div class="card">
-    <details><summary>操作审计（最近 50 条）</summary><div id="audit" style="margin-top:10px"></div></details>
+  <div class="mod-pane" id="mod-sources" style="display:none">
+    <div class="card">
+      <div class="card-hd"><b>数据源与适配器配置</b><span class="muted">选择适配器 + 配置端点/字段映射即可接入新源，无需改代码</span></div>
+      <div class="bar" style="margin-bottom:10px"><button onclick="addSource()">+ 新增数据源</button></div>
+      <div id="sources"></div>
+      <h4 class="sub-h">内置适配器说明</h4>
+      <div id="adapterDocs" class="muted"></div>
+    </div>
+  </div>
+
+  <div class="mod-pane" id="mod-ui" style="display:none">
+    <div class="card">
+      <div class="card-hd"><b>策略详情指标与布局配置</b><span class="muted">控制详情页六宫格、近期表现、历史业绩展示哪些指标及顺序</span></div>
+      <div class="bar" style="margin-bottom:10px"><button onclick="resetLayout()">恢复参考默认布局</button><span class="muted">改动后点「保存并上线」生效</span></div>
+      <div id="uiLayout"></div>
+      <h4 class="sub-h">指标字典（扩展注册表 METRICS）</h4>
+      <div id="metricDict"></div>
+    </div>
+  </div>
+
+  <div class="mod-pane" id="mod-publish" style="display:none">
+    <div class="card">
+      <div class="card-hd"><b>自愈巡检与业务建议</b><span class="muted" id="healMeta"></span></div>
+      <div id="healBox"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><b>发布快照与回滚</b><span class="muted">回滚只恢复本地发布产物，需推送后上线</span></div>
+      <div id="snapshots"></div>
+    </div>
+  </div>
+
+  <div class="mod-pane" id="mod-logs" style="display:none">
+    <div class="card">
+      <div class="card-hd"><b>后台动作运行记录（最近 30 条）</b><span class="muted">含耗时与成败摘要</span></div>
+      <div id="jobs"></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><b>操作审计（最近 50 条）</b></div>
+      <div id="audit"></div>
+    </div>
   </div>
 </div>
 <div id="msg"></div>
+<div class="modal-bg" id="pwdModal">
+  <form class="modal" onsubmit="savePwd(event)">
+    <h3>修改登录密码</h3>
+    <div class="f"><label>旧密码</label><input id="pOld" type="password" required></div>
+    <div class="f"><label>新密码（至少 8 位）</label><input id="pNew" type="password" minlength="8" required></div>
+    <div class="f"><label>确认新密码</label><input id="pNew2" type="password" minlength="8" required></div>
+    <div class="row" style="margin-top:14px;justify-content:flex-end">
+      <button type="button" onclick="closePwd()">取消</button>
+      <button class="primary" type="submit">保存并重新登录</button>
+    </div>
+    <div id="pwdErr" class="err" style="min-height:18px;margin-top:8px"></div>
+  </form>
+</div>
+
 <script>
 var T = null, S = null;
-function tok(){ return document.getElementById('token').value.trim() || sessionStorage.getItem('adm_tok') || ''; }
-function setTok(v){ sessionStorage.setItem('adm_tok', v); }
+function tok(){ return sessionStorage.getItem('adm_tok') || localStorage.getItem('adm_tok') || ''; }
+function setTok(v, remember){
+  if(v && remember === undefined) remember = localStorage.getItem('adm_remember') === '1';
+  sessionStorage.removeItem('adm_tok'); localStorage.removeItem('adm_tok');
+  if(v) (remember ? localStorage : sessionStorage).setItem('adm_tok', v);
+}
+function savedCred(){
+  try{ return {u:localStorage.getItem('adm_user')||'', p:localStorage.getItem('adm_pass')||''}; }
+  catch(e){ return {u:'',p:''}; }
+}
+function setSavedCred(u, p){
+  try{ if(u && p){ localStorage.setItem('adm_user', u); localStorage.setItem('adm_pass', p); }
+       else { localStorage.removeItem('adm_user'); localStorage.removeItem('adm_pass'); } }
+  catch(e){}
+}
+function restorePrefs(){
+  var c = savedCred();
+  document.getElementById('lUser').value = c.u;
+  document.getElementById('lPass').value = c.p;
+  document.getElementById('lRemember').checked = localStorage.getItem('adm_remember') === '1';
+  document.getElementById('lSavePwd').checked = !!(c.u && c.p);
+}
+function showLogin(keepCred){
+  setTok(''); document.getElementById('mainView').style.display='none';
+  document.getElementById('loginView').style.display='flex';
+  if(!keepCred) document.getElementById('lPass').value='';
+  restorePrefs();
+}
+function showMain(){ document.getElementById('loginView').style.display='none';
+  document.getElementById('mainView').style.display='block'; }
 function msg(s, bad){
   var m = document.getElementById('msg');
   m.textContent = s; m.className = bad ? 'err' : 'ok';
@@ -109,56 +241,190 @@ async function api(path, opt){
   if(opt.body && typeof opt.body === 'object'){ opt.body = JSON.stringify(opt.body); opt.headers['Content-Type']='application/json'; }
   var r = await fetch('/api/admin' + path, opt);
   var d = await r.json().catch(function(){ return {}; });
+  if(r.status === 401){
+    setTok(''); showLogin();
+    var c = savedCred();
+    if(c.u && c.p && !opt._noRetry){
+      return autoLogin().then(function(ok){
+        if(!ok) throw new Error(d.detail || '登录已过期');
+        var next = Object.assign({}, opt, {_noRetry:true});
+        return api(path, next);
+      });
+    }
+    throw new Error(d.detail || '登录已过期');
+  }
   if(!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
   return d;
 }
+async function autoLogin(){
+  var c = savedCred();
+  if(!c.u || !c.p) return false;
+  try{
+    var remember = localStorage.getItem('adm_remember') === '1';
+    var r = await fetch('/api/admin/login', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:c.u, password:c.p, remember:remember})});
+    var d = await r.json().catch(function(){return {};});
+    if(!r.ok) return false;
+    setTok(d.token, !!d.remember); showMain(); return true;
+  }catch(ex){ return false; }
+}
+async function doLogin(e){
+  if(e) e.preventDefault();
+  var err = document.getElementById('loginErr'); err.textContent = '';
+  var remember = document.getElementById('lRemember').checked;
+  var save = document.getElementById('lSavePwd').checked;
+  var u = document.getElementById('lUser').value.trim();
+  var p = document.getElementById('lPass').value;
+  try{
+    var r = await fetch('/api/admin/login', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username:u, password:p, remember:remember})});
+    var d = await r.json().catch(function(){return {};});
+    if(!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+    localStorage.setItem('adm_remember', remember ? '1' : '0');
+    setTok(d.token, remember);
+    setSavedCred(save ? u : '', save ? p : '');
+    showMain();
+    if(d.default_credential) msg('当前使用默认密码，建议点「改密」尽快更换', false);
+    return load();
+  }catch(ex){ err.textContent = ex.message; }
+}
+function doLogout(){
+  fetch('/api/admin/logout', {method:'POST', headers:{'X-Admin-Token':tok()}})
+    .catch(function(){})
+    .finally(function(){
+      setSavedCred('', ''); localStorage.removeItem('adm_remember');
+      showLogin(); msg('已退出登录并清除本机记住的凭据', false);
+    });
+}
+function openPwd(){ document.getElementById('pwdErr').textContent='';
+  document.getElementById('pwdModal').style.display='flex'; }
+function closePwd(){ document.getElementById('pwdModal').style.display='none'; }
+async function savePwd(e){
+  e.preventDefault();
+  var err = document.getElementById('pwdErr'); err.textContent = '';
+  if(document.getElementById('pNew').value !== document.getElementById('pNew2').value){
+    err.textContent='两次输入的新密码不一致'; return; }
+  try{
+    await api('/password', {method:'POST', body:{old_password:document.getElementById('pOld').value,
+                                                new_password:document.getElementById('pNew').value}});
+    setSavedCred('', ''); closePwd(); showLogin(); msg('密码已更新，请用新密码重新登录', false);
+  }catch(ex){ err.textContent = ex.message; }
+}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+var CAP = null, UI_TAB = 'strategies', SRC_TEST_RES = {};
+function fmtTime(iso){
+  if(!iso) return '—';
+  try{ var d = new Date(iso); return isNaN(d.getTime()) ? iso : d.toLocaleString('zh-CN', {hour12:false}); }
+  catch(e){ return iso; }
+}
+function switchTab(name){
+  if(document.activeElement) document.activeElement.blur();
+  syncSpecs(); syncSources(); syncUi();
+  UI_TAB = name;
+  var btns = document.querySelectorAll('.mod-tabs button');
+  for(var i=0;i<btns.length;i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-mod')===name);
+  var panes = document.querySelectorAll('.mod-pane');
+  for(var j=0;j<panes.length;j++) panes[j].style.display = (panes[j].id === 'mod-' + name) ? 'block' : 'none';
+}
+function renderActions(){
+  var box = document.getElementById('actionBox');
+  var skip = {sync:1, publish:1, push:1, heal:1, rollback:1, test_source:1};
+  var list = (CAP && CAP.actions || []).filter(function(a){ return !skip[a.name]; });
+  if(!list.length){ box.innerHTML = '<span class="muted">暂无其他注册动作（可在 backend 中通过 actions.register 扩展）</span>'; return; }
+  var h = '';
+  list.forEach(function(a){
+    h += '<button type="button" class="' + (a.danger ? 'danger' : '') + '" onclick="runRegAction(\'' + esc(a.name) + '\',' + (a.confirm ? 'true' : 'false') + ')">' + esc(a.label) + '</button>';
+  });
+  box.innerHTML = h + '<span class="muted">动作执行结果记录于「任务与审计」</span>';
+}
+function runRegAction(name, needConfirm){
+  var a = (CAP.actions || []).filter(function(x){ return x.name === name; })[0] || {};
+  if(needConfirm && !confirm(a.confirm || ('确认执行动作 ' + name + '？'))) return;
+  msg('执行中：' + (a.label || name) + '…', false);
+  api('/actions/' + encodeURIComponent(name), {method:'POST', body:{}}).then(function(d){
+    msg((d && (d.summary || d.detail || d.message)) || '执行完成', false);
+    return load();
+  }).catch(function(e){ msg('执行失败：' + e.message, true); });
+}
 function load(){
-  return api('/state').then(function(d){
+  var p = CAP ? Promise.resolve(CAP) : api('/capabilities');
+  return p.then(function(c){
+    CAP = c;
+    return api('/state');
+  }).then(function(d){
     T = d.truth; S = d;
-    setTok(tok());
-    document.getElementById('authTip').textContent = d.auth_configured ? '鉴权已启用' : '未设 STRAT_ADMIN_TOKEN（只读）';
+    T.ui = T.ui || {}; T.ui.layout = T.ui.layout || JSON.parse(JSON.stringify(CAP.default_layout));
+    document.getElementById('authTip').textContent = '鉴权已启用 · ' + (d.username || 'admin');
+    document.getElementById('who').textContent = '当前用户：' + (d.username || 'admin');
     document.getElementById('kpi').innerHTML =
       '<span>真相源版本 <b>v' + esc(T.version) + '</b></span>' +
       '<span>策略数 <b>' + T.strategies.length + '</b></span>' +
       '<span>已发布 <b>' + d.published.strategy_count + '</b>（' + esc(d.published.asOf || '—') + '）</span>' +
       '<span>同步键 <b>' + d.sync_keys.length + '</b></span>' +
       '<span>快照 <b>' + d.snapshot_count + '</b></span>' +
+      '<span>发布同步 <b class="' + (d.in_sync ? 'ok' : 'warn') + '">' + (d.in_sync ? '已一致' : '待发布') + '</b></span>' +
+      '<span>上线推送 <b class="' + (d.pending_push ? 'warn' : 'ok') + '">' + (d.pending_push ? '待推送' : '已上线') + '</b></span>' +
+      '<span>自动修复 <b class="' + (d.self_heal && d.self_heal.running && d.self_heal.healthy ? 'ok' : 'warn') + '">' +
+        (d.self_heal && d.self_heal.running ? ('运行中 · ' + (d.self_heal.healthy ? '健康' : '异常') + ' · 已修 ' + d.self_heal.heals + ' 次') : '未启动') + '</b></span>' +
       (d.published.errors.length ? '<span class="warn">缓存兜底：' + esc(d.published.errors.join(',')) + '</span>' : '');
-    renderStrategies(); renderSources(); renderSnapshots(); renderAudit();
+    renderActions(); renderStrategies(); renderSources(); renderUiLayout(); renderPublish(); renderLogs();
+    switchTab(UI_TAB);
   }).catch(function(e){ msg('加载失败：' + e.message, true); });
 }
+
+/* ---------- 策略管理 ---------- */
+function fld(i,k,label,v,type){
+  return '<div class="f"><label>'+label+'</label><input data-i="'+i+'" data-k="'+k+'" type="'+(type||'text')+'" value="'+esc(v)+'"></div>';
+}
+function sel(i,k,label,v,opts){
+  var o = '<option value="">（未绑定）</option>' + opts.map(function(x){ return '<option value="'+esc(x)+'"'+(String(x)===String(v)?' selected':'')+'>'+esc(x)+'</option>'; }).join('');
+  return '<div class="f"><label>'+label+'</label><select data-i="'+i+'" data-k="'+k+'">'+o+'</select></div>';
+}
+function specHtml(s, si){
+  var spec = s.spec || {};
+  var keys = Object.keys(spec);
+  var rows = '';
+  if(!keys.length) rows = '<div class="muted" style="margin:4px 0">暂无说明项，可点「+ 添加项」或「推荐模板」</div>';
+  keys.forEach(function(k){
+    var v = spec[k] == null ? '' : spec[k];
+    rows += '<div class="row spec-row" data-si="'+si+'" style="margin-bottom:6px;flex-wrap:nowrap">' +
+      '<input class="sp-k" style="width:170px" placeholder="说明标签" value="'+esc(k)+'">' +
+      '<input class="sp-v" style="flex:1" placeholder="留空前台显示 —（回撤承受范围留空自动按真实最大回撤生成）" value="'+esc(v)+'">' +
+      '<button type="button" onclick="delSpecRow(this)">删</button></div>';
+  });
+  return '<div style="margin-top:10px;border-top:1px dashed var(--g-5);padding-top:10px">' +
+    '<div class="row" style="margin-bottom:6px"><b style="font-size:12px">策略说明（详情页「策略说明」Tab 原样展示）</b>' +
+    '<button type="button" onclick="addSpecRow(this,'+si+')">+ 添加项</button>' +
+    '<button type="button" onclick="presetSpec('+si+')">填入推荐模板</button></div>' +
+    '<div class="spec-list">' + rows + '</div></div>';
+}
 function renderStrategies(){
+  var srcOpts = (T.sources||[]).map(function(x){ return x.id; });
   var h = '';
   T.strategies.forEach(function(s, i){
     h += '<div class="card" style="background:var(--g-3);margin-bottom:10px">' +
       '<div class="card-hd"><b>' + esc(s.no) + ' · ' + esc(s.name) + '</b>' +
-      '<button class="danger" onclick="delStrategy(' + i + ')">归档</button></div>' +
+      '<div class="bar"><button onclick="moveStrategy('+i+',-1)">上移</button><button onclick="moveStrategy('+i+',1)">下移</button>' +
+      '<button class="danger" onclick="delStrategy(' + i + ')">归档</button></div></div>' +
       '<div class="grid">' +
       fld(i,'no','编号',s.no) + fld(i,'name','名称',s.name) +
       fld(i,'sort_order','排序',s.sort_order,'number') +
       sel(i,'status','状态',s.status,['active','draft','archived']) +
       sel(i,'visible','显示',s.visible,['1','0']) +
       sel(i,'group','分组',s.group,(T.groups||[]).map(function(g){return g.id;})) +
-      fld(i,'source_id','数据源',s.source_id) +
+      sel(i,'source_id','数据源',s.source_id,srcOpts) +
+      fld(i,'source_strategy_key','同步键',s.source_strategy_key || s.id) +
       fld(i,'fullName','全称',s.fullName) +
       '<div class="f full"><label>简介</label><textarea data-i="'+i+'" data-k="intro">'+esc(s.intro)+'</textarea></div>' +
       '<div class="f full"><label>关键词（逗号分隔）</label><input data-i="'+i+'" data-k="keywords" value="'+esc((s.keywords||[]).join('，'))+'"></div>' +
-      '<div class="f full"><label>标的（逗号分隔）</label><input data-i="'+i+'" data-k="indices" value="'+esc((s.indices||[]).join('，'))+'"></div>' +
-      '<div class="f full"><label>源站链接</label><input data-i="'+i+'" data-k="url" value="'+esc(s.url)+'"></div>' +
-      '</div>' +
-      '<div class="tags"><span class="tag">ID ' + esc(s.id) + '</span><span class="tag">同步键 ' + esc(s.source_strategy_key||s.id) + '</span></div>' +
+      '<div class="f full"><label>标的/选股范围（逗号分隔）</label><input data-i="'+i+'" data-k="indices" value="'+esc((s.indices||[]).join('，'))+'"></div>' +
+      '<div class="f full"><label>源站链接（复刻按钮跳转地址）</label><input data-i="'+i+'" data-k="url" value="'+esc(s.url)+'"></div>' +
+      '</div>' + specHtml(s, i) +
+      '<div class="tags"><span class="tag">ID ' + esc(s.id) + '</span></div>' +
       '</div>';
   });
   document.getElementById('strategies').innerHTML = h;
   bind();
-}
-function fld(i,k,label,v,type){
-  return '<div class="f"><label>'+label+'</label><input data-i="'+i+'" data-k="'+k+'" type="'+(type||'text')+'" value="'+esc(v)+'"></div>';
-}
-function sel(i,k,label,v,opts){
-  var o = opts.map(function(x){ return '<option value="'+esc(x)+'"'+(String(x)===String(v)?' selected':'')+'>'+esc(x)+'</option>'; }).join('');
-  return '<div class="f"><label>'+label+'</label><select data-i="'+i+'" data-k="'+k+'">'+o+'</select></div>';
 }
 function bind(){
   document.querySelectorAll('#strategies [data-i]').forEach(function(el){
@@ -166,74 +432,324 @@ function bind(){
       var i = +el.dataset.i, k = el.dataset.k, v = el.value;
       if(k === 'keywords' || k === 'indices') v = v.split(/[,，]/).map(function(x){return x.trim();}).filter(Boolean);
       if(k === 'sort_order' || k === 'visible') v = Number(v);
+      if(k === 'source_strategy_key' && !v) v = T.strategies[i].id;
       T.strategies[i][k] = v;
     });
   });
 }
+function syncSpecs(){
+  var rows = document.querySelectorAll('.spec-row');
+  if(!rows.length) return;
+  var map = {};
+  rows.forEach(function(r){
+    var si = +r.getAttribute('data-si');
+    var k = r.querySelector('.sp-k').value.trim();
+    var v = r.querySelector('.sp-v').value.trim();
+    if(!map[si]) map[si] = {};
+    if(k) map[si][k] = v === '' ? null : v;
+  });
+  Object.keys(map).forEach(function(si){ if(T.strategies[+si]) T.strategies[+si].spec = map[si]; });
+}
+function blurActive(){ if(document.activeElement) document.activeElement.blur(); }
+function addSpecRow(btn, si){
+  blurActive(); syncSpecs();
+  var s = T.strategies[si]; s.spec = s.spec || {};
+  s.spec['新说明项' + (Object.keys(s.spec).length + 1)] = null;
+  renderStrategies();
+}
+function delSpecRow(btn){
+  var row = btn.parentNode, list = row.closest('.spec-list');
+  var si = +row.getAttribute('data-si');
+  row.parentNode.removeChild(row);
+  var map = {};
+  list.querySelectorAll('.spec-row').forEach(function(r){
+    var k = r.querySelector('.sp-k').value.trim(), v = r.querySelector('.sp-v').value.trim();
+    if(k) map[k] = v === '' ? null : v;
+  });
+  T.strategies[si].spec = map;
+}
+function presetSpec(si){
+  blurActive(); syncSpecs();
+  var s = T.strategies[si], spec = s.spec || {};
+  (CAP.spec_preset_keys || []).forEach(function(k){
+    if(!(k in spec)) spec[k] = null;
+  });
+  spec['所用策略'] = spec['所用策略'] || s.fullName || s.name;
+  spec['选股逻辑'] = spec['选股逻辑'] || s.intro || '';
+  s.spec = spec;
+  renderStrategies(); msg('已补齐推荐说明项，未填项前台显示 —', false);
+}
+function moveStrategy(i, dir){
+  blurActive(); syncSpecs();
+  var j = i + dir;
+  if(j < 0 || j >= T.strategies.length) return;
+  var t = T.strategies[i]; T.strategies[i] = T.strategies[j]; T.strategies[j] = t;
+  T.strategies.forEach(function(s, idx){ s.sort_order = idx; });
+  renderStrategies();
+}
 function addStrategy(){
+  blurActive(); syncSpecs();
   var n = T.strategies.length + 1;
   T.strategies.push({
     id:'MANUAL-'+String(n).padStart(2,'0'), source_strategy_key:null,
     group:(T.groups[0]||{}).id||'rotation', source_id:null,
     no:String(n).padStart(2,'0'), name:'新策略 '+n, fullName:'', intro:'',
-    keywords:[], indices:[], status:'draft', visible:1, sort_order:n, url:''
+    keywords:[], indices:[], status:'draft', visible:1, sort_order:n, url:'',
+    spec:{'所用策略':'', '选股逻辑':''}
   });
-  renderStrategies(); msg('已新增草稿策略，填写后点「保存真相源」', false);
+  renderStrategies(); msg('已新增草稿策略，填写后点「保存并上线」', false);
 }
-function delStrategy(i){ T.strategies[i].status = 'archived'; renderStrategies(); msg('已标为归档，保存真相源后生效（不发版）', false); }
+function delStrategy(i){ T.strategies[i].status = 'archived'; renderStrategies(); msg('已标为归档，保存后生效', false); }
+
+/* ---------- 数据源 ---------- */
+function renderSources(){
+  var adpOpts = (CAP.adapters || []).map(function(a){ return '<option value="'+esc(a.id)+'">'+esc(a.id)+' · '+esc(a.label)+'</option>'; }).join('');
+  var h = '';
+  (T.sources||[]).forEach(function(s, i){
+    var adapterSel = '<div class="f"><label>解析适配器（adapter）</label><select data-src-i="'+i+'" data-src-k="adapter">' + adpOpts + '</select></div>';
+    h += '<div class="card" style="background:var(--g-3)">' +
+      '<div class="card-hd"><b>' + esc(s.id) + ' · ' + esc(s.name || '') + '</b><span class="muted">' + (s.enabled !== false ? '<span class="ok">启用</span>' : '停用') + '</span></div>' +
+      '<div class="grid">' +
+        '<div class="f"><label>ID</label><input data-src-i="'+i+'" data-src-k="id" value="'+esc(s.id)+'"></div>' +
+        '<div class="f"><label>名称</label><input data-src-i="'+i+'" data-src-k="name" value="'+esc(s.name || '')+'"></div>' +
+        '<div class="f"><label>解析适配器</label><select data-src-i="'+i+'" data-src-k="adapter">' +
+          (CAP.adapters || []).map(function(a){ var on = s.adapter ? (s.adapter === a.id) : ((s.id === 'srn' && a.id === 'nav_metrics') || (s.id === 'srnav' && a.id === 'nav_segments')); return '<option value="'+esc(a.id)+'"'+(on ? ' selected' : '')+'>'+esc(a.id)+'</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="f"><label>启用</label><select data-src-i="'+i+'" data-src-k="enabled"><option value="1"'+(s.enabled!==false?' selected':'')+'>启用</option><option value="0"'+(s.enabled===false?' selected':'')+'>停用</option></select></div>' +
+        '<div class="f full"><label>基址 base_url（以 / 结尾）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="base_url" value="'+esc(s.base_url||'')+'"></div>' +
+        '<div class="f full"><label>端点文件列表（逗号分隔，按适配器角色顺序）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="endpoints" value="'+esc((s.endpoints||[]).join(','))+'"></div>' +
+        '<div class="f full"><label>来源标签 source（前台展示）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="source" value="'+esc(s.source||'')+'"></div>' +
+      '</div>' +
+      '<details><summary>高级：角色端点映射 endpoint_map / 指标路径映射 metric_map（可选）</summary>' +
+        '<div class="grid" style="margin-top:8px">' +
+        '<div class="f full"><label>endpoint_map（JSON，如 {"nav":"nav.json","meta":"meta.json"}，留空按顺序）</label><textarea data-src-i="'+i+'" data-src-k="endpoint_map" data-json="1">'+esc(s.endpoint_map ? JSON.stringify(s.endpoint_map) : '')+'</textarea></div>' +
+        '<div class="f full"><label>metric_map（JSON，如 {"annual":"metrics.cagr","vol":"metrics.vol_ann"}，留空用适配器默认）</label><textarea data-src-i="'+i+'" data-src-k="metric_map" data-json="1">'+esc(s.metric_map ? JSON.stringify(s.metric_map) : '')+'</textarea></div>' +
+        '</div></details>' +
+      '<div class="bar" style="margin-top:10px">' +
+        '<button type="button" onclick="testSource('+i+')">测试连接</button>' +
+        '<button type="button" class="danger" onclick="delSource('+i+')">删除数据源</button>' +
+      '</div><div class="src-res muted" id="srcRes'+i+'" style="margin-top:8px">' + (SRC_TEST_RES[i] || '') + '</div></div>';
+  });
+  document.getElementById('sources').innerHTML = h || '<div class="muted">暂无数据源</div>';
+  document.querySelectorAll('#sources [data-src-k]').forEach(function(el){
+    el.addEventListener('change', function(){ applySourceField(el); });
+  });
+  document.getElementById('adapterDocs').innerHTML =
+    '<table><thead><tr><th>适配器</th><th>说明</th><th>角色顺序</th><th>默认端点</th></tr></thead><tbody>' +
+    (CAP.adapters || []).map(function(a){
+      return '<tr><td>'+esc(a.id)+'</td><td>'+esc(a.label)+'</td><td>'+esc((a.roles||[]).join(' → '))+'</td><td>'+esc((a.default_endpoints||[]).join(', '))+'</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+function applySourceField(el){
+  var i = +el.getAttribute('data-src-i'), k = el.getAttribute('data-src-k');
+  var s = T.sources[i]; if(!s) return true;
+  var v = el.value;
+  if(el.getAttribute('data-json')){
+    v = v.trim();
+    if(!v){ delete s[k]; return true; }
+    try{ s[k] = JSON.parse(v); }catch(e){ msg('JSON 格式错误（' + k + '）：' + e.message, true); return false; }
+    return true;
+  }
+  if(k === 'endpoints') s.endpoints = v.split(/[,，]/).map(function(x){return x.trim();}).filter(Boolean);
+  else if(k === 'enabled') s.enabled = (v === '1' || v === true);
+  else s[k] = v;
+  return true;
+}
+function syncSources(){
+  var ok = true;
+  document.querySelectorAll('#sources [data-src-k]').forEach(function(el){
+    if(!applySourceField(el)) ok = false;
+  });
+  return ok;
+}
+function testSource(i){
+  if(!syncSources()) return;
+  var box = document.getElementById('srcRes' + i);
+  box.innerHTML = '测试抓取中…';
+  api('/sources/test', {method:'POST', body:{source: T.sources[i]}}).then(function(d){
+    var m = d.metrics || {};
+    var txt = Object.keys(m).filter(function(k){ return m[k] !== null && m[k] !== undefined; }).map(function(k){ return k + '=' + m[k]; }).join(' · ');
+    var html = '<div class="ok">连接成功：adapter=' + esc(d.adapter) + ' · asOf=' + esc(d.asOf) + ' · 曲线 ' + esc(d.curve_points) + ' 点 · 持仓 ' + esc(d.holding_count) + ' 项</div>' +
+      '<div style="margin-top:4px;word-break:break-all">解析指标：' + esc(txt) + '</div>';
+    SRC_TEST_RES[i] = html; box.innerHTML = html;
+    load();
+  }).catch(function(e){
+    SRC_TEST_RES[i] = '<div class="err">测试失败：' + esc(e.message) + '</div>';
+    box.innerHTML = SRC_TEST_RES[i]; load();
+  });
+}
+function delSource(i){
+  if(!confirm('确认从真相源删除数据源 ' + T.sources[i].id + '？（绑定该源的策略需改绑其他源）')) return;
+  blurActive(); syncSources();
+  T.sources.splice(i, 1); renderSources();
+}
+function addSource(){
+  if(!syncSources()) return;
+  var n = (T.sources || []).length + 1;
+  T.sources = T.sources || [];
+  T.sources.push({id:'src_' + n, name:'新数据源 ' + n, adapter:'generic_nav', base_url:'https://', endpoints:['nav.json'], enabled:true, source:'自定义源'});
+  renderSources(); msg('已新增数据源草稿，配置后先点「测试连接」验证，再保存', false);
+}
+
+/* ---------- 指标与布局 ---------- */
+function getLayout(){
+  T.ui = T.ui || {}; T.ui.layout = T.ui.layout || JSON.parse(JSON.stringify(CAP.default_layout));
+  return T.ui.layout;
+}
+function renderUiLayout(){
+  var lay = getLayout(), m = CAP.metrics || {};
+  var h = '';
+  function groupBox(title, gkey, items, isHist){
+    var out = '<div style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><b>'+title+'</b><span class="muted">'+(isHist?'标签可改':'指标可增删、调顺序')+'</span></div>';
+    items.forEach(function(it, idx){
+      var key = isHist ? it.key : it;
+      var label = isHist ? it.label : (m[key] ? m[key].label : key);
+      out += '<div class="row" style="margin-bottom:5px">' +
+        (isHist ? '<input style="width:150px" data-hist-label="'+idx+'" value="'+esc(label)+'">' : '<span class="tag">'+esc(label)+'（'+esc(key)+'）</span>') +
+        '<button type="button" onclick="moveLayout(\''+gkey+'\','+idx+',-1)">上移</button>' +
+        '<button type="button" onclick="delLayout(\''+gkey+'\','+idx+')">移除</button></div>';
+    });
+    var used = items.map(function(it){ return isHist ? it.key : it; });
+    var avail = Object.keys(m).filter(function(k){ return used.indexOf(k) < 0; });
+    if(avail.length){
+      out += '<div class="row" style="margin-top:6px"><span class="muted">添加：</span>' +
+        avail.map(function(k){ return '<button type="button" onclick="addLayout(\''+gkey+'\',\''+esc(k)+'\')">+ '+esc(m[k].label)+'</button>'; }).join('') + '</div>';
+    }
+    return out + '</div>';
+  }
+  h += groupBox('六宫格核心指标（core）', 'core', lay.core || [], false);
+  h += groupBox('近期表现（recent）', 'recent', lay.recent || [], false);
+  h += groupBox('历史业绩（history）', 'history', lay.history || [], true);
+  document.getElementById('uiLayout').innerHTML = h;
+  document.querySelectorAll('[data-hist-label]').forEach(function(el){
+    el.addEventListener('change', function(){
+      var lay2 = getLayout(), idx = +el.getAttribute('data-hist-label');
+      if(lay2.history && lay2.history[idx]) lay2.history[idx].label = el.value.trim() || lay2.history[idx].label;
+    });
+  });
+  document.getElementById('metricDict').innerHTML =
+    '<table><thead><tr><th>key</th><th>名称</th><th>单位</th><th>说明</th></tr></thead><tbody>' +
+    Object.keys(m).map(function(k){
+      return '<tr><td>'+esc(k)+'</td><td>'+esc(m[k].label)+'</td><td>'+esc(m[k].unit)+'</td><td class="muted">'+esc(m[k].desc)+'</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+function syncUi(){
+  var lay = getLayout();
+  document.querySelectorAll('[data-hist-label]').forEach(function(el){
+    var idx = +el.getAttribute('data-hist-label');
+    if(lay.history && lay.history[idx] && el.value.trim()) lay.history[idx].label = el.value.trim();
+  });
+}
+function moveLayout(g, i, dir){
+  blurActive(); syncUi();
+  var arr = getLayout()[g] || [], j = i + dir;
+  if(j < 0 || j >= arr.length) return;
+  var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  renderUiLayout();
+}
+function delLayout(g, i){
+  blurActive(); syncUi();
+  getLayout()[g].splice(i, 1); renderUiLayout();
+}
+function addLayout(g, key){
+  blurActive(); syncUi();
+  var lay = getLayout();
+  lay[g] = lay[g] || [];
+  lay[g].push(g === 'history' ? {key:key, label:(CAP.metrics[key] ? CAP.metrics[key].label : key)} : key);
+  renderUiLayout();
+}
+function resetLayout(){
+  blurActive();
+  T.ui = {layout: JSON.parse(JSON.stringify(CAP.default_layout))};
+  renderUiLayout(); msg('已恢复参考默认布局（保存后生效）', false);
+}
+
+/* ---------- 发布、自愈、日志 ---------- */
+function renderPublish(){
+  var sh = (S && S.self_heal) || {};
+  document.getElementById('healMeta').textContent = '最近巡检 ' + fmtTime(sh.report_ts) + ' · 已巡检 ' + (sh.runs||0) + ' 次';
+  var ih = '';
+  if(sh.healthy === false || (sh.issues||[]).length){
+    ih += '<div class="warn" style="margin-bottom:8px">发现问题：</div>' + (sh.issues||[]).map(function(i){ return '<div class="err">· '+esc(i)+'</div>'; }).join('');
+  } else {
+    ih += '<div class="ok" style="margin-bottom:8px">契约健康，无需重建</div>';
+  }
+  (sh.advices||[]).forEach(function(a){
+    ih += '<div class="muted" style="margin-top:4px">建议 [' + esc(a.type) + ' / ' + esc(a.target) + ']：' + esc(a.message) + '</div>';
+  });
+  document.getElementById('healBox').innerHTML = ih;
+
+  var snaps = S.snapshots || [];
+  if(!snaps.length){ document.getElementById('snapshots').innerHTML = '<div class="muted">暂无发布快照</div>'; }
+  else {
+    var h = '<table><thead><tr><th>#</th><th>时间</th><th>asOf</th><th>策略数</th><th>备注</th><th>操作</th></tr></thead><tbody>';
+    snaps.forEach(function(s){
+      h += '<tr><td>'+s.seq+'</td><td class="muted">'+esc(fmtTime(s.published_at))+'</td><td>'+esc(s.as_of||'—')+'</td><td>'+s.strategy_count+'</td><td class="muted">'+esc(s.note||'')+'</td><td><button onclick="rollback('+s.seq+')">回滚到此</button></td></tr>';
+    });
+    document.getElementById('snapshots').innerHTML = h + '</tbody></table>';
+  }
+}
+function renderLogs(){
+  var jobs = (S && S.jobs) || [];
+  document.getElementById('jobs').innerHTML = jobs.length ?
+    '<table><thead><tr><th>时间</th><th>动作</th><th>结果</th><th>耗时</th><th>摘要</th></tr></thead><tbody>' +
+    jobs.map(function(j){
+      return '<tr><td class="muted">'+esc(fmtTime(j.ts))+'</td><td>'+esc(j.action)+'</td><td class="'+(j.ok?'ok':'err')+'">'+(j.ok?'成功':'失败')+'</td><td class="muted">'+esc(j.duration_ms)+'ms</td><td class="muted" style="max-width:380px;word-break:break-all">'+esc(j.summary)+'</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="muted">暂无动作执行记录（通过动作注册表执行的扩展动作与专用按钮操作会记录在此）</div>';
+  var au = (S && S.audit) || [];
+  document.getElementById('audit').innerHTML = au.length ?
+    '<table><thead><tr><th>时间</th><th>操作者</th><th>动作</th><th>对象</th></tr></thead><tbody>' +
+    au.slice(0,50).map(function(a){
+      return '<tr><td class="muted">'+esc(fmtTime(a.ts))+'</td><td>'+esc(a.actor||'admin')+'</td><td>'+esc(a.action)+'</td><td class="muted">'+esc((a.entity||'')+' '+(a.entity_id||''))+'</td></tr>';
+    }).join('') + '</tbody></table>' : '<div class="muted">暂无审计记录</div>';
+}
+function pushNote(d){
+  if(!d) return '';
+  if(d.pushed) return ' · 已推送上线';
+  if(d.error) return ' · 推送失败：' + d.error;
+  return d.detail ? (' · ' + d.detail) : '';
+}
 function saveTruth(){
-  setTok(tok());
-  api('/truth', {method:'PUT', body:{version:T.version, strategies:T.strategies, groups:T.groups, sources:T.sources, updated_at:T.updated_at, note:T.note, version_lock:true}})
-    .then(function(d){ msg('真相源已保存 v'+d.version+'（待同步/发布后上线）', false); return load(); })
+  blurActive();
+  syncSpecs(); syncSources(); syncUi();
+  api('/truth', {method:'PUT', body:{version:T.version, strategies:T.strategies, groups:T.groups, sources:T.sources, ui:T.ui, updated_at:T.updated_at, note:T.note, version_lock:true, auto_publish:true, auto_push:true}})
+    .then(function(d){
+      var p = d.publish || {}, u = d.push || {};
+      var s = '已保存真相源 v' + d.version + ' 并发布（' + (p.changed ? '产物已更新' : '产物无变化') + ' · asOf=' + (p.asOf||'—') + '）' + pushNote(u);
+      msg(s, !!(p.error || u.error)); return load();
+    })
     .catch(function(e){ msg('保存失败：'+e.message, true); });
 }
 function syncNow(){
-  setTok(tok()); msg('同步中…', false);
+  msg('同步中…', false);
   api('/sync', {method:'POST'}).then(function(d){ msg('同步完成：'+(d.log||[]).join(' / '), false); return load(); })
     .catch(function(e){ msg('同步失败：'+e.message, true); });
 }
 function publishNow(){
-  setTok(tok());
-  api('/publish', {method:'POST', body:{note:'manual'}}).then(function(d){
-    msg(d.changed ? ('已发布上线 · asOf='+d.asOf) : '产物无变化，跳过发布', false); return load();
+  api('/publish', {method:'POST', body:{note:'manual', push:false}}).then(function(d){
+    msg(d.changed ? ('已发布本地产物 · asOf='+d.asOf+'（点「推送上线」发布到 Pages）') : '产物无变化，跳过发布', false); return load();
   }).catch(function(e){ msg('发布失败：'+e.message, true); });
 }
-function renderSources(){
-  var h = '<table><thead><tr><th>ID</th><th>名称</th><th>基址</th><th>端点</th><th>启用</th></tr></thead><tbody>';
-  (T.sources||[]).forEach(function(s){
-    h += '<tr><td>'+esc(s.id)+'</td><td>'+esc(s.name)+'</td><td class="muted">'+esc(s.base_url)+'</td>' +
-      '<td>'+esc((s.endpoints||[]).join(', '))+'</td><td>'+(s.enabled?'<span class="ok">是</span>':'<span class="muted">否</span>')+'</td></tr>';
-  });
-  document.getElementById('sources').innerHTML = h + '</tbody></table>';
+function pushOnly(){
+  api('/push', {method:'POST', body:{note:'manual-push'}}).then(function(d){
+    msg(d.pushed ? ('推送上线成功 · 触发 Actions 同步') : ('无需推送 · ' + (d.detail||'')), false); return load();
+  }).catch(function(e){ msg('推送失败：'+e.message, true); });
 }
-function renderSnapshots(){
-  var snaps = S.snapshots || [];
-  if(!snaps.length){ document.getElementById('snapshots').innerHTML = '<div class="muted">暂无发布快照</div>'; return; }
-  var h = '<table><thead><tr><th>#</th><th>时间</th><th>asOf</th><th>策略数</th><th>备注</th><th>操作</th></tr></thead><tbody>';
-  snaps.forEach(function(s){
-    h += '<tr><td>'+s.seq+'</td><td class="muted">'+esc(s.published_at)+'</td><td>'+esc(s.as_of||'—')+'</td>' +
-      '<td>'+s.strategy_count+'</td><td>'+esc(s.note||'')+'</td>' +
-      '<td><button onclick="rollback('+s.seq+')">回滚</button></td></tr>';
-  });
-  document.getElementById('snapshots').innerHTML = h + '</tbody></table>';
+function healNow(){
+  api('/heal', {method:'POST', body:{check_only:false}}).then(function(d){
+    msg(d.healed ? ('自愈已重建发布产物 · 问题 ' + d.issues.length + ' 项')
+        : ('自愈巡检完成 · ' + (d.healthy ? '健康' : ('仍有 ' + d.issues.length + ' 项问题'))), !d.healthy);
+    return load();
+  }).catch(function(e){ msg('自愈失败：'+e.message, true); });
 }
 function rollback(seq){
-  setTok(tok());
-  api('/rollback', {method:'POST', body:{seq:seq}}).then(function(d){
-    msg('已回滚到快照 #'+seq+'（并记录新快照）', false); return load();
+  if(!confirm('确认回滚到快照 #' + seq + '？')) return;
+  api('/actions/rollback', {method:'POST', body:{seq:seq}}).then(function(d){
+    msg(d.summary || '已回滚', false); return load();
   }).catch(function(e){ msg('回滚失败：'+e.message, true); });
 }
-function renderAudit(){
-  var a = S.audit || [];
-  if(!a.length){ document.getElementById('audit').innerHTML = '<div class="muted">暂无操作记录</div>'; return; }
-  var h = '<table><thead><tr><th>时间</th><th>操作</th><th>对象</th><th>详情</th></tr></thead><tbody>';
-  a.forEach(function(r){
-    h += '<tr><td class="muted">'+esc(r.ts)+'</td><td>'+esc(r.action)+'</td><td>'+esc(r.entity)+'</td>' +
-      '<td class="muted">'+esc(JSON.stringify(r.detail))+'</td></tr>';
-  });
-  document.getElementById('audit').innerHTML = h + '</tbody></table>';
-}
-load();
+
+if(tok()){ load(); } else { restorePrefs(); showLogin(true); }
 </script>
 </body>
 </html>

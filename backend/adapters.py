@@ -1,0 +1,357 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""数据源适配器注册表 + 真实净值序列派生指标。
+
+扩展方式（无需改路由/主流程代码）：
+  1. 在 ADAPTERS 注册新解析器（声明所需 roles 与 parse 函数）；
+  2. 或在后台「数据源」配置里选择内置适配器 + 自定义 endpoints / endpoint_map /
+     metric_map（字段路径映射），即可接入同结构的新源站。
+  3. 未知源站未指定 adapter 时：优先按 endpoint_map 角色推断，再按内置默认。
+
+指标口径（不编造）：
+  - 源站明确提供的指标优先采用源站值；
+  - 源站未提供但可由真实日频净值序列精确计算的指标（区间收益 r6m/r1y/r3y/ytd、
+    累计收益 total、年化波动率 vol）按统一口径从序列计算：
+      · 区间收益：以 cutoff 日之前（含当日）最后一个交易日净值为基准；
+        若序列起点晚于 cutoff（历史不足）返回 None（前端显示「—」）；
+      · 年化波动率：日收益率样本标准差 × √252 × 100（样本 < 30 返回 None）。
+"""
+
+import math
+from datetime import datetime
+
+MAX_POINTS = 1800  # 单条曲线最大点数：近3年日频全保留 + 早期抽稀，兼顾精度与体积
+
+
+def num(v):
+    if v is None or v == "" or v == "—":
+        return None
+    try:
+        f = float(v)
+        return round(f, 4) if math.isfinite(f) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _parse_date(s):
+    try:
+        return datetime.strptime(str(s)[:10], "%Y-%m-%d").date()
+    except Exception:
+        return None
+
+
+def _shift_months(d, months):
+    m = d.month - 1 - months
+    y = d.year + m // 12
+    m = m % 12 + 1
+    day = min(d.day, [31, 29 if y % 4 == 0 and (y % 100 != 0 or y % 400 == 0) else 28,
+                      31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1])
+    from datetime import date
+    return date(y, m, day)
+
+
+def clean_series(dates, values):
+    """清洗为对齐的 (有效日期升序去重后的 dates, nav 列表)，过滤非法净值。"""
+    out = []
+    for d, v in zip(dates or [], values or []):
+        dd = _parse_date(d)
+        try:
+            fv = None if (v is None or v == "" or v == "—") else float(v)
+            if fv is not None and not math.isfinite(fv):
+                fv = None
+            if fv is not None:
+                fv = round(fv, 6)  # 净值序列保留 6 位精度，避免收益/回撤计算舍入噪声
+        except (TypeError, ValueError):
+            fv = None
+        if dd is not None and fv is not None and fv > 0:
+            out.append((dd, str(d)[:10], fv))
+    out.sort(key=lambda x: x[0])
+    # 同日只保留最后一条
+    dedup = {}
+    for dt, ds, fv in out:
+        dedup[ds] = (dt, ds, fv)
+    rows = [dedup[k] for k in sorted(dedup.keys())]
+    return [r[1] for r in rows], [r[2] for r in rows]
+
+
+def derive_from_series(dates, values):
+    """从真实日频净值序列派生指标。返回 {total, r6m, r1y, r3y, ytd, vol, startDate, endDate, days}。"""
+    ds, ns = clean_series(dates, values)
+    if len(ns) < 2:
+        return {}
+    first, last = ns[0], ns[-1]
+    end_dt = _parse_date(ds[-1])
+    start_dt = _parse_date(ds[0])
+
+    def ret_since(cutoff):
+        base = None
+        for i, s in enumerate(ds):
+            if _parse_date(s) <= cutoff:
+                base = ns[i]
+            else:
+                break
+        if base is None or base <= 0:
+            return None  # 历史不足，不编造
+        return round((last / base - 1.0) * 100.0, 4)
+
+    ytd_cut = datetime(end_dt.year - 1, 12, 31).date()
+    # 年化波动率（日收益样本标准差 * sqrt(252) * 100）
+    vol = None
+    if len(ns) >= 30:
+        rets = [(ns[i] / ns[i - 1] - 1.0) for i in range(1, len(ns)) if ns[i - 1] > 0]
+        if len(rets) >= 30:
+            mean = sum(rets) / len(rets)
+            var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
+            vol = round(math.sqrt(var) * math.sqrt(252.0) * 100.0, 4)
+
+    return {
+        "total": round((last / first - 1.0) * 100.0, 4),
+        "r6m": ret_since(_shift_months(end_dt, 6)),
+        "r1y": ret_since(_shift_months(end_dt, 12)),
+        "r3y": ret_since(_shift_months(end_dt, 36)),
+        "ytd": ret_since(ytd_cut),
+        "vol": vol,
+        "startDate": ds[0],
+        "endDate": ds[-1],
+        "days": (end_dt - start_dt).days if start_dt and end_dt else None,
+    }
+
+
+def build_curve(dates, values):
+    """生成 [{date, v}]（v 为相对区间起点的累计收益%）。近3年全量日频，早期抽稀。"""
+    ds, ns = clean_series(dates, values)
+    if len(ns) < 2:
+        return []
+    end_dt = _parse_date(ds[-1])
+    c3 = _shift_months(end_dt, 36)
+    c5 = _shift_months(end_dt, 60)
+    base = ns[0]
+    picked_idx = []
+    for i, s in enumerate(ds):
+        d = _parse_date(s)
+        if d >= c3:
+            picked_idx.append(i)
+        elif d >= c5:
+            if i % 2 == 0:
+                picked_idx.append(i)
+        elif i % 10 == 0:
+            picked_idx.append(i)
+    for i in (0, len(ns) - 1):
+        if i not in picked_idx:
+            picked_idx.append(i)
+    picked_idx = sorted(set(picked_idx))
+    if len(picked_idx) > MAX_POINTS:  # 极端长线仍超限时二次等距抽稀
+        stride = math.ceil(len(picked_idx) / MAX_POINTS)
+        picked_idx = sorted(set(picked_idx[::stride] + [0, len(ns) - 1]))
+    return [{"date": ds[i], "v": round((ns[i] / base - 1.0) * 100.0, 4)} for i in picked_idx]
+
+
+def _get_path(obj, path):
+    cur = obj
+    for part in str(path).split("."):
+        if isinstance(cur, dict) and part in cur:
+            cur = cur[part]
+        elif isinstance(cur, list) and part.isdigit() and int(part) < len(cur):
+            cur = cur[int(part)]
+        else:
+            return None
+    return cur
+
+
+def _map_metrics(mapping, root):
+    """按 {metric_key: 'path' 或 {path, scale, default}} 提取指标。"""
+    out = {}
+    for k, spec in (mapping or {}).items():
+        scale = 1.0
+        if isinstance(spec, dict):
+            scale = float(spec.get("scale", 1.0))
+            spec = spec.get("path")
+        raw = _get_path(root, spec)
+        v = num(raw)
+        if v is None:
+            out[k] = None
+        else:
+            out[k] = round(v * scale, 4)
+    return out
+
+
+def _finish(metrics, holding, rebalance, dates, values, cached, cdate, label):
+    drv = derive_from_series(dates, values)
+    merged = dict(drv)
+    merged.pop("startDate", None)
+    merged.pop("endDate", None)
+    merged.pop("days", None)
+    for k, v in (metrics or {}).items():
+        if v is not None:
+            merged[k] = v  # 源站明确提供的值优先
+        elif k not in merged:
+            merged[k] = None
+    return {
+        "metrics": merged,
+        "holding": holding or [],
+        "rebalance": rebalance or [],
+        "curve": build_curve(dates, values),
+        "asOf": None,  # 由调用方填
+        "source": label,
+        "cached": bool(cached),
+        "cachedDate": cdate if cached else None,
+    }
+
+
+# ---------- 内置解析器 ----------
+
+def parse_nav_metrics(docs, src, cached, cdate, label):
+    """源站 nav.json 自带 metrics（百分数口径），roles: nav / signal / meta。"""
+    nav = docs.get("nav") or {}
+    signal = docs.get("signal") or {}
+    meta = docs.get("meta") or {}
+    mt = nav.get("metrics") or {}
+    default_map = {
+        "annual": "metrics.cagr", "maxDD": "metrics.max_drawdown",
+        "sharpe": "metrics.sharp", "calmar": "metrics.calmar",
+        "total": "metrics.total_return", "ytd": "metrics.ret_ytd",
+        "r1y": "metrics.ret_1y", "vol": "metrics.vol_ann",
+    }
+    mapping = src.get("metric_map") or default_map
+    m = _map_metrics(mapping, nav)
+    m["r3y"] = None  # 交由派生补齐
+    cur = signal.get("current") or []
+    holding = [{"name": x.get("name"),
+                "weight": ("%.2f%%" % x["weight"]) if x.get("weight") is not None else None,
+                "cumPnl": None} for x in cur]
+    rb = [{"date": signal.get("decision_date"), "summary": str(c)}
+          for c in (signal.get("changed") or [])[:6]]
+    res = _finish(m, holding, rb, nav.get("dates"), nav.get("nav"), cached, cdate, label)
+    res["asOf"] = meta.get("as_of") or nav.get("as_of")
+    return res
+
+
+def parse_nav_segments(docs, src, cached, cdate, label):
+    """源站 nav.json 含 segments（小数口径）与 strategy 净值，roles: nav / signal / holdings / meta。"""
+    nav = docs.get("nav") or {}
+    holdings_raw = docs.get("holdings") or {}
+    meta = docs.get("meta") or {}
+    seg_idx = int(src.get("segment_index", 0))
+    segs = nav.get("segments") or []
+    seg = segs[seg_idx] if len(segs) > seg_idx else {}
+
+    def pct(v):
+        return round(v * 100, 4) if v is not None else None
+
+    m = {"annual": pct(num(seg.get("cagr"))), "maxDD": pct(num(seg.get("mdd"))),
+         "sharpe": num(seg.get("sharpe")), "calmar": num(seg.get("calmar")),
+         "total": None, "ytd": None, "r1y": None, "r3y": None, "vol": None}
+    if src.get("metric_map"):  # 自定义字段映射优先
+        m.update(_map_metrics(src["metric_map"], nav))
+    positions = holdings_raw.get("positions") or []
+    holding = [{"name": p.get("asset"),
+                "weight": ("%.0f%%" % (p["weight"] * 100)) if p.get("weight") is not None else None,
+                "cumPnl": None} for p in positions]
+    sh = num(holdings_raw.get("shelter_weight"))
+    if sh:
+        holding.append({"name": "国债/避险", "weight": "%.0f%%" % (sh * 100), "cumPnl": None})
+    rb = [{"date": r.get("eff_date") or r.get("date"),
+           "summary": r.get("target_desc") or r.get("actual") or ""}
+          for r in (holdings_raw.get("rebalances") or [])[-6:]]
+    res = _finish(m, holding, rb, nav.get("dates"), nav.get("strategy"), cached, cdate, label)
+    res["asOf"] = meta.get("as_of") or holdings_raw.get("as_of") or nav.get("as_of")
+    return res
+
+
+def parse_generic_nav(docs, src, cached, cdate, label):
+    """通用净值适配器：nav 序列路径由 src.series_path 指定（默认 dates / nav），
+    指标由 metric_map 提取 + 序列派生，持仓/调仓可选路径配置。"""
+    nav_doc = docs.get("nav") or {}
+    dates_path = src.get("dates_path", "dates")
+    val_path = src.get("series_path", "nav")
+    dates = _get_path(nav_doc, dates_path) or []
+    values = _get_path(nav_doc, val_path) or []
+    m = _map_metrics(src.get("metric_map") or {
+        "annual": {"path": "metrics.cagr"}, "maxDD": "metrics.max_drawdown",
+        "sharpe": "metrics.sharp", "calmar": "metrics.calmar",
+        "total": "metrics.total_return", "vol": "metrics.vol_ann",
+    }, nav_doc)
+    holding = []
+    for p in (_get_path(docs.get("holdings") or {}, "positions") or [])[:30]:
+        holding.append({"name": p.get("name") or p.get("asset") or p.get("symbol"),
+                        "weight": p.get("weight"), "cumPnl": None})
+    res = _finish(m, holding, [], dates, values, cached, cdate, label)
+    meta = docs.get("meta") or {}
+    res["asOf"] = meta.get("as_of") or nav_doc.get("as_of") or (res["curve"][-1]["date"] if res["curve"] else None)
+    return res
+
+
+ADAPTERS = {
+    "nav_metrics": {
+        "label": "净值+指标型（nav.json 带 metrics，百分数口径）",
+        "roles": ["nav", "signal", "meta"],
+        "default_endpoints": ["nav.json", "signal.json", "meta.json"],
+        "parse": parse_nav_metrics,
+    },
+    "nav_segments": {
+        "label": "分段净值型（nav.json 含 segments/strategy，小数口径）",
+        "roles": ["nav", "signal", "holdings", "meta"],
+        "default_endpoints": ["nav.json", "signal.json", "holdings.json", "meta.json"],
+        "parse": parse_nav_segments,
+    },
+    "generic_nav": {
+        "label": "通用净值型（可配 series_path/dates_path/metric_map）",
+        "roles": ["nav"],
+        "default_endpoints": ["nav.json"],
+        "parse": parse_generic_nav,
+    },
+}
+
+
+def resolve_adapter_id(src):
+    if src.get("adapter"):
+        return src["adapter"]
+    if src["id"] == "srn":
+        return "nav_metrics"
+    if src["id"] == "srnav":
+        return "nav_segments"
+    # 未指定：若端点含 segments 数据源特征不明时回退通用净值型
+    return "generic_nav"
+
+
+def endpoints_for(src, adapter):
+    """endpoint_map（角色->文件）优先，其次按 roles 顺序映射 endpoints 列表。"""
+    roles = adapter["roles"]
+    emap = src.get("endpoint_map")
+    if isinstance(emap, dict) and emap:
+        return {r: emap[r] for r in roles if emap.get(r)}
+    eps = src.get("endpoints") or adapter["default_endpoints"]
+    out = {}
+    for i, r in enumerate(roles):
+        if i < len(eps) and eps[i]:
+            out[r] = eps[i]
+    return out
+
+
+def build_from_docs(src, docs, cached, cdate):
+    aid = resolve_adapter_id(src)
+    adapter = ADAPTERS.get(aid)
+    if not adapter:
+        raise RuntimeError("未知适配器: %s" % aid)
+    label = src.get("source") or src.get("base_url")
+    return adapter["parse"](docs, src, cached, cdate, label)
+
+
+def cacheable_docs(src, docs):
+    """缓存原始响应（裁剪大数组以外的冗余字段不做假设：直接全量存原始 JSON 更通用）。"""
+    return docs
+
+
+def docs_from_legacy_cache(sid, entry):
+    """兼容旧版缓存结构（按角色还原 docs），保证 7 天内的历史真实缓存仍可用。"""
+    if isinstance(entry, dict) and isinstance(entry.get("docs"), dict):
+        return entry["docs"]
+    if not isinstance(entry, dict):
+        return None
+    if "nav" in entry:
+        docs = {"nav": entry.get("nav") or {}, "signal": entry.get("signal") or {},
+                "meta": entry.get("meta") or {}}
+        if "holdings" in entry:
+            docs["holdings"] = entry.get("holdings") or {}
+        return docs
+    return None

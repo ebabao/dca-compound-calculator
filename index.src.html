@@ -422,6 +422,53 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
   border-bottom:1px solid var(--g-5);font-size:var(--fs-12);color:var(--g-11)}
 .st-d-row span:first-child{color:var(--g-8)}
 
+/* 策略详情 v2（参考量化组合详情布局 · 墨金暗色） */
+.sd-hero2{margin-top:10px;padding:16px 14px 14px;background:var(--g-2);border:1px solid var(--g-4);border-radius:8px}
+.sd-titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sd-title{font-size:20px;font-weight:700;color:var(--g-12);line-height:1.3}
+.sd-days{flex:none;font-size:11px;color:var(--g-9);background:var(--g-3);border:1px solid var(--g-5);border-radius:6px;padding:3px 8px;margin-top:2px}
+.sd-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sd-active{font-size:10px;font-weight:600;letter-spacing:.06em;color:#2BA471;background:rgba(43,164,113,.14);border:1px solid rgba(43,164,113,.35);border-radius:4px;padding:2px 8px}
+.sd-intro{margin-top:10px;font-size:13px;color:var(--g-9);line-height:1.6}
+.sd-copy-btn{display:flex;align-items:center;justify-content:center;height:46px;margin-top:14px;border-radius:8px;
+  background:linear-gradient(135deg,#7A5C24,#C8A45C);color:#14110A;font-size:14px;font-weight:700;text-decoration:none}
+.sd-grid6{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.sd-g{background:var(--g-2);border:1px solid var(--g-4);border-radius:8px;padding:12px}
+.sd-g-t{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px;color:var(--g-9)}
+.sd-q{width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--g-6);color:var(--g-8);
+  font-size:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;line-height:1}
+.sd-g-v{margin-top:8px;font-size:20px;font-weight:700;color:var(--g-12);line-height:1.2;letter-spacing:-.3px}
+.sd-g-s{margin-top:6px;font-size:10px;color:var(--g-8);line-height:1.45;min-height:28px}
+.sd-meta3{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;margin-top:10px;padding:12px 10px;background:var(--g-2);border:1px solid var(--g-4);border-radius:8px}
+.sd-meta3 > div{min-width:0}
+.sd-meta3 .l{font-size:10px;color:var(--g-8)}
+.sd-meta3 .v{margin-top:4px;font-size:12px;font-weight:600;color:var(--g-12);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sd-card{margin-top:10px;padding:14px 12px;background:var(--g-2);border:1px solid var(--g-4);border-radius:8px}
+.sd-card-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.sd-card-hd b{font-size:14px;color:var(--g-12);font-weight:600}
+.sd-card-hd span{font-size:11px;color:var(--g-8)}
+.sd-card-hd em{font-style:normal;font-weight:600}
+.sd-cbox{margin-top:4px;padding:8px 4px 4px;background:var(--g-1);border:1px solid var(--g-5);border-radius:8px}
+.sd-lg{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;font-size:11px;color:var(--g-8);flex-wrap:wrap}
+.sd-lg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:4px;border-radius:1px}
+.sd-lg-r{color:var(--g-9)}
+.sd-ranges{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.sd-ranges button{height:38px;border-radius:6px;background:var(--g-3);color:var(--g-9);border:1px solid var(--g-4);font-size:12px;cursor:pointer}
+.sd-ranges button.on{background:rgba(91,141,239,.16);color:#8FB4FF;border-color:rgba(91,141,239,.45);font-weight:600}
+.sd-2col{display:grid;grid-template-columns:repeat(2,1fr);column-gap:16px}
+.sd-2c{padding:10px 0;border-bottom:1px solid var(--g-5)}
+.sd-2c .k{font-size:11px;color:var(--g-8)}
+.sd-2c .v{margin-top:4px;font-size:18px;font-weight:600;color:var(--g-12)}
+.sd-note{margin-top:8px;font-size:10px;color:var(--g-7);line-height:1.5}
+.sd-utabs{display:flex;gap:24px;border-bottom:1px solid var(--g-4);margin-bottom:2px}
+.sd-utabs button{padding:6px 2px 10px;background:none;border:none;border-bottom:2px solid transparent;font-size:14px;color:var(--g-8);cursor:pointer}
+.sd-utabs button.on{color:var(--g-12);font-weight:600;border-bottom-color:var(--brand)}
+.sd-kv{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--g-5)}
+.sd-kv:last-child{border-bottom:none}
+.sd-kv .k{width:92px;flex:none;font-size:12px;color:var(--g-8);line-height:1.55}
+.sd-kv .v{flex:1;font-size:12px;color:var(--g-11);line-height:1.65;word-break:break-word}
+.sd-tipbox{margin-top:8px;padding:8px 10px;background:var(--brand-wash);border:1px solid rgba(200,164,92,.35);border-radius:6px;font-size:11px;color:var(--brand);line-height:1.5}
+
 /* ---------- 配置 Sheet ---------- */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(5,6,5,.72);display:none}
 .sheet.on{display:block}
@@ -2001,31 +2048,201 @@ function stratGroupOf(id){
     if(STRAT_DATA.groups[i].id === id) return STRAT_DATA.groups[i].name;
   return id;
 }
-function stratCurveSVG(curve){
-  var pts = (curve || []).filter(function(p){ return p && p.v != null && isFinite(p.v); });
-  if(pts.length < 2) return "";
-  var W = 300, H = 84, pad = 6;
-  var vs = pts.map(function(p){ return p.v; });
-  var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
-  if(hi === lo) hi = lo + 1;
-  var n = pts.length;
-  function xy(i){
-    return [pad + (W - 2*pad) * i / (n - 1), H - pad - (H - 2*pad) * (pts[i].v - lo) / (hi - lo)];
-  }
-  var d = "", a = xy(0);
-  d += "M " + a[0].toFixed(1) + " " + a[1].toFixed(1);
-  for(var i=1;i<n;i++){ var p = xy(i); d += " L " + p[0].toFixed(1) + " " + p[1].toFixed(1); }
-  var last = xy(n-1);
-  var area = d + " L " + last[0].toFixed(1) + " " + (H - pad) + " L " + a[0].toFixed(1) + " " + (H - pad) + " Z";
-  var col = pts[n-1].v >= 0 ? "var(--up)" : "var(--down)";
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="累计收益曲线">' +
-    '<defs><linearGradient id="stcg" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0%" stop-color="' + col + '" stop-opacity=".22"/>' +
-    '<stop offset="100%" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs>' +
-    '<path d="' + area + '" fill="url(#stcg)"/>' +
-    '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round"/>' +
-    '</svg>';
+/* ---- 指标字典 fallback（优先读产物 ui.metricMeta / ui.layout，支持后台动态配置） ---- */
+var STRAT_DEFAULT_META = {
+  annual:{label:"年化收益",unit:"%",digits:2,group:"core",color:"sign",desc:"每年平均增值幅度，数字越高越赚"},
+  total:{label:"累计收益",unit:"%",digits:2,group:"core",color:"sign",desc:"策略自起始净值以来的累计涨跌幅度"},
+  maxDD:{label:"最大回撤",unit:"%",digits:2,group:"core",color:"neg",desc:"最大亏损幅度，越小越安全"},
+  vol:{label:"波动率",unit:"%",digits:2,group:"core",color:"sign",desc:"组合活跃程度，越高代表波动越大"},
+  sharpe:{label:"夏普比率",unit:"",digits:2,group:"core",color:"sign",desc:"每承担1份风险，赚了多少收益"},
+  calmar:{label:"卡玛比率",unit:"",digits:2,group:"core",color:"sign",desc:"年化收益与最大回撤的比值"},
+  r6m:{label:"近6月",unit:"%",digits:2,group:"recent",color:"sign",desc:"近6个自然月区间收益"},
+  r1y:{label:"近1年",unit:"%",digits:2,group:"recent",color:"sign",desc:"近1个自然年区间收益"},
+  r3y:{label:"近3年",unit:"%",digits:2,group:"recent",color:"sign",desc:"近3个自然年区间收益"},
+  ytd:{label:"今年以来",unit:"%",digits:2,group:"recent",color:"sign",desc:"本自然年以来的区间收益"}
+};
+var STRAT_DEFAULT_LAYOUT = {
+  core:["annual","total","maxDD","vol","sharpe","calmar"],
+  recent:["r6m","r1y","r3y","ytd"],
+  history:[{key:"total",label:"总收益"},{key:"annual",label:"年化收益"},{key:"calmar",label:"收益回撤比"},{key:"maxDD",label:"最大回撤"}]
+};
+function stratMetaMap(){
+  return (STRAT_DATA && STRAT_DATA.ui && STRAT_DATA.ui.metricMeta) || STRAT_DEFAULT_META;
 }
+function stratLayoutCfg(){
+  return (STRAT_DATA && STRAT_DATA.ui && STRAT_DATA.ui.layout) || STRAT_DEFAULT_LAYOUT;
+}
+function sdMetricVal(key, meta, v, signed){
+  var m = meta[key] || {};
+  if(v == null || !isFinite(v)) return "—";
+  var d = m.digits == null ? 2 : m.digits;
+  var s = Number(v).toFixed(d);
+  if(signed && v > 0) s = "+" + s;
+  return s + (m.unit || "");
+}
+function sdMetricCls(key, meta, v){
+  var m = meta[key] || {};
+  if(v == null || m.color === "neg") return "";
+  return v > 0 ? "up" : (v < 0 ? "down" : "");
+}
+function sdMetricBoxHtml(keys, meta, mvals, s, isHist, signed){
+  var h = "";
+  keys.forEach(function(it){
+    var key = isHist ? it.key : it;
+    var label = isHist ? (it.label || (meta[key] || {}).label || key) : ((meta[key] || {}).label || key);
+    if(key === "total" && !isHist && mvals[key] == null && s.curve && s.curve.length) {
+      /* 无派生数据时保持 —，不从单点猜值 */
+    }
+    var v = mvals[key];
+    var sub = (meta[key] || {}).desc || "";
+    if(!isHist && key === "total" && s.asOf) sub = "更新至 " + s.asOf;
+    h += '<div class="sd-g"><div class="sd-g-t"><span>' + esc(label) + '</span>' +
+      '<span class="sd-q" data-tip="' + esc(label + "：" + sub) + '">?</span></div>' +
+      '<div class="sd-g-v ' + sdMetricCls(key, meta, v) + '">' + sdMetricVal(key, meta, v, signed) + '</div>' +
+      '<div class="sd-g-s">' + esc(sub) + '</div></div>';
+  });
+  return h;
+}
+/* 区间切片：以 cutoff 前最后一个有效点为基准（区间收益从 0% 起算），回撤按区间内滚动峰值 */
+function stratRangeCalc(curve, rangeKey){
+  var pts = (curve || []).filter(function(p){ return p && p.v != null && isFinite(p.v); });
+  if(pts.length < 2) return null;
+  var months = {m6:6, y1:12, y3:36, y5:60}[rangeKey] || 0;
+  var i0 = 0;
+  if(months > 0){
+    var last = pts[pts.length - 1].date || "";
+    var y = parseInt(last.slice(0, 4), 10), m = parseInt(last.slice(5, 7), 10) - 1 - months;
+    var yy = y + Math.floor(m / 12), mm = ((m % 12) + 12) % 12 + 1;
+    var cutYM = yy + "-" + (mm < 10 ? "0" + mm : String(mm));
+    for(var k = 0; k < pts.length; k++){
+      if(pts[k].date.slice(0, 7) >= cutYM){ i0 = k > 0 ? k - 1 : 0; break; }
+      i0 = k;
+    }
+  }
+  var sub = pts.slice(i0);
+  if(sub.length < 2) sub = pts.slice(Math.max(0, pts.length - 2));
+  var f0 = 1 + Number(sub[0].v) / 100;
+  if(f0 <= 0) f0 = 1;
+  var peak = f0, out = [], maxDD = 0, minR = 0, maxR = 0;
+  for(var i = 0; i < sub.length; i++){
+    var f = 1 + Number(sub[i].v) / 100;
+    var r = (f / f0 - 1) * 100;
+    if(f > peak) peak = f;
+    var dd = (f / peak - 1) * 100;
+    if(dd > 0) dd = 0;
+    if(dd < maxDD) maxDD = dd;
+    if(r < minR) minR = r;
+    if(r > maxR) maxR = r;
+    out.push({date: sub[i].date, r: r, dd: dd});
+  }
+  return {pts: out, ret: (sub.length ? (1 + Number(sub[sub.length - 1].v) / 100) / f0 * 100 - 100 : 0), dd: maxDD};
+}
+function sdNiceTicks(lo, hi, count){
+  if(!(hi > lo)){ hi = lo + 1; }
+  var raw = (hi - lo) / (count || 4);
+  var mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+  var norm = raw / mag;
+  var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  var a = Math.floor(lo / step) * step, b = Math.ceil(hi / step) * step;
+  if(lo < 0 && lo > -step * 0.3) a = 0;
+  var ticks = [];
+  for(var v = a; v <= b + step * 0.001; v += step) ticks.push(Number(v.toFixed(6)));
+  return {lo: a, hi: b, ticks: ticks};
+}
+function sdTickLabel(v){
+  var x = Math.abs(v) < 1e-9 ? 0 : v;
+  return (Math.abs(x - Math.round(x)) < 1e-6 ? String(Math.round(x)) : x.toFixed(1)) + "%";
+}
+function stratCurveSVG(curve, rangeKey){
+  var c = stratRangeCalc(curve, rangeKey);
+  if(!c) return "";
+  var W = 340, L = 36, R = 334, pw = R - L;
+  var t1 = 10, b1 = 92, t2 = 110, b2 = 152, n = c.pts.length;
+  var rMin = Infinity, rMax = -Infinity, dMin = 0;
+  for(var i = 0; i < n; i++){
+    if(c.pts[i].r < rMin) rMin = c.pts[i].r;
+    if(c.pts[i].r > rMax) rMax = c.pts[i].r;
+    if(c.pts[i].dd < dMin) dMin = c.pts[i].dd;
+  }
+  var nt1 = sdNiceTicks(Math.min(0, rMin), Math.max(0, rMax), 5);
+  var nt2 = sdNiceTicks(Math.min(-0.5, dMin), 0, 4);
+  function xAt(i){ return L + pw * i / (n - 1); }
+  function y1(v){ return b1 - (b1 - t1) * (v - nt1.lo) / (nt1.hi - nt1.lo); }
+  function y2(v){ return t2 + (b2 - t2) * (0 - v) / (0 - nt2.lo); }
+  var s = '<svg viewBox="0 0 ' + W + ' 174" role="img" aria-label="收益曲线与回撤曲线">';
+  s += '<defs>' +
+    '<linearGradient id="stgUp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F5455C" stop-opacity=".26"/><stop offset="100%" stop-color="#F5455C" stop-opacity=".02"/></linearGradient>' +
+    '<linearGradient id="stgDd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5B8DEF" stop-opacity=".28"/><stop offset="100%" stop-color="#5B8DEF" stop-opacity=".06"/></linearGradient>' +
+    '</defs>';
+  var i, tk, yy;
+  for(i = 0; i < nt1.ticks.length; i++){
+    tk = nt1.ticks[i]; yy = y1(tk);
+    s += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + R + '" y2="' + yy.toFixed(1) + '" stroke="' + (tk === 0 ? "rgba(236,232,220,.22)" : "rgba(236,232,220,.06)") + '" stroke-width="1"/>';
+    s += '<text x="' + (L - 5) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#8B897C">' + sdTickLabel(tk) + '</text>';
+  }
+  for(i = 0; i < nt2.ticks.length; i++){
+    tk = nt2.ticks[i]; yy = y2(tk);
+    s += '<line x1="' + L + '" y1="' + yy.toFixed(1) + '" x2="' + R + '" y2="' + yy.toFixed(1) + '" stroke="' + (tk === 0 ? "rgba(236,232,220,.18)" : "rgba(236,232,220,.05)") + '" stroke-width="1"/>';
+    s += '<text x="' + (L - 5) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" font-size="9" fill="#8B897C">' + sdTickLabel(tk) + '</text>';
+  }
+  var dUp = "", dDd = "", j;
+  for(j = 0; j < n; j++){
+    dUp += (j ? " L " : "M ") + xAt(j).toFixed(1) + " " + y1(c.pts[j].r).toFixed(1);
+    dDd += (j ? " L " : "M ") + xAt(j).toFixed(1) + " " + y2(c.pts[j].dd).toFixed(1);
+  }
+  var zeroY = y1(0).toFixed(1);
+  var areaUp = dUp + " L " + xAt(n - 1).toFixed(1) + " " + zeroY + " L " + xAt(0).toFixed(1) + " " + zeroY + " Z";
+  var areaDd = dDd + " L " + xAt(n - 1).toFixed(1) + " " + y2(0).toFixed(1) + " L " + xAt(0).toFixed(1) + " " + y2(0).toFixed(1) + " Z";
+  s += '<path d="' + areaUp + '" fill="url(#stgUp)"/>';
+  s += '<path d="' + dUp + '" fill="none" stroke="#F5455C" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>';
+  s += '<path d="' + areaDd + '" fill="url(#stgDd)"/>';
+  s += '<path d="' + dDd + '" fill="none" stroke="#5B8DEF" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>';
+  var xs = [0, Math.floor(n / 3), Math.floor(2 * n / 3), n - 1], anchors = ["start", "middle", "middle", "end"];
+  for(i = 0; i < 4; i++){
+    var dt = c.pts[xs[i]].date || "";
+    var lbl = dt.length >= 7 ? dt.slice(2, 7) : dt;
+    s += '<text x="' + xAt(xs[i]).toFixed(1) + '" y="168" text-anchor="' + anchors[i] + '" font-size="9" fill="#8B897C">' + esc(lbl) + '</text>';
+  }
+  s += '</svg>';
+  return s;
+}
+function renderStRangeBox(){
+  var s = stDetailData;
+  if(!s) return;
+  var box = document.getElementById("stChartBox");
+  if(!box) return;
+  var svg = stratCurveSVG(s.curve, stRange);
+  box.innerHTML = svg || '<div class="st-empty">净值曲线点不足，暂无法绘制区间曲线</div>';
+  var c = stratRangeCalc(s.curve, stRange);
+  var retEl = document.getElementById("stRangeRet"), ddEl = document.getElementById("stRangeDD");
+  if(c){
+    if(retEl){ retEl.textContent = stratFmt(c.ret, "%"); retEl.className = stratCls(c.ret); }
+    if(ddEl){ ddEl.textContent = "区间最大回撤 " + Number(c.dd).toFixed(2) + "%"; }
+  } else {
+    if(retEl){ retEl.textContent = "—"; retEl.className = ""; }
+    if(ddEl){ ddEl.textContent = ""; }
+  }
+  var btns = document.querySelectorAll("#stRanges button");
+  for(var i = 0; i < btns.length; i++){
+    var on = btns[i].getAttribute("data-sr") === stRange;
+    btns[i].classList.toggle("on", on);
+  }
+}
+function switchStSpecTab(k){
+  var a = document.getElementById("stSpecPane"), b = document.getElementById("stPoolPane");
+  if(a) a.style.display = k === "spec" ? "block" : "none";
+  if(b) b.style.display = k === "pool" ? "block" : "none";
+  var bs = document.querySelectorAll(".sd-utabs button");
+  for(var i = 0; i < bs.length; i++) bs[i].classList.toggle("on", bs[i].getAttribute("data-sut") === k);
+}
+function showStTip(t){
+  var el = document.getElementById("stTip");
+  if(!el) return;
+  el.textContent = t; el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.style.display = "none"; }, 4500);
+}
+
 function stratCardTpl(s){
   var m = s.metrics || {};
   var cached = s.cached ? '<span class="st-card-no" style="color:var(--g-8)"> · 缓存 ' + esc(s.cachedDate || "") + '</span>' : "";
@@ -2119,49 +2336,136 @@ function renderStrategy(){
   }
   renderStratList(); renderStratPerf(); renderStratHolding(); renderStratRebalance();
 }
+var stDetailData = null, stRange = "y3";
 function openStratDetail(sid){
   if(!STRAT_DATA) return;
   var s = null;
   for(var i=0;i<STRAT_DATA.strategies.length;i++) if(STRAT_DATA.strategies[i].id === sid){ s = STRAT_DATA.strategies[i]; break; }
   if(!s) return;
-  var m = s.metrics || {};
-  document.getElementById("stSTitle").textContent = s.no + " 策略详情";
-  var html = '<div class="st-card-no">' + esc(stratGroupOf(s.group)) + (s.cached ? ' · 缓存 ' + esc(s.cachedDate || "") : '') + '</div>' +
-    '<div class="st-d-name">' + esc(s.name) + '</div>' +
-    '<div class="st-d-full">' + esc(s.fullName || s.intro || "") + '</div>' +
-    '<div class="st-d-meta">数据日期 ' + esc(s.asOf || "—") + ' · 来源 ' + esc(s.source || "—") + '</div>';
-  if(s.keywords && s.keywords.length || s.indices && s.indices.length){
-    html += '<div class="st-d-chips">';
-    for(var k=0;k<(s.keywords||[]).length;k++) html += '<span class="st-d-chip">' + esc(s.keywords[k]) + '</span>';
-    for(var x=0;x<(s.indices||[]).length;x++) html += '<span class="st-d-chip idx">' + esc(s.indices[x]) + '</span>';
+  stDetailData = s;
+  /* 默认区间：数据跨度 >= 3 年时默认「近3年」（贴合参考图），否则「全部」 */
+  stRange = "all";
+  if(s.curve && s.curve.length >= 2){
+    var d0 = Date.parse(s.curve[0].date), d1 = Date.parse(s.curve[s.curve.length - 1].date);
+    if(isFinite(d0) && isFinite(d1) && (d1 - d0) >= 1000 * 86400000 * 1.05) stRange = "y3";
+  }
+  var meta = stratMetaMap(), lay = stratLayoutCfg(), m = s.metrics || {};
+  document.getElementById("stSTitle").textContent = "策略详情";
+  var daysHtml = "", startDate = (s.curve && s.curve.length) ? s.curve[0].date : null;
+  if(startDate && s.asOf){
+    var diff = Math.round((Date.parse(s.asOf) - Date.parse(startDate)) / 86400000);
+    if(isFinite(diff) && diff >= 0) daysHtml = '<span class="sd-days">运行 ' + diff + ' 天</span>';
+  }
+  var html = '<div class="sd-hero2">' +
+    '<div class="sd-titlerow"><div class="sd-title">' + esc(s.name) + '</div>' + daysHtml + '</div>' +
+    '<div class="sd-badges"><span class="sd-active">ACTIVE</span>' +
+      (s.cached ? '<span class="st-d-chip">缓存真实值 ' + esc(s.cachedDate || "") + '</span>' : '') + '</div>' +
+    (s.intro ? '<p class="sd-intro">' + esc(s.intro) + '</p>' : '') +
+    (s.url ? '<a class="sd-copy-btn" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">复刻组合</a>' : '') +
+    '</div>';
+
+  /* 六宫格核心指标（2×3，带 ? 说明） */
+  html += '<div class="sd-grid6">' + sdMetricBoxHtml(lay.core || [], meta, m, s, false, false) + '</div>' +
+    '<div class="sd-tipbox" id="stTip" style="display:none"></div>';
+
+  /* 来源 / 成立时间 / 数据日期 三列 */
+  var srcTxt = s.source || "—";
+  html += '<div class="sd-meta3">' +
+    '<div><div class="l">策略来源</div><div class="v" title="' + esc(srcTxt) + '">' + esc(srcTxt) + '</div></div>' +
+    '<div><div class="l">成立时间</div><div class="v">' + esc(startDate || "—") + '</div></div>' +
+    '<div><div class="l">数据日期</div><div class="v">' + esc(s.asOf || "—") + '</div></div>' +
+    '</div>';
+
+  /* 收益曲线 / 回撤曲线（单 SVG 双面板） */
+  var rdefs = [["m6","近6月"],["y1","近1年"],["y3","近3年"],["y5","近5年"],["all","全部"]];
+  var rbtn = "";
+  for(var r = 0; r < rdefs.length; r++)
+    rbtn += '<button type="button" data-sr="' + rdefs[r][0] + '">' + rdefs[r][1] + '</button>';
+  html += '<div class="sd-card"><div class="sd-card-hd"><b>收益曲线 / 回撤曲线</b>' +
+    '<span>区间收益 <em id="stRangeRet">—</em></span></div>' +
+    '<div class="st-d-chart sd-cbox" id="stChartBox" style="margin-top:4px"></div>' +
+    '<div class="sd-lg"><span><i style="background:#F5455C"></i>收益曲线</span>' +
+    '<span><i style="background:#5B8DEF"></i>回撤曲线</span>' +
+    '<span class="sd-lg-r" id="stRangeDD"></span></div>' +
+    '<div class="sd-ranges" id="stRanges">' + rbtn + '</div></div>';
+
+  /* 近期表现（固定口径：近6月/近1年/近3年/今年以来） */
+  var recent = lay.recent || [], rh = "";
+  for(var i = 0; i < recent.length; i++){
+    var rk = recent[i], rl = (meta[rk] || {}).label || rk;
+    rh += '<div class="sd-2c"><div class="k">' + esc(rl) + '</div>' +
+      '<div class="v ' + sdMetricCls(rk, meta, m[rk]) + '">' + sdMetricVal(rk, meta, m[rk], true) + '</div></div>';
+  }
+  html += '<div class="sd-card"><div class="sd-card-hd"><b>近期表现</b><span>区间收益</span></div>' +
+    '<div class="sd-2col">' + rh + '</div>' +
+    '<div class="sd-note">源站未直接提供的区间指标由真实日频净值序列按自然日口径测算，未提供处显示「—」。</div></div>';
+
+  /* 历史业绩 */
+  var hist = lay.history || [], hh = "";
+  for(var j = 0; j < hist.length; j++){
+    var hk = hist[j].key, hl = hist[j].label || (meta[hk] || {}).label || hk;
+    hh += '<div class="sd-2c"><div class="k">' + esc(hl) + '</div>' +
+      '<div class="v ' + sdMetricCls(hk, meta, m[hk]) + '">' + sdMetricVal(hk, meta, m[hk], hk !== "maxDD" && hk !== "calmar" && hk !== "vol") + '</div></div>';
+  }
+  html += '<div class="sd-card"><div class="sd-card-hd"><b>历史业绩</b><span>全区间统计</span></div>' +
+    '<div class="sd-2col">' + hh + '</div></div>';
+
+  /* 策略说明 / 选股范围 */
+  var spec = s.spec || {}, sk = Object.keys(spec), sr = "";
+  if(!sk.length){ spec = {"所用策略": s.fullName || s.name, "选股逻辑": s.intro || ""}; sk = Object.keys(spec); }
+  for(var q = 0; q < sk.length; q++){
+    var key = sk[q], val = spec[key];
+    if(val == null || val === ""){
+      if(key === "回撤承受范围" && m.maxDD != null)
+        val = "历史最大回撤 " + Math.abs(Number(m.maxDD)).toFixed(2) + "%，未来回撤可能更大。";
+      else val = "—";
+    }
+    sr += '<div class="sd-kv"><div class="k">' + esc(key) + '</div><div class="v">' + esc(val) + '</div></div>';
+  }
+  var poolHtml = '<div class="st-d-sec" style="margin-top:8px">标的池 / 跟踪标的</div><div class="st-d-chips">';
+  if(s.indices && s.indices.length){
+    for(var x = 0; x < s.indices.length; x++) poolHtml += '<span class="st-d-chip idx">' + esc(s.indices[x]) + '</span>';
+  } else poolHtml += '<span class="st-d-full">—</span>';
+  poolHtml += '</div>';
+  if(s.keywords && s.keywords.length){
+    poolHtml += '<div class="st-d-sec">策略标签</div><div class="st-d-chips">';
+    for(var k = 0; k < s.keywords.length; k++) poolHtml += '<span class="st-d-chip">' + esc(s.keywords[k]) + '</span>';
+    poolHtml += '</div>';
+  }
+  poolHtml += '<div class="st-d-meta">数据来源：' + esc(s.source || "—") + ' · 更新日期 ' + esc(s.asOf || "—") + '</div>';
+
+  html += '<div class="sd-card"><div class="sd-utabs">' +
+    '<button type="button" class="on" data-sut="spec">策略说明</button>' +
+    '<button type="button" data-sut="pool">选股范围</button></div>' +
+    '<div id="stSpecPane">' + sr + '</div>' +
+    '<div id="stPoolPane" style="display:none">' + poolHtml + '</div></div>';
+
+  if(s.holding && s.holding.length){
+    html += '<div class="sd-card"><div class="st-d-sec" style="margin-top:0">当前持仓</div>';
+    for(var h = 0; h < s.holding.length; h++)
+      html += '<div class="st-d-row"><span>' + esc(s.holding[h].name || "—") + '</span><span>' + esc(s.holding[h].weight || "—") + ' ' + esc(s.holding[h].cumPnl || "") + '</span></div>';
     html += '</div>';
   }
-  html += '<div class="st-metrics">' +
-    '<div class="st-metric"><div class="v ' + stratCls(m.annual) + '">' + stratFmt(m.annual, "%") + '</div><div class="l">年化收益</div></div>' +
-    '<div class="st-metric"><div class="v ' + stratCls(m.maxDD) + '">' + stratFmt(m.maxDD, "%") + '</div><div class="l">最大回撤</div></div>' +
-    '<div class="st-metric"><div class="v">' + (m.sharpe != null ? Number(m.sharpe).toFixed(2) : "—") + '</div><div class="l">夏普比率</div></div>' +
-    '</div>';
-  var svg = stratCurveSVG(s.curve);
-  if(svg){
-    html += '<div class="st-d-chart"><div class="st-d-chart-hd"><span>累计收益曲线</span><span>' +
-      (s.curve.length) + ' 点抽样</span></div>' + svg + '</div>';
-  }
-  if(s.intro){ html += '<div class="st-d-sec">策略逻辑</div><div class="st-d-full" style="margin-top:var(--sp-2);color:var(--g-10)">' + esc(s.intro) + '</div>'; }
-  if(s.holding && s.holding.length){
-    html += '<div class="st-d-sec">当前持仓</div>';
-    for(var h=0;h<s.holding.length;h++)
-      html += '<div class="st-d-row"><span>' + esc(s.holding[h].name || "—") + '</span><span>' + esc(s.holding[h].weight || "—") + ' ' + esc(s.holding[h].cumPnl || "") + '</span></div>';
-  }
   if(s.rebalance && s.rebalance.length){
-    html += '<div class="st-d-sec">最近调仓</div>';
-    for(var r=0;r<s.rebalance.length;r++)
-      html += '<div class="st-d-row"><span>' + esc(s.rebalance[r].date || "—") + '</span><span>' + esc(s.rebalance[r].summary || "—") + '</span></div>';
+    html += '<div class="sd-card"><div class="st-d-sec" style="margin-top:0">最近调仓</div>';
+    for(var rb = 0; rb < s.rebalance.length; rb++)
+      html += '<div class="st-d-row"><span>' + esc(s.rebalance[rb].date || "—") + '</span><span>' + esc(s.rebalance[rb].summary || "—") + '</span></div>';
+    html += '</div>';
   }
-  html += '<div class="st-foot">来源：' + esc(s.source || "—") + '。仅研究记录，不构成投资建议。</div>';
+  html += '<div class="st-foot">来源：' + esc(s.source || "—") + '。不同来源回测口径不同，仅作研究记录，不构成投资建议。</div>';
   document.getElementById("stSBody").innerHTML = html;
+  renderStRangeBox();
   document.getElementById("stSheet").classList.add("on");
   document.getElementById("stSheet").setAttribute("aria-hidden", "false");
 }
+document.getElementById("stSBody").addEventListener("click", function(e){
+  var rb = e.target.closest("[data-sr]");
+  if(rb){ stRange = rb.getAttribute("data-sr"); renderStRangeBox(); return; }
+  var ut = e.target.closest("[data-sut]");
+  if(ut){ switchStSpecTab(ut.getAttribute("data-sut")); return; }
+  var q = e.target.closest("[data-tip]");
+  if(q){ showStTip(q.getAttribute("data-tip")); return; }
+});
 function closeStratDetail(){
   document.getElementById("stSheet").classList.remove("on");
   document.getElementById("stSheet").setAttribute("aria-hidden", "true");

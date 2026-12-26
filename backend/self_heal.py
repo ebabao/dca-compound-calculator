@@ -19,6 +19,8 @@ import json
 import math
 import os
 import sys
+import threading
+import time
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -141,6 +143,81 @@ def run(check_only=False):
     }
     pub.save_json(REPORT, report)
     return report
+
+
+# ---- 常驻自动修复守护（受控、幂等、只修数据层，绝不自动推送上线）----
+DAEMON = {
+    "running": False,
+    "interval": 300,
+    "last_run": None,
+    "last_result": None,
+    "runs": 0,
+    "heals": 0,
+    "last_error": None,
+}
+_daemon_lock = threading.Lock()
+
+
+def daemon_status():
+    """返回守护线程运行态 + 最近一次自愈报告摘要。"""
+    report = pub.load_json(REPORT) or {}
+    with _daemon_lock:
+        d = dict(DAEMON)
+    return {
+        "running": d["running"],
+        "interval": d["interval"],
+        "runs": d["runs"],
+        "heals": d["heals"],
+        "last_run": d["last_run"],
+        "last_error": d["last_error"],
+        "healthy": report.get("healthy"),
+        "healed": report.get("healed"),
+        "issues": report.get("issues") or [],
+        "advices": report.get("advices") or [],
+        "report_ts": report.get("ts"),
+        "as_of": report.get("as_of"),
+    }
+
+
+def start_daemon(interval=None):
+    """启动后台常驻自愈巡检线程（幂等）。interval<=0 表示不启动。"""
+    if interval is None:
+        try:
+            interval = int(os.environ.get("STRAT_HEAL_INTERVAL", "300"))
+        except ValueError:
+            interval = 300
+    if interval <= 0:
+        DAEMON["running"] = False
+        DAEMON["interval"] = interval
+        return False
+    with _daemon_lock:
+        if DAEMON["running"]:
+            return True
+        DAEMON["running"] = True
+        DAEMON["interval"] = interval
+
+    def _loop():
+        first = True
+        while True:
+            if not first:
+                time.sleep(interval)
+            first = False
+            try:
+                rep = run()
+                with _daemon_lock:
+                    DAEMON["runs"] += 1
+                    DAEMON["last_run"] = rep.get("ts")
+                    DAEMON["last_result"] = {"healthy": rep.get("healthy"), "healed": rep.get("healed")}
+                    if rep.get("healed"):
+                        DAEMON["heals"] += 1
+                    DAEMON["last_error"] = None
+            except Exception as e:
+                with _daemon_lock:
+                    DAEMON["last_error"] = str(e)[:300]
+
+    t = threading.Thread(target=_loop, name="self-heal-daemon", daemon=True)
+    t.start()
+    return True
 
 
 if __name__ == "__main__":

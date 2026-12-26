@@ -931,9 +931,30 @@ const STRAT_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/strategies.js
   const sheetOn = await page.locator('#stSheet').evaluate(el => el.classList.contains('on'));
   const svgCnt = await page.locator('#stSBody .st-d-chart svg').count();
   const detailTxt = await page.locator('#stSBody').innerText();
-  const passDetail = sheetOn && svgCnt === 1 && /当前持仓/.test(detailTxt) && /策略逻辑/.test(detailTxt) && /不构成投资建议/.test(detailTxt);
-  ok('T-S2', '详情抽屉：SVG 曲线 + 当前持仓 + 策略逻辑 + 免责', passDetail,
-    `抽屉=${sheetOn} 曲线SVG=${svgCnt}`);
+  const gridCnt = await page.locator('#stSBody .sd-grid6 .sd-g').count();
+  const rangeBtnCnt = await page.locator('#stRanges button').count();
+  const passDetail = sheetOn && svgCnt === 1 && gridCnt === 6 && rangeBtnCnt === 5 &&
+    /当前持仓/.test(detailTxt) && /策略说明/.test(detailTxt) && /近期表现/.test(detailTxt) &&
+    /历史业绩/.test(detailTxt) && /不构成投资建议/.test(detailTxt);
+  ok('T-S2', '详情抽屉：六宫格 + 收益/回撤双曲线SVG + 近期/历史业绩 + 策略说明 + 持仓 + 免责', passDetail,
+    `抽屉=${sheetOn} 曲线SVG=${svgCnt} 六宫格=${gridCnt} 区间按钮=${rangeBtnCnt}`);
+  await page.click('#stSClose');
+
+  // T-S6 详情交互：曲线区间切换 + 策略说明/选股范围 Tab
+  await page.click('#stPane-list .st-card >> nth=0');
+  await page.waitForTimeout(80);
+  const ret3y = (await page.locator('#stRangeRet').innerText()).trim();
+  await page.click('#stRanges button[data-sr="m6"]');
+  await page.waitForTimeout(40);
+  const onM6 = await page.locator('#stRanges button[data-sr="m6"]').evaluate(el => el.classList.contains('on'));
+  const retM6 = (await page.locator('#stRangeRet').innerText()).trim();
+  await page.click('.sd-utabs button[data-sut="pool"]');
+  const poolVis = await page.locator('#stPoolPane').isVisible();
+  const specHid = !(await page.locator('#stSpecPane').isVisible());
+  await page.click('.sd-utabs button[data-sut="spec"]');
+  const specBack = await page.locator('#stSpecPane').isVisible();
+  ok('T-S6', '详情交互：区间切换重算区间收益/回撤 + 策略说明/选股范围 Tab', onM6 && /%/.test(retM6) && poolVis && specHid && specBack,
+    `近3年=${ret3y} 近6月=${retM6} 选股Tab=${poolVis}`);
   await page.click('#stSClose');
 
   // 子 Tab 切换
@@ -1086,6 +1107,17 @@ await page.evaluate(() => window.scrollTo(0, 0));
 await page.click('#idxSeg button[data-idx="sp"]');
 await page.waitForTimeout(420);
 await page.screenshot({ path: path.join(shotDir, '07-home-sp.png'), fullPage: false });
+// 策略列表与新详情留档
+await page.click('.tab button[data-v="strategy"]');
+await page.click('#stTabs button[data-stab="list"]');
+await page.waitForTimeout(300);
+await page.evaluate(() => window.scrollTo(0, 0));
+await page.screenshot({ path: path.join(shotDir, '11-strategy-list.png'), fullPage: false });
+await page.click('#stPane-list .st-card >> nth=0');
+await page.waitForTimeout(200);
+await page.screenshot({ path: path.join(shotDir, '12-strategy-detail.png'), fullPage: false });
+await page.click('#stSClose');
+await page.click('.tab button[data-v="home"]');
 
 await browser.close();
 
@@ -1102,7 +1134,7 @@ for (const r of results) {
   if (r.group !== curG) { curG = r.group; md += `\n## ${curG}\n\n| 用例 | 项 | 结果 | 详情 |\n|---|---|---|---|\n`; }
   md += `| ${r.id} | ${r.name} | ${r.pass ? '✅ 通过' : '❌ 失败'} | ${r.detail.replace(/\|/g, '/')} |\n`;
 }
-md += `\n## 截图留档\n\n- \`tests/shots/01-home.png\` 首页（含额度/温度计/五维仪表盘）\n- \`tests/shots/heat-new5-nasdaq.png\` 温度计 9 分·恐慌重仓区（5档/10分制）\n- \`tests/shots/heat-new5-sp.png\` 温度计 6 分·积极加仓区（5档/10分制）\n- \`tests/shots/07-home-sp.png\` 标普 tab\n- \`tests/shots/02-calc.png\` 复利计息器\n- \`tests/shots/04-calc-dca.png\` 定投计算器\n- \`tests/shots/08-check-card.png\` 今日打卡卡片\n- \`tests/shots/11-strategy-list.png\` 聚合策略商城列表（2策略/墨金暗色）\n- \`tests/shots/12-strategy-detail.png\` 策略详情抽屉（SVG曲线/持仓）\n`;
+md += `\n## 截图留档\n\n- \`tests/shots/01-home.png\` 首页（含额度/温度计/五维仪表盘）\n- \`tests/shots/heat-new5-nasdaq.png\` 温度计 9 分·恐慌重仓区（5档/10分制）\n- \`tests/shots/heat-new5-sp.png\` 温度计 6 分·积极加仓区（5档/10分制）\n- \`tests/shots/07-home-sp.png\` 标普 tab\n- \`tests/shots/02-calc.png\` 复利计息器\n- \`tests/shots/04-calc-dca.png\` 定投计算器\n- \`tests/shots/08-check-card.png\` 今日打卡卡片\n- \`tests/shots/11-strategy-list.png\` 聚合策略商城列表（2策略/墨金暗色）\n- \`tests/shots/12-strategy-detail.png\` 策略详情（六宫格/收益与回撤双曲线/近期与历史业绩/策略说明）\n`;
 fs.writeFileSync(path.join(ROOT, 'tests', 'report.md'), md, 'utf8');
 
 console.log(`\n==== ${passCnt} 通过 / ${failCnt} 失败 ====`);

@@ -37,10 +37,21 @@ import re
 import time
 from datetime import datetime, timezone, timedelta
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 import requests
+
+# 后台推送用的 GitHub 令牌：优先环境变量，其次本地凭据文件（不入 Git、不对外暴露）
+if not os.environ.get("STRAT_ADMIN_GIT_TOKEN", "").strip():
+    _git_tok = os.path.join(os.path.dirname(os.path.abspath(__file__)), "backend", ".cred", "git_token")
+    if os.path.isfile(_git_tok):
+        try:
+            _v = open(_git_tok, encoding="utf-8").read().strip()
+            if _v:
+                os.environ["STRAT_ADMIN_GIT_TOKEN"] = _v
+        except OSError:
+            pass
 
 app = FastAPI(title="市场情绪数据源", version="1.0")
 app.add_middleware(
@@ -716,7 +727,44 @@ def dashboard_api():
 
 # 策略商城管理 API（挂载到同一服务，复用 8766 端口）
 from backend.admin_api import router as admin_router  # noqa: E402
+from backend import self_heal as _self_heal  # noqa: E402
 app.include_router(admin_router)
+# 启动后台常驻自动修复守护（受控、只修数据层、每 5 分钟巡检；STRAT_HEAL_INTERVAL=0 可关闭）
+_self_heal.start_daemon()
+
+# 公网单端口路由：/ 与 /admin 直达管理后台登录页；/app 为定投小程序；/data/*.json 为静态数据
+_WEB_ROOT = os.path.dirname(os.path.abspath(__file__))
+_ADMIN_UI = os.path.join(_WEB_ROOT, "backend", "admin", "index.html")
+_APP_UI = os.path.join(_WEB_ROOT, "index.html")
+_DATA_DIR = os.path.join(_WEB_ROOT, "data")
+
+
+@app.get("/", include_in_schema=False)
+@app.get("/admin", include_in_schema=False)
+def web_admin():
+    return FileResponse(_ADMIN_UI, media_type="text/html")
+
+
+@app.get("/app", include_in_schema=False)
+def web_app():
+    return FileResponse(_APP_UI, media_type="text/html")
+
+
+_DATA_WHITELIST = {
+    "dashboard.json", "strategies.json", "strategies_sync.json",
+    "strategies_cache.json", "breadth_cache.json", "publish_snapshots.json",
+    "self_heal_report.json",
+}
+
+
+@app.get("/data/{name}", include_in_schema=False)
+def web_data(name: str):
+    if name not in _DATA_WHITELIST:
+        raise HTTPException(404, "not found")
+    p = os.path.join(_DATA_DIR, name)
+    if not os.path.isfile(p):
+        raise HTTPException(404, "not found")
+    return FileResponse(p, media_type="application/json")
 
 
 if __name__ == "__main__":

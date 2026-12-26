@@ -9,3 +9,4 @@
 {"ts": "2026-12-26T01:26:08.420186+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "fix-publish-loop"}}
 {"ts": "2026-12-26T01:29:09.798627+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
 {"ts": "2026-12-26T01:32:04.541303+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
+{"ts": "2026-12-26T08:45:08.309106+00:00", "actor": "admin", "action": "heal", "entity": "self_heal_report.json", "entity_id": "", "detail": {"healthy": true, "healed": false, "issues": 0, "check_only": false}}
