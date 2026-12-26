@@ -2714,13 +2714,31 @@ var meState = {
   authMode: "login"
 };
 
+var PUBLIC_API_BASE = "https://a3344aee837297b36.app.workbuddy.host";
+var PUBLIC_SHARE_CODE = "FTJP5IGRJE";
+function isStaticHost(){
+  // GitHub Pages 等静态站无后端 POST 能力，自动回退公网动态服务；
+  // file:// 本地场景保持原配置方式（?api= 或「我的」页设置），避免离线时产生外部请求。
+  return /\.github\.io$/i.test(location.hostname);
+}
 function userApiBase(){
   try{
     var q = new URLSearchParams(location.search).get("api");
     if(q){ localStorage.setItem(USER_API_KEY, q.replace(/\/+$/, "")); }
     var saved = localStorage.getItem(USER_API_KEY) || "";
-    return saved.replace(/\/+$/, "");
+    if(saved) return saved.replace(/\/+$/, "");
+    // 静态托管（GitHub Pages / 本地 file://）无后端，自动回退到公网动态服务
+    if(isStaticHost()) return PUBLIC_API_BASE;
+    return "";
   }catch(e){ return ""; }
+}
+function withShare(url){
+  try{
+    var sc = new URLSearchParams(location.search).get("sharecode");
+    if(!sc && url.indexOf(PUBLIC_API_BASE) === 0) sc = PUBLIC_SHARE_CODE;
+    if(sc && url.indexOf("sharecode=") < 0) url += (url.indexOf("?") >= 0 ? "&" : "?") + "sharecode=" + encodeURIComponent(sc);
+  }catch(e){}
+  return url;
 }
 function loadToken(){
   try{ return localStorage.getItem(USER_TOKEN_KEY) || ""; }catch(e){ return ""; }
@@ -2738,25 +2756,32 @@ function userApi(path, opt, auth){
     if(t) headers["Authorization"] = "Bearer " + t;
   }
   var base = userApiBase();
-  var url = base + path;
-  return fetch(url, {
-    method: opt.method || "GET",
-    headers: headers,
-    body: opt.body ? JSON.stringify(opt.body) : undefined
-  }).then(function(r){
-    return r.json().catch(function(){ return {}; }).then(function(j){
-      if(!r.ok){
-        var msg = j.detail || ("请求失败 (HTTP " + r.status + ")");
-        var err = new Error(msg);
-        err.status = r.status;
-        throw err;
+  function call(b, allowFallback){
+    var url = withShare(b + path);
+    return fetch(url, {
+      method: opt.method || "GET",
+      headers: headers,
+      body: opt.body ? JSON.stringify(opt.body) : undefined
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(j){
+        if(!r.ok){
+          var msg = j.detail || ("请求失败 (HTTP " + r.status + ")");
+          var err = new Error(msg);
+          err.status = r.status;
+          throw err;
+        }
+        return j;
+      });
+    }).catch(function(e){
+      // 静态托管或误填的静态地址不支持 POST（405），自动回退一次到公网动态服务
+      if(e && e.status === 405 && allowFallback && b !== PUBLIC_API_BASE){
+        return call(PUBLIC_API_BASE, false);
       }
-      return j;
+      if(e && e.status) throw e;
+      throw new Error("无法连接用户服务" + (b ? "（" + b + "）" : "") + "，请确认后端服务已启动");
     });
-  }).catch(function(e){
-    if(e && e.status) throw e;
-    throw new Error("无法连接用户服务" + (base ? "（" + base + "）" : "") + "，请确认后端服务已启动");
-  });
+  }
+  return call(base, true);
 }
 
 function applyAuthUser(u){
