@@ -72,7 +72,7 @@
     },
     {
       "id": "MANUAL-03",
-      "source_strategy_key": null,
+      "source_strategy_key": "MANUAL-03",
       "group": "rotation",
       "source_id": "gv_nav",
       "no": "03",
@@ -149,13 +149,11 @@
       "adapter": "generic_nav",
       "base_url": "https://ebabao.github.io/gv_nav/data/",
       "endpoints": [
-        "nav.json",
-        "signal.json",
-        "holdings.json",
-        "meta.json"
+        "nav.json"
       ],
       "enabled": true,
-      "source": "开源研究院"
+      "source": "开源研究院",
+      "series_path": "blend"
     }
   ],
   "ui": {

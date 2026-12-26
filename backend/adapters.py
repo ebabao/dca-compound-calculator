@@ -11,10 +11,17 @@
 指标口径（不编造）：
   - 源站明确提供的指标优先采用源站值；
   - 源站未提供但可由真实日频净值序列精确计算的指标（区间收益 r6m/r1y/r3y/ytd、
-    累计收益 total、年化波动率 vol）按统一口径从序列计算：
+    累计收益 total、年化收益 annual、最大回撤 maxDD、年化波动率 vol、夏普 sharpe、
+    卡玛 calmar）按统一口径从序列计算：
       · 区间收益：以 cutoff 日之前（含当日）最后一个交易日净值为基准；
         若序列起点晚于 cutoff（历史不足）返回 None（前端显示「—」）；
-      · 年化波动率：日收益率样本标准差 × √252 × 100（样本 < 30 返回 None）。
+      · 年化收益：几何年化 ((末值/初值)^(365.25/自然日跨度) - 1) × 100（跨度 < 30 天返回 None）；
+      · 最大回撤：净值相对历史峰值的最大跌幅（负值 %）；
+      · 年化波动率：日收益率样本标准差 × √252 × 100（样本 < 30 返回 None）；
+      · 夏普比率：日收益率均值/样本标准差 × √252（无风险利率按 0 计，样本 < 30 或标准差为 0 返回 None）；
+      · 卡玛比率：年化收益 / |最大回撤|（无回撤或任一缺失返回 None）。
+  - 通用净值型支持 series_path 指定净值序列字段；未指定时自动识别常见序列（nav/main/
+    fifth/premium/blend/aggressive/strategy 等），以适配多引擎 nav.json。
 """
 
 import math
@@ -95,25 +102,53 @@ def derive_from_series(dates, values):
         return round((last / base - 1.0) * 100.0, 4)
 
     ytd_cut = datetime(end_dt.year - 1, 12, 31).date()
-    # 年化波动率（日收益样本标准差 * sqrt(252) * 100）
+    # 年化收益（几何年化，按实际自然日跨度；跨度 < 30 天不推算）
+    days = (end_dt - start_dt).days if start_dt and end_dt else None
+    annual = None
+    if days and days >= 30 and first > 0 and last > 0:
+        annual = round(((last / first) ** (365.25 / days) - 1.0) * 100.0, 4)
+
+    # 最大回撤（相对历史峰值的最大跌幅，负值 %）
+    peak = ns[0]
+    mdd = 0.0
+    for v in ns:
+        if v > peak:
+            peak = v
+        dd = (v / peak - 1.0) * 100.0
+        if dd < mdd:
+            mdd = dd
+    max_dd = round(mdd, 4)
+
+    # 年化波动率 / 夏普（日收益样本标准差 * sqrt(252)，样本 < 30 返回 None）
     vol = None
+    sharpe = None
     if len(ns) >= 30:
         rets = [(ns[i] / ns[i - 1] - 1.0) for i in range(1, len(ns)) if ns[i - 1] > 0]
         if len(rets) >= 30:
             mean = sum(rets) / len(rets)
             var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
-            vol = round(math.sqrt(var) * math.sqrt(252.0) * 100.0, 4)
+            sd = math.sqrt(var)
+            vol = round(sd * math.sqrt(252.0) * 100.0, 4)
+            if sd > 0:
+                sharpe = round((mean / sd) * math.sqrt(252.0), 4)
+
+    # 卡玛比率（年化收益 / |最大回撤|，无回撤不推算）
+    calmar = round(annual / abs(max_dd), 4) if (annual is not None and max_dd < 0) else None
 
     return {
         "total": round((last / first - 1.0) * 100.0, 4),
+        "annual": annual,
+        "maxDD": max_dd,
         "r6m": ret_since(_shift_months(end_dt, 6)),
         "r1y": ret_since(_shift_months(end_dt, 12)),
         "r3y": ret_since(_shift_months(end_dt, 36)),
         "ytd": ret_since(ytd_cut),
         "vol": vol,
+        "sharpe": sharpe,
+        "calmar": calmar,
         "startDate": ds[0],
         "endDate": ds[-1],
-        "days": (end_dt - start_dt).days if start_dt and end_dt else None,
+        "days": days,
     }
 
 
@@ -258,14 +293,33 @@ def parse_nav_segments(docs, src, cached, cdate, label):
     return res
 
 
+def _pick_series(nav_doc, dates, src):
+    """确定净值序列：显式 series_path 优先；未指定时按常见序列名/等长数值数组自动识别。"""
+    sp = src.get("series_path")
+    if sp:
+        vals = _get_path(nav_doc, sp)
+        if not isinstance(vals, list) or not vals:
+            raise RuntimeError("数据源未找到净值序列 series_path=%s" % sp)
+        return vals
+    for cand in ("nav", "main", "fifth", "premium", "blend", "aggressive", "strategy", "equity"):
+        vals = _get_path(nav_doc, cand)
+        if isinstance(vals, list) and len(vals) == len(dates):
+            return vals
+    for k, vals in nav_doc.items():
+        if k == src.get("dates_path", "dates"):
+            continue
+        if isinstance(vals, list) and len(vals) == len(dates) and vals and isinstance(vals[0], (int, float)):
+            return vals
+    return []
+
+
 def parse_generic_nav(docs, src, cached, cdate, label):
-    """通用净值适配器：nav 序列路径由 src.series_path 指定（默认 dates / nav），
-    指标由 metric_map 提取 + 序列派生，持仓/调仓可选路径配置。"""
+    """通用净值适配器：nav 序列路径由 src.series_path 指定（默认 dates，序列自动识别），
+    指标由 metric_map 提取 + 真实净值序列派生，持仓/调仓可选路径配置。"""
     nav_doc = docs.get("nav") or {}
     dates_path = src.get("dates_path", "dates")
-    val_path = src.get("series_path", "nav")
     dates = _get_path(nav_doc, dates_path) or []
-    values = _get_path(nav_doc, val_path) or []
+    values = _pick_series(nav_doc, dates, src)
     m = _map_metrics(src.get("metric_map") or {
         "annual": {"path": "metrics.cagr"}, "maxDD": "metrics.max_drawdown",
         "sharpe": "metrics.sharp", "calmar": "metrics.calmar",
@@ -295,7 +349,7 @@ ADAPTERS = {
         "parse": parse_nav_segments,
     },
     "generic_nav": {
-        "label": "通用净值型（可配 series_path/dates_path/metric_map）",
+        "label": "通用净值型（可配 series_path/dates_path/metric_map，支持多序列自动识别与真实净值派生指标）",
         "roles": ["nav"],
         "default_endpoints": ["nav.json"],
         "parse": parse_generic_nav,

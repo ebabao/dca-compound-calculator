@@ -656,8 +656,10 @@ function renderSources(){
         '<div class="f full"><label>端点文件列表（逗号分隔，按适配器角色顺序）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="endpoints" value="'+esc((s.endpoints||[]).join(','))+'"></div>' +
         '<div class="f full"><label>来源标签 source（前台展示）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="source" value="'+esc(s.source||'')+'"></div>' +
       '</div>' +
-      '<details><summary>高级：角色端点映射 endpoint_map / 指标路径映射 metric_map（可选）</summary>' +
+      '<details><summary>高级：净值序列 series_path / 角色端点 endpoint_map / 指标路径 metric_map（可选）</summary>' +
         '<div class="grid" style="margin-top:8px">' +
+        '<div class="f"><label>净值序列字段 series_path（多序列 nav.json 用，如 blend / main；留空自动识别）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="series_path" value="'+esc(s.series_path||'')+'"></div>' +
+        '<div class="f"><label>日期序列字段 dates_path（默认 dates）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="dates_path" value="'+esc(s.dates_path||'')+'"></div>' +
         '<div class="f full"><label>endpoint_map（JSON，如 {"nav":"nav.json","meta":"meta.json"}，留空按顺序）</label><textarea data-src-i="'+i+'" data-src-k="endpoint_map" data-json="1">'+esc(s.endpoint_map ? JSON.stringify(s.endpoint_map) : '')+'</textarea></div>' +
         '<div class="f full"><label>metric_map（JSON，如 {"annual":"metrics.cagr","vol":"metrics.vol_ann"}，留空用适配器默认）</label><textarea data-src-i="'+i+'" data-src-k="metric_map" data-json="1">'+esc(s.metric_map ? JSON.stringify(s.metric_map) : '')+'</textarea></div>' +
         '</div></details>' +

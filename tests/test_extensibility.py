@@ -76,6 +76,39 @@ class TestAdaptersAndRegistry(unittest.TestCase):
         self.assertIsNotNone(res["metrics"]["r1y"])       # 派生补齐
         self.assertGreaterEqual(len(res["curve"]), 2)
 
+    def test_derive_core_metrics_from_series(self):
+        dates, navs = make_series(days=800, step_pct=0.05)
+        navs[300] = round(navs[299] * 0.7, 6)  # 制造真实回撤
+        d = adp.derive_from_series(dates, navs)
+        self.assertGreater(d["annual"], 0)
+        self.assertLess(d["maxDD"], 0)
+        self.assertIsNotNone(d["sharpe"])
+        self.assertAlmostEqual(d["calmar"], round(d["annual"] / abs(d["maxDD"]), 4), places=3)
+        # 单调上升序列：无回撤 → calmar 不编造
+        inc = [1.0 + i * 0.01 for i in range(120)]
+        d2 = adp.derive_from_series(dates[:120], inc)
+        self.assertEqual(d2["maxDD"], 0.0)
+        self.assertIsNone(d2["calmar"])
+
+    def test_generic_nav_multiseries_and_series_path(self):
+        dates, main_navs = make_series(days=500, step_pct=0.02)
+        _, blend_navs = make_series(days=500, step_pct=0.08)
+        doc = {"nav": {"dates": dates, "main": main_navs, "blend": blend_navs}}
+        # 显式指定 blend：指标与曲线来自 blend 序列
+        res = adp.build_from_docs({"id": "gv_nav", "adapter": "generic_nav", "series_path": "blend"},
+                                  {"nav": doc["nav"]}, False, None)
+        self.assertGreater(res["metrics"]["total"], 0)
+        self.assertEqual(res["curve"][-1]["date"], dates[-1])
+        self.assertGreater(res["metrics"]["total"], adp.derive_from_series(dates, main_navs)["total"])
+        # 未指定 series_path：自动识别首个候选 main
+        res2 = adp.build_from_docs({"id": "generic", "adapter": "generic_nav"},
+                                   {"nav": doc["nav"]}, False, None)
+        self.assertAlmostEqual(res2["metrics"]["total"], adp.derive_from_series(dates, main_navs)["total"])
+        # 指定不存在的序列：报错而非静默产出空指标
+        with self.assertRaises(RuntimeError):
+            adp.build_from_docs({"id": "bad", "adapter": "generic_nav", "series_path": "missing"},
+                                {"nav": doc["nav"]}, False, None)
+
     def test_validate_truth_spec_and_layout(self):
         t = {"strategies": [{"id": "A", "name": "甲", "group": "g", "spec": {"选股逻辑": "动量"}}],
              "ui": {"layout": reg.DEFAULT_LAYOUT}}
