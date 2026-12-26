@@ -1,0 +1,10 @@
+{"ts": "2026-12-26T00:31:19.600869+00:00", "actor": "admin", "action": "sync", "entity": "fetch_strategies.py", "entity_id": "", "detail": {"rc": 0}}
+{"ts": "2026-12-26T00:41:25.215538+00:00", "actor": "admin", "action": "sync", "entity": "fetch_strategies.py", "entity_id": "", "detail": {"rc": 0}}
+{"ts": "2026-12-26T00:41:33.799470+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 2}}
+{"ts": "2026-12-26T00:41:42.420914+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 2}}
+{"ts": "2026-12-26T00:42:00.117576+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "2", "detail": {"strategy_count": 2}}
+{"ts": "2026-12-26T01:19:11.031550+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "3", "detail": {"strategy_count": 2}}
+{"ts": "2026-12-26T01:25:34.225117+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": true, "strategy_count": 2}}
+{"ts": "2026-12-26T01:25:34.225204+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "fix-publish-loop"}}
+{"ts": "2026-12-26T01:26:08.420186+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "fix-publish-loop"}}
+{"ts": "2026-12-26T01:29:09.798627+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}

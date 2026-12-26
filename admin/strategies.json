@@ -1,34 +1,4 @@
 {
-  "version": 1,
-  "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
-  "updated_at": "2026-12-26T00:00:00Z",
-  "groups": [
-    {"id": "rotation", "name": "轮动策略", "source": "ebabao.github.io", "sort_order": 0}
-  ],
-  "sources": [
-    {
-      "id": "srn",
-      "name": "大类资产轮动 v1.4.2",
-      "base_url": "https://ebabao.github.io/style-rotation-nav/data/",
-      "endpoints": ["nav.json", "signal.json", "meta.json"],
-      "source": "ebabao.github.io/style-rotation-nav",
-      "enabled": true,
-      "interval_min": 1440,
-      "timeout_sec": 20,
-      "cache_file": "data/strategies_cache.json"
-    },
-    {
-      "id": "srnav",
-      "name": "行业轮动增强 v1.0",
-      "base_url": "https://ebabao.github.io/sr-nav/data/",
-      "endpoints": ["nav.json", "signal.json", "holdings.json", "meta.json"],
-      "source": "ebabao.github.io/sr-nav",
-      "enabled": true,
-      "interval_min": 1440,
-      "timeout_sec": 20,
-      "cache_file": "data/strategies_cache.json"
-    }
-  ],
   "strategies": [
     {
       "id": "SRN-v142",
@@ -36,11 +6,23 @@
       "group": "rotation",
       "source_id": "srn",
       "no": "01",
-      "name": "大类资产轮动 v1.4.2",
+      "name": "大类资产轮动",
       "fullName": "大类资产轮动 · mom250 零杠杆单因子 + 走熊过滤",
       "intro": "沪深300/纳指100/黄金/创业板/科创50/国债六类ETF，持有 mom250 得分最高且通过波动与走熊过滤的一只，每日熔断退国债。",
-      "keywords": ["大类资产轮动", "mom250", "零杠杆", "每日熔断"],
-      "indices": ["沪深300ETF", "纳指100ETF", "黄金ETF", "创业板ETF", "科创50ETF", "国债ETF"],
+      "keywords": [
+        "大类资产轮动",
+        "mom250",
+        "零杠杆",
+        "每日熔断"
+      ],
+      "indices": [
+        "沪深300ETF",
+        "纳指100ETF",
+        "黄金ETF",
+        "创业板ETF",
+        "科创50ETF",
+        "国债ETF"
+      ],
       "status": "active",
       "visible": 1,
       "sort_order": 0,
@@ -55,12 +37,69 @@
       "name": "行业轮动增强 v1.0",
       "fullName": "行业轮动增强版 · 风格自适应动量轮动 v1.0",
       "intro": "风格自适应动量轮动，结合趋势门控、对冲与回撤熔断，在行业宽基与避险资产间切换。",
-      "keywords": ["行业轮动增强", "风格自适应", "动量", "风格对冲"],
-      "indices": ["沪深300", "中证500", "中证1000", "科创50", "价值/成长100", "国债ETF"],
+      "keywords": [
+        "行业轮动增强",
+        "风格自适应",
+        "动量",
+        "风格对冲"
+      ],
+      "indices": [
+        "沪深300",
+        "中证500",
+        "中证1000",
+        "科创50",
+        "价值/成长100",
+        "国债ETF"
+      ],
       "status": "active",
       "visible": 1,
       "sort_order": 1,
       "url": "https://ebabao.github.io/sr-nav/#monthly"
     }
-  ]
+  ],
+  "groups": [
+    {
+      "id": "rotation",
+      "name": "轮动策略",
+      "source": "ebabao.github.io",
+      "sort_order": 0
+    }
+  ],
+  "sources": [
+    {
+      "id": "srn",
+      "name": "大类资产轮动 v1.4.2",
+      "base_url": "https://ebabao.github.io/style-rotation-nav/data/",
+      "endpoints": [
+        "nav.json",
+        "signal.json",
+        "meta.json"
+      ],
+      "source": "ebabao.github.io/style-rotation-nav",
+      "enabled": true,
+      "interval_min": 1440,
+      "timeout_sec": 20,
+      "cache_file": "data/strategies_cache.json"
+    },
+    {
+      "id": "srnav",
+      "name": "行业轮动增强 v1.0",
+      "base_url": "https://ebabao.github.io/sr-nav/data/",
+      "endpoints": [
+        "nav.json",
+        "signal.json",
+        "holdings.json",
+        "meta.json"
+      ],
+      "source": "ebabao.github.io/sr-nav",
+      "enabled": true,
+      "interval_min": 1440,
+      "timeout_sec": 20,
+      "cache_file": "data/strategies_cache.json"
+    }
+  ],
+  "updated_at": "2026-12-26T01:19:11.030904+00:00",
+  "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
+  "version_lock": true,
+  "version": 3
 }
