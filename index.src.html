@@ -734,7 +734,7 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
     <div class="st-pane" id="stPane-perf"></div>
     <div class="st-pane" id="stPane-holding"></div>
     <div class="st-pane" id="stPane-rebalance"></div>
-    <div class="st-foot">策略数据来自公开源与本地回测，仅用于研究记录与信号复核，不构成投资建议。市场有风险，投资需谨慎。</div>
+    <div class="st-foot">页面内容仅为策略研究结果记录与展示，所载数据均为模型计算结果，仅供交流使用。不构成任何投资建议！</div>
   </section>
 
   <section class="view" id="v-me">
@@ -2666,7 +2666,7 @@ function openStratDetail(sid){
       html += '</div>';
     }
   }
-  html += '<div class="st-foot">来源：' + esc(s.source || "—") + '。不同来源回测口径不同，仅作研究记录，不构成投资建议。</div>';
+  html += '<div class="st-foot">页面内容仅为策略研究结果记录与展示，所载数据均为模型计算结果，仅供交流使用。不构成任何投资建议！</div>';
   document.getElementById("stSBody").innerHTML = html;
   renderStRangeBox();
   document.getElementById("stSheet").classList.add("on");
