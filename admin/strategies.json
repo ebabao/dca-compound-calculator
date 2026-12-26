@@ -114,6 +114,17 @@
       "timeout_sec": 20,
       "cache_file": "data/strategies_cache.json",
       "adapter": "nav_segments"
+    },
+    {
+      "id": "src_3",
+      "name": "新数据源 3",
+      "adapter": "generic_nav",
+      "base_url": "https://",
+      "endpoints": [
+        "nav.json"
+      ],
+      "enabled": true,
+      "source": "自定义源"
     }
   ],
   "ui": {
@@ -152,8 +163,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-26T20:47:39.093008+00:00",
+  "updated_at": "2026-12-26T21:00:40.603161+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 7
+  "version": 8
 }
