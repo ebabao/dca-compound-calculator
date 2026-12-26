@@ -95,7 +95,8 @@
       "enabled": true,
       "interval_min": 1440,
       "timeout_sec": 20,
-      "cache_file": "data/strategies_cache.json"
+      "cache_file": "data/strategies_cache.json",
+      "adapter": "nav_metrics"
     },
     {
       "id": "srnav",
@@ -111,13 +112,10 @@
       "enabled": true,
       "interval_min": 1440,
       "timeout_sec": 20,
-      "cache_file": "data/strategies_cache.json"
+      "cache_file": "data/strategies_cache.json",
+      "adapter": "nav_segments"
     }
   ],
-  "updated_at": "2026-12-26T10:21:14.349564+00:00",
-  "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
-  "version_lock": true,
-  "version": 4,
   "ui": {
     "layout": {
       "core": [
@@ -153,5 +151,9 @@
         }
       ]
     }
-  }
+  },
+  "updated_at": "2026-12-26T10:43:21.616176+00:00",
+  "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
+  "version_lock": true,
+  "version": 5
 }
