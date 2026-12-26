@@ -47,13 +47,14 @@ SRN = "https://ebabao.github.io/style-rotation-nav/data/"
 SRNAV = "https://ebabao.github.io/sr-nav/data/"
 
 
-def fetch_json(url):
+def fetch_json(url, timeout=20, retries=None):
     """多 UA 轮换 + 重试抓取 JSON，全部失败抛出异常。"""
     last = None
-    for attempt in range(MAX_RETRY):
+    n = MAX_RETRY if retries is None else max(1, int(retries))
+    for attempt in range(n):
         ua = UAS[attempt % len(UAS)]
         try:
-            r = requests.get(url, headers=ua, timeout=20)
+            r = requests.get(url, headers=ua, timeout=timeout)
             r.raise_for_status()
             obj = r.json()
             if not isinstance(obj, dict) or not obj:
@@ -61,7 +62,8 @@ def fetch_json(url):
             return obj
         except Exception as e:
             last = e
-            time.sleep(0.6 * (attempt + 1))
+            if attempt + 1 < n:
+                time.sleep(0.6 * (attempt + 1))
     raise RuntimeError("%s 抓取失败: %s" % (url, last))
 
 

@@ -41,7 +41,8 @@ import fetch_strategies as _fs  # noqa: E402
 
 
 def _fetch_json(url):
-    return _fs.fetch_json(url)
+    # 后台「测试连接」用短超时、少重试，避免无效地址阻塞 60 秒导致公网代理超时
+    return _fs.fetch_json(url, timeout=8, retries=2)
 
 router = APIRouter(prefix="/api/admin", tags=["策略商城管理"])
 router.include_router(auth.router)
