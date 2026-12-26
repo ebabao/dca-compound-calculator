@@ -136,7 +136,7 @@
       "adapter": "nav_segments"
     },
     {
-      "id": "src_1",
+      "id": "gv_nav",
       "name": "行业轮动B",
       "adapter": "generic_nav",
       "base_url": "https://ebabao.github.io/gv_nav/data/",
@@ -147,7 +147,7 @@
         "meta.json"
       ],
       "enabled": true,
-      "source": "keyto"
+      "source": "开源研究院"
     }
   ],
   "ui": {
@@ -186,8 +186,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-26T21:31:48.524001+00:00",
+  "updated_at": "2026-12-26T21:33:41.663787+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 14
+  "version": 15
 }
