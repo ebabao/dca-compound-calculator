@@ -1,1 +1,1 @@
-{"ts":"2026-12-26T21:01:05.108146+00:00","healthy":true,"healed":false,"issues":[],"advices":[{"type":"cache_fallback","target":"src_3","message":"存在缓存兜底（['src_3']）；检查源站可达性，缓存超 7 天将自动剔除"}],"as_of":"2026-12-25","strategy_count":2}
+{"ts":"2026-12-26T21:02:48.196144+00:00","healthy":true,"healed":false,"issues":[],"advices":[],"as_of":"2026-12-25","strategy_count":2}

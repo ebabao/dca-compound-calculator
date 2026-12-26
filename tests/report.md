@@ -1,6 +1,6 @@
 # 回归测试报告
 
-- 执行时间：2026/12/26 23:49:56
+- 执行时间：2026/12/27 05:03:17
 - 被测对象：`index.html`（file:// 直接打开，无服务器）
 - 视口：390×844 @2x（移动端），跨天用例使用虚拟时钟
 - 结果：**51 通过 / 0 失败**（共 51 项）
@@ -93,7 +93,7 @@
 | 用例 | 项 | 结果 | 详情 |
 |---|---|---|---|
 | T-E1 | 首页分享图片按钮存在且 html2canvas 已内联 | ✅ 通过 | 按钮=1 库=true |
-| T-E2 | 点击导出整页 PNG 并打开预览（blob可保存，file:// 场景） | ✅ 通过 | {"result":"ok","err":"","modalOn":true,"imgPrefix":"blob:n","pngPrefix":"data:image/png;","dlName":"home-2026-12-26.png","btnTxt":"导出图片","hasSave":true} errs=0 |
+| T-E2 | 点击导出整页 PNG 并打开预览（blob可保存，file:// 场景） | ✅ 通过 | {"result":"ok","err":"","modalOn":true,"imgPrefix":"blob:n","pngPrefix":"data:image/png;","dlName":"home-2026-12-27.png","btnTxt":"导出图片","hasSave":true} errs=0 |
 
 ## 整体
 

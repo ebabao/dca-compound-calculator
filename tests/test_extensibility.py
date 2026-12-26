@@ -163,6 +163,20 @@ class TestAdminExtensibilityAPI(unittest.TestCase):
             self.assertIsNotNone(d["metrics"]["vol"])  # 源站无 vol_ann 时由序列真实派生
             self.assertGreater(d["curve_points"], 2)
 
+    def test_sources_test_fetch_failure_returns_400_not_500(self):
+        src = {"id": "src_new", "name": "新数据源", "adapter": "generic_nav",
+               "base_url": "", "endpoints": ["nav.json"], "enabled": True}
+        # 空/非法基址：400 且给出可操作提示
+        r = self.c.post("/api/admin/sources/test", headers=self.h, json={"source": src})
+        self.assertEqual(r.status_code, 400, r.text)
+        self.assertIn("base_url", r.json()["detail"])
+        # 抓取异常：400 且携带失败原因，不得 500
+        src["base_url"] = "https://example.invalid/"
+        with patch("backend.admin_api._fetch_json", side_effect=RuntimeError("https://example.invalid/nav.json 抓取失败: DNS")):
+            r = self.c.post("/api/admin/sources/test", headers=self.h, json={"source": src})
+            self.assertEqual(r.status_code, 400, r.text)
+            self.assertIn("抓取失败", r.json()["detail"])
+
     def test_update_truth_preserves_spec_and_ui_and_rejects_invalid(self):
         body = {"version": 1, "strategies": [{"id": "SRN-v142", "source_strategy_key": "SRN-v142", "group": "rotation",
                                                "no": "01", "name": "新名称", "status": "active", "visible": 1,

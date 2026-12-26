@@ -708,10 +708,9 @@ function testSource(i){
     var html = '<div class="ok">连接成功：adapter=' + esc(d.adapter) + ' · asOf=' + esc(d.asOf) + ' · 曲线 ' + esc(d.curve_points) + ' 点 · 持仓 ' + esc(d.holding_count) + ' 项</div>' +
       '<div style="margin-top:4px;word-break:break-all">解析指标：' + esc(txt) + '</div>';
     SRC_TEST_RES[i] = html; box.innerHTML = html;
-    load();
   }).catch(function(e){
     SRC_TEST_RES[i] = '<div class="err">测试失败：' + esc(e.message) + '</div>';
-    box.innerHTML = SRC_TEST_RES[i]; load();
+    box.innerHTML = SRC_TEST_RES[i];
   });
 }
 function delSource(i){
@@ -721,10 +720,11 @@ function delSource(i){
 }
 function addSource(){
   if(!syncSources()) return;
-  var n = (T.sources || []).length + 1;
   T.sources = T.sources || [];
-  T.sources.push({id:'src_' + n, name:'新数据源 ' + n, adapter:'generic_nav', base_url:'https://', endpoints:['nav.json'], enabled:true, source:'自定义源'});
-  renderSources(); msg('已新增数据源草稿，配置后先点「测试连接」验证，再保存', false);
+  var used = {}; T.sources.forEach(function(s){ used[s.id] = 1; });
+  var n = 1; while(used['src_' + n]) n++;
+  T.sources.push({id:'src_' + n, name:'新数据源 ' + n, adapter:'generic_nav', base_url:'', endpoints:['nav.json'], enabled:true, source:'自定义源'});
+  renderSources(); msg('已新增数据源草稿，请填写真实 base_url 与端点，点「测试连接」验证通过后再保存', false);
 }
 
 /* ---------- 指标与布局 ---------- */

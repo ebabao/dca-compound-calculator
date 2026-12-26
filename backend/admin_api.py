@@ -338,9 +338,16 @@ def _test_source(body, actor):
     emap = adp.endpoints_for(src, adapter)
     if not emap:
         raise HTTPException(400, "该数据源未配置任何端点")
-    base = src.get("base_url") or ""
-    docs = {role: _fetch_json(base + ep) for role, ep in emap.items()}
-    res = adp.build_from_docs(src, docs, False, None)
+    base = (src.get("base_url") or "").strip()
+    if not base or not (base.startswith("http://") or base.startswith("https://")):
+        raise HTTPException(400, "请先填写有效的基址 base_url（以 http:// 或 https:// 开头，并以 / 结尾）")
+    try:
+        docs = {role: _fetch_json(base + ep) for role, ep in emap.items()}
+        res = adp.build_from_docs(src, docs, False, None)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(400, "测试连接失败：%s" % (str(e)[:300]))
     return {
         "ok": True, "adapter": aid, "asOf": res.get("asOf"),
         "metrics": res.get("metrics"),
