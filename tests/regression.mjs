@@ -126,8 +126,12 @@ setGroup('基础');
 {
   const tipCnt = await page.locator('#hTip').count();
   const top = page.locator('#v-home > header.top');
-  const title = (await top.locator('.t').innerText()).trim();
+  const title = (await top.locator('.brand-name').innerText()).trim();
   const shareTxt = (await top.locator('#homeShare').innerText()).trim();
+  const brandIco = await top.locator('img.brand-ico').evaluate(el => ({
+    ok: el.complete && el.naturalWidth > 0,
+    inline: /^data:image\//.test(el.getAttribute('src') || '')
+  }));
   // DOM 顺序：顶栏 < 统一Tab < 温度计 < 额度 < 智能定投
   const order = await page.evaluate(() => {
     const ids = ['#v-home > header.top', '#idxSeg', '#heatBlock', '#quotaBlock', '#dashBlock'];
@@ -141,14 +145,26 @@ setGroup('基础');
   // 统一 Tab：仅一个分段控件（温度计/智能定投不再各自带 Tab）
   const segCnt = await page.locator('#v-home .seg').count();
   const oldTabs = await page.locator('.heat-tabs, .dash-tabs, .idx-tabs').count();
-  const titleSize = parseFloat(await top.locator('.t').evaluate(el => getComputedStyle(el).fontSize));
+  const titleSize = parseFloat(await top.locator('.brand-name').evaluate(el => getComputedStyle(el).fontSize));
   // 计算器报头已移除，子 Tab 仍存在
   const calcMast = await page.locator('#v-calc .mast').count();
   const calcSeg = await page.locator('#calcSeg').isVisible().catch(() => false);
-  const pass = tipCnt === 0 && /额度速览/.test(title) && /导出图片/.test(shareTxt) &&
+  const navFx = await page.evaluate(() => {
+    const on = document.querySelector('.tab button.on');
+    const off = document.querySelector('.tab button:not(.on)');
+    const cs = getComputedStyle(on, '::after');
+    const anim = getComputedStyle(document.querySelector('.view.on')).animationName;
+    return {
+      badge: cs.content !== 'none' && parseFloat(cs.width) > 0,
+      svgChanged: getComputedStyle(on.querySelector('svg')).transform !== getComputedStyle(off.querySelector('svg')).transform,
+      anim
+    };
+  });
+  const pass = tipCnt === 0 && /来复利/.test(title) && /导出图片/.test(shareTxt) &&
+    brandIco.ok && brandIco.inline && navFx.badge && navFx.svgChanged && navFx.anim === 'viewIn' &&
     order && segCnt === 1 && oldTabs === 0 && titleSize < 30 && calcMast === 0;
-  ok('T03', '首页顶栏置顶+统一指数Tab+旧独立Tab移除+计算器报头移除', pass,
-    `提示条=${tipCnt} 顺序=${order} 标题="${title}"(${titleSize}px) 分享="${shareTxt}" 分段控件=${segCnt} 旧独立Tab=${oldTabs} 计算器报头=${calcMast} 子Tab=${calcSeg}`);
+  ok('T03', '首页顶栏来复利图标+底部切换感知+统一指数Tab+旧独立Tab移除', pass,
+    `提示条=${tipCnt} 顺序=${order} 标题="${title}"(${titleSize}px) 图标=${brandIco.ok && brandIco.inline} 底部态=${navFx.badge && navFx.svgChanged && navFx.anim === 'viewIn'} 分享="${shareTxt}" 分段控件=${segCnt} 旧独立Tab=${oldTabs} 计算器报头=${calcMast} 子Tab=${calcSeg}`);
 }
 
 /* ============ T04 日期 ============ */
@@ -1060,7 +1076,7 @@ setGroup('整体');
   const fontSelectors = ['.qbox .qh', '.qbox .qh .t', '.qrow .l .nt', '.qrow .r .v', '.qbox .pill', '.qsum .l', '.qsum .v small',
     '.field label', '.field .unit', '.err', '.res .cell .k', '.res .cell .u', '.chart .lg span',
     '.chart .cap', '.detail th', '.detail td', '.ck .n .k', '.btn-o', '.btn-t', '.src',
-    '.top .t', '.top .x', '.prog', '.df-prog', '.sec-h .n', '.sec-h .act', '#kIdx'];
+    '.top .brand-name', '.top .x', '.prog', '.df-prog', '.sec-h .n', '.sec-h .act', '#kIdx'];
   const fonts = await page.evaluate(sel => {
     const out = [];
     for (const s of sel) {
