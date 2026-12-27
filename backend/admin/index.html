@@ -880,7 +880,14 @@ function saveTruth(){
 }
 function syncNow(){
   msg('同步中…', false);
-  api('/sync', {method:'POST'}).then(function(d){ msg('同步完成：'+(d.log||[]).join(' / '), false); return load(); })
+  api('/sync', {method:'POST'}).then(function(d){
+    var p = d.push || {};
+    var tip = '同步完成：' + (d.log||[]).join(' / ');
+    if(p.pushed) tip += ' · 已推送上线';
+    else if(p.detail) tip += ' · 推送：' + p.detail;
+    else if(p.error) tip += ' · 推送未成功：' + p.error;
+    msg(tip, !!p.error); return load();
+  })
     .catch(function(e){ msg('同步失败：'+e.message, true); });
 }
 function publishNow(){

@@ -238,12 +238,15 @@ def update_truth(body: dict, x_admin_token: str = Header(default="")):
 def sync_now(x_admin_token: str = Header(default="")):
     require_auth(x_admin_token)
     import subprocess
+    actor = auth.actor_of(x_admin_token)
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_strategies.py")],
                        cwd=ROOT, capture_output=True, text=True, timeout=300)
-    audit(auth.actor_of(x_admin_token), "sync", "fetch_strategies.py", "", {"rc": r.returncode})
+    audit(actor, "sync", "fetch_strategies.py", "", {"rc": r.returncode})
     if r.returncode != 0:
         raise HTTPException(502, "同步失败: %s" % (r.stderr.strip() or r.stdout.strip())[:400])
-    return {"ok": True, "log": (r.stdout.strip() or "").splitlines()[-6:]}
+    # 同步成功后自动推送受控产物上线，避免「先推送后同步」导致最新净值滞留在本地
+    push_res = _push_online(actor, note="sync-auto-push")
+    return {"ok": True, "log": (r.stdout.strip() or "").splitlines()[-6:], "push": push_res}
 
 
 @router.post("/publish")
