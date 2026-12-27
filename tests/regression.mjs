@@ -149,22 +149,37 @@ setGroup('基础');
   // 计算器报头已移除，子 Tab 仍存在
   const calcMast = await page.locator('#v-calc .mast').count();
   const calcSeg = await page.locator('#calcSeg').isVisible().catch(() => false);
-  const navFx = await page.evaluate(() => {
-    const on = document.querySelector('.tab button.on');
-    const off = document.querySelector('.tab button:not(.on)');
-    const cs = getComputedStyle(on, '::after');
-    const anim = getComputedStyle(document.querySelector('.view.on')).animationName;
+  const navFx = await (async () => {
+    const before = await page.evaluate(() => getComputedStyle(document.getElementById('tabInd')).transform);
+    await page.click('.tab button[data-v="calc"]');
+    await page.waitForTimeout(320);
+    const after = await page.evaluate(() => {
+      const on = document.querySelector('.tab button.on');
+      const off = document.querySelector('.tab button:not(.on)');
+      return {
+        transform: getComputedStyle(document.getElementById('tabInd')).transform,
+        onColor: getComputedStyle(on).color,
+        offColor: getComputedStyle(off).color,
+        stroke: parseFloat(getComputedStyle(on.querySelector('svg')).strokeWidth),
+        anim: getComputedStyle(document.querySelector('.view.on')).animationName,
+        view: document.querySelector('.view.on').id
+      };
+    });
+    await page.click('.tab button[data-v="home"]');
+    await page.waitForTimeout(320);
     return {
-      badge: cs.content !== 'none' && parseFloat(cs.width) > 0,
-      svgChanged: getComputedStyle(on.querySelector('svg')).transform !== getComputedStyle(off.querySelector('svg')).transform,
-      anim
+      moved: before !== after.transform,
+      colorDiff: after.onColor !== after.offColor,
+      strokeOk: after.stroke >= 2,
+      animOk: after.anim === 'viewIn',
+      switched: after.view === 'v-calc'
     };
-  });
+  })();
   const pass = tipCnt === 0 && /来复利/.test(title) && /导出图片/.test(shareTxt) &&
-    brandIco.ok && brandIco.inline && brandIco.gold && navFx.badge && navFx.svgChanged && navFx.anim === 'viewIn' &&
+    brandIco.ok && brandIco.inline && brandIco.gold && navFx.moved && navFx.colorDiff && navFx.strokeOk && navFx.animOk && navFx.switched &&
     order && segCnt === 1 && oldTabs === 0 && titleSize < 30 && calcMast === 0;
   ok('T03', '首页顶栏来复利图标+底部切换感知+统一指数Tab+旧独立Tab移除', pass,
-    `提示条=${tipCnt} 顺序=${order} 标题="${title}"(${titleSize}px) 图标=${brandIco.ok && brandIco.inline} 底部态=${navFx.badge && navFx.svgChanged && navFx.anim === 'viewIn'} 分享="${shareTxt}" 分段控件=${segCnt} 旧独立Tab=${oldTabs} 计算器报头=${calcMast} 子Tab=${calcSeg}`);
+    `提示条=${tipCnt} 顺序=${order} 标题="${title}"(${titleSize}px) 图标=${brandIco.ok && brandIco.inline} 底部态=${navFx.moved && navFx.colorDiff && navFx.animOk && navFx.switched} 分享="${shareTxt}" 分段控件=${segCnt} 旧独立Tab=${oldTabs} 计算器报头=${calcMast} 子Tab=${calcSeg}`);
 }
 
 /* ============ T04 日期 ============ */
