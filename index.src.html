@@ -403,6 +403,8 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
 .st-tbl th:first-child,.st-tbl td:first-child{text-align:left}
 .st-tbl th{color:var(--g-8);font-weight:500}
 .st-tbl td{color:var(--g-11)}
+.st-perf-tbl th:first-child,.st-perf-tbl td:first-child{position:sticky;left:0;background:var(--g-1);z-index:1}
+.st-tbl-hint{margin:var(--sp-1) var(--pad) 0;font-size:var(--fs-11);color:var(--g-8);text-align:right}
 .st-empty{margin:var(--sp-4) var(--pad);font-size:var(--fs-12);color:var(--g-8);line-height:1.6}
 /* ---------- 用户体系与白名单权限（墨金风格延续） ---------- */
 .st-lock-ico{display:inline-flex;vertical-align:-2px;margin-left:2px;color:var(--brand-dim)}
@@ -2413,7 +2415,7 @@ function renderStratList(){
 function renderStratPerf(){
   var el = document.getElementById("stPane-perf");
   if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
-  var html = '<div class="st-tbl-wrap"><table class="st-tbl"><thead><tr>' +
+  var html = '<div class="st-tbl-wrap"><table class="st-tbl st-perf-tbl"><thead><tr>' +
     '<th>策略</th><th>年化</th><th>回撤</th><th>夏普</th><th>今年</th><th>近6月</th><th>近1年</th><th>近3年</th></tr></thead><tbody>';
   for(var i=0;i<STRAT_DATA.strategies.length;i++){
     var s = STRAT_DATA.strategies[i], m = s.metrics || {};
@@ -2426,7 +2428,7 @@ function renderStratPerf(){
       '<td class="' + stratCls(m.r1y) + '">' + stratFmt(m.r1y, "%") + '</td>' +
       '<td class="' + stratCls(m.r3y) + '">' + stratFmt(m.r3y, "%") + '</td></tr>';
   }
-  html += '</tbody></table></div><div class="st-foot">不同来源回测口径不同，仅作并列展示，不作横向排名。</div>';
+  html += '</tbody></table></div><div class="st-tbl-hint">← 左右滑动查看近6月 / 近1年 / 近3年 →</div><div class="st-foot">不同来源回测口径不同，仅作并列展示，不作横向排名。</div>';
   el.innerHTML = html;
 }
 function isVipUser(){ return !!(meState.user && meState.user.isWhitelisted); }
