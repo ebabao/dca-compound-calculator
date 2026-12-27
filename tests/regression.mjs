@@ -936,7 +936,7 @@ const STRAT_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/strategies.js
   const rangeBtnCnt = await page.locator('#stRanges button').count();
   const passDetail = sheetOn && svgCnt === 1 && gridCnt === 6 && rangeBtnCnt === 5 &&
     /当前持仓/.test(detailTxt) && /策略说明/.test(detailTxt) && /近期表现/.test(detailTxt) &&
-    /历史业绩/.test(detailTxt) && /不构成投资建议/.test(detailTxt);
+    /历史业绩/.test(detailTxt) && /不构成任何投资建议/.test(detailTxt);
   ok('T-S2', '详情抽屉：六宫格 + 收益/回撤双曲线SVG + 近期/历史业绩 + 策略说明 + 持仓 + 免责', passDetail,
     `抽屉=${sheetOn} 曲线SVG=${svgCnt} 六宫格=${gridCnt} 区间按钮=${rangeBtnCnt}`);
   await page.click('#stSClose');
@@ -958,17 +958,21 @@ const STRAT_FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/strategies.js
     `近3年=${ret3y} 近6月=${retM6} 选股Tab=${poolVis}`);
   await page.click('#stSClose');
 
-  // 子 Tab 切换
-  const tabs = ['perf', 'holding', 'rebalance'];
+  // 子 Tab 切换（已去掉「最新调仓」）
+  const tabs = ['perf', 'holding'];
   let passTabs = true;
   for (const t of tabs) {
     await page.click(`#stTabs button[data-stab="${t}"]`);
     const on = await page.locator(`#stPane-${t}`).isVisible();
     if (!on) passTabs = false;
   }
+  const noRebalanceTab = await page.locator('#stTabs button[data-stab="rebalance"]').count();
   const perfRows = await page.locator('#stPane-perf .st-tbl tbody tr').count();
-  ok('T-S3', '子 Tab 切换：业绩/持仓/调仓 + 业绩表行数', passTabs && perfRows === expectCnt,
-    `业绩表行=${perfRows} 预期=${expectCnt}`);
+  const perfHeads = await page.locator('#stPane-perf .st-tbl thead th').allInnerTexts();
+  const perfColsOk = ['近6月', '近1年', '近3年'].every(h => perfHeads.includes(h));
+  ok('T-S3', '子 Tab 切换：业绩/持仓（无最新调仓）+ 业绩表含近6月/近3年',
+    passTabs && noRebalanceTab === 0 && perfRows === expectCnt && perfColsOk,
+    `业绩表行=${perfRows} 预期=${expectCnt} 列=${perfHeads.join(',')}`);
 
   // 移动端无横向滚动 + 热区
   const m = await page.evaluate(() => ({

@@ -728,12 +728,10 @@ input,select{font:inherit;color:inherit;background:none;border:none;outline:none
       <button type="button" class="on" data-stab="list" role="tab" aria-selected="true">策略</button>
       <button type="button" data-stab="perf" role="tab" aria-selected="false">业绩</button>
       <button type="button" data-stab="holding" role="tab" aria-selected="false">当前持仓<span class="st-lock-ico" data-lockico="1" style="display:none"></span></button>
-      <button type="button" data-stab="rebalance" role="tab" aria-selected="false">最新调仓<span class="st-lock-ico" data-lockico="1" style="display:none"></span></button>
     </div>
     <div class="st-pane on" id="stPane-list"></div>
     <div class="st-pane" id="stPane-perf"></div>
     <div class="st-pane" id="stPane-holding"></div>
-    <div class="st-pane" id="stPane-rebalance"></div>
     <div class="st-foot">页面内容仅为策略研究结果记录与展示，所载数据均为模型计算结果，仅供交流使用。不构成任何投资建议！</div>
   </section>
 
@@ -2416,7 +2414,7 @@ function renderStratPerf(){
   var el = document.getElementById("stPane-perf");
   if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
   var html = '<div class="st-tbl-wrap"><table class="st-tbl"><thead><tr>' +
-    '<th>策略</th><th>年化</th><th>回撤</th><th>夏普</th><th>今年</th><th>近1年</th></tr></thead><tbody>';
+    '<th>策略</th><th>年化</th><th>回撤</th><th>夏普</th><th>今年</th><th>近6月</th><th>近1年</th><th>近3年</th></tr></thead><tbody>';
   for(var i=0;i<STRAT_DATA.strategies.length;i++){
     var s = STRAT_DATA.strategies[i], m = s.metrics || {};
     html += '<tr><td>' + esc(s.no + " " + s.name) + '</td>' +
@@ -2424,7 +2422,9 @@ function renderStratPerf(){
       '<td class="' + stratCls(m.maxDD) + '">' + stratFmt(m.maxDD, "%") + '</td>' +
       '<td>' + (m.sharpe != null ? Number(m.sharpe).toFixed(2) : "—") + '</td>' +
       '<td class="' + stratCls(m.ytd) + '">' + stratFmt(m.ytd, "%") + '</td>' +
-      '<td class="' + stratCls(m.r1y) + '">' + stratFmt(m.r1y, "%") + '</td></tr>';
+      '<td class="' + stratCls(m.r6m) + '">' + stratFmt(m.r6m, "%") + '</td>' +
+      '<td class="' + stratCls(m.r1y) + '">' + stratFmt(m.r1y, "%") + '</td>' +
+      '<td class="' + stratCls(m.r3y) + '">' + stratFmt(m.r3y, "%") + '</td></tr>';
   }
   html += '</tbody></table></div><div class="st-foot">不同来源回测口径不同，仅作并列展示，不作横向排名。</div>';
   el.innerHTML = html;
@@ -2502,30 +2502,6 @@ function renderStratHolding(){
   }
   el.innerHTML = html || '<div class="st-empty">暂无持仓数据。</div>';
 }
-function renderStratRebalance(){
-  var el = document.getElementById("stPane-rebalance");
-  if(!isVipUser()){
-    el.innerHTML = stratLockTpl("rebalance");
-    return;
-  }
-  if(!MEMBER_DATA && !MEMBER_LOADING){
-    el.innerHTML = '<div class="st-todo">正在安全加载会员调仓数据…</div>';
-    fetchMemberData();
-    return;
-  }
-  if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
-  var html = "";
-  for(var i=0;i<STRAT_DATA.strategies.length;i++){
-    var s = STRAT_DATA.strategies[i];
-    if(!s.rebalance || !s.rebalance.length) continue;
-    html += '<div class="st-grp"><span><b>▎</b>' + esc(s.no + " " + s.name) + '</span></div>';
-    for(var j=0;j<s.rebalance.length;j++){
-      var r = s.rebalance[j];
-      html += '<div class="st-d-row"><span>' + esc(r.date || "—") + '</span><span>' + esc(r.summary || "—") + '</span></div>';
-    }
-  }
-  el.innerHTML = html || '<div class="st-empty">暂无调仓记录。</div>';
-}
 function renderStrategy(){
   var bar = document.getElementById("stHbar");
   var cnt = document.getElementById("stCount");
@@ -2543,7 +2519,7 @@ function renderStrategy(){
     locks[k].style.display = isVipUser() ? "none" : "inline-flex";
   }
   if(STRAT_DATA && STRAT_DATA.strategies.length) cnt.textContent = cnt.textContent + (isVipUser() ? " · 会员已解锁" : " · 持仓/调仓会员专享");
-  renderStratList(); renderStratPerf(); renderStratHolding(); renderStratRebalance();
+  renderStratList(); renderStratPerf(); renderStratHolding();
 }
 var stDetailData = null, stRange = "y3";
 function openStratDetail(sid){
@@ -2959,7 +2935,6 @@ document.getElementById("meBody").addEventListener("click", function(e){
   }
 });
 document.getElementById("stPane-holding").addEventListener("click", onLockAction);
-document.getElementById("stPane-rebalance").addEventListener("click", onLockAction);
 document.getElementById("stSBody").addEventListener("click", onLockAction);
 function onLockAction(e){
   var b = e.target.closest("[data-vip-act]"); if(!b) return;
