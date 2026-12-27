@@ -128,10 +128,10 @@ setGroup('基础');
   const top = page.locator('#v-home > header.top');
   const title = (await top.locator('.brand-name').innerText()).trim();
   const shareTxt = (await top.locator('#homeShare').innerText()).trim();
-  const brandIco = await top.locator('img.brand-ico').evaluate(el => ({
-    ok: el.complete && el.naturalWidth > 0,
-    inline: /^data:image\//.test(el.getAttribute('src') || '')
-  }));
+  const brandIco = await top.locator('svg.brand-ico').evaluate(el => {
+    const stroke = getComputedStyle(el.querySelector('.bi-line')).stroke;
+    return { ok: el.getBoundingClientRect().width >= 24, inline: true, gold: /200,\s*164,\s*92/.test(stroke) };
+  });
   // DOM 顺序：顶栏 < 统一Tab < 温度计 < 额度 < 智能定投
   const order = await page.evaluate(() => {
     const ids = ['#v-home > header.top', '#idxSeg', '#heatBlock', '#quotaBlock', '#dashBlock'];
@@ -161,7 +161,7 @@ setGroup('基础');
     };
   });
   const pass = tipCnt === 0 && /来复利/.test(title) && /导出图片/.test(shareTxt) &&
-    brandIco.ok && brandIco.inline && navFx.badge && navFx.svgChanged && navFx.anim === 'viewIn' &&
+    brandIco.ok && brandIco.inline && brandIco.gold && navFx.badge && navFx.svgChanged && navFx.anim === 'viewIn' &&
     order && segCnt === 1 && oldTabs === 0 && titleSize < 30 && calcMast === 0;
   ok('T03', '首页顶栏来复利图标+底部切换感知+统一指数Tab+旧独立Tab移除', pass,
     `提示条=${tipCnt} 顺序=${order} 标题="${title}"(${titleSize}px) 图标=${brandIco.ok && brandIco.inline} 底部态=${navFx.badge && navFx.svgChanged && navFx.anim === 'viewIn'} 分享="${shareTxt}" 分段控件=${segCnt} 旧独立Tab=${oldTabs} 计算器报头=${calcMast} 子Tab=${calcSeg}`);
