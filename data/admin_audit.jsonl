@@ -63,3 +63,5 @@
 {"ts": "2026-12-26T22:00:02.550022+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v24"}}
 {"ts": "2026-12-26T22:00:56.835963+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "25", "detail": {"strategy_count": 3}}
 {"ts": "2026-12-26T22:00:56.871036+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": true, "strategy_count": 3}}
+{"ts": "2026-12-27T11:28:16.726106+00:00", "actor": "admin", "action": "sync", "entity": "fetch_strategies.py", "entity_id": "", "detail": {"rc": 0}}
+{"ts": "2026-12-27T12:56:23.145581+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
