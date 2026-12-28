@@ -660,6 +660,7 @@ function renderSources(){
         '<div class="grid" style="margin-top:8px">' +
         '<div class="f"><label>净值序列字段 series_path（多序列 nav.json 用，如 blend / main；留空自动识别）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="series_path" value="'+esc(s.series_path||'')+'"></div>' +
         '<div class="f"><label>日期序列字段 dates_path（默认 dates）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="dates_path" value="'+esc(s.dates_path||'')+'"></div>' +
+        '<div class="f"><label>派生口径 metric_basis（留空自然日；trade250=按250交易日，与源站看板对齐）</label><input style="width:100%" data-src-i="'+i+'" data-src-k="metric_basis" value="'+esc(s.metric_basis||'')+'"></div>' +
         '<div class="f full"><label>endpoint_map（JSON，如 {"nav":"nav.json","meta":"meta.json"}，留空按顺序）</label><textarea data-src-i="'+i+'" data-src-k="endpoint_map" data-json="1">'+esc(s.endpoint_map ? JSON.stringify(s.endpoint_map) : '')+'</textarea></div>' +
         '<div class="f full"><label>metric_map（JSON，如 {"annual":"metrics.cagr","vol":"metrics.vol_ann"}，留空用适配器默认）</label><textarea data-src-i="'+i+'" data-src-k="metric_map" data-json="1">'+esc(s.metric_map ? JSON.stringify(s.metric_map) : '')+'</textarea></div>' +
         '</div></details>' +

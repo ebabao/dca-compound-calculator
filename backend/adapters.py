@@ -81,14 +81,22 @@ def clean_series(dates, values):
     return [r[1] for r in rows], [r[2] for r in rows]
 
 
-def derive_from_series(dates, values):
-    """从真实日频净值序列派生指标。返回 {total, r6m, r1y, r3y, ytd, vol, startDate, endDate, days}。"""
+def derive_from_series(dates, values, basis=None):
+    """从真实日频净值序列派生指标。返回 {total, r6m, r1y, r3y, ytd, vol, startDate, endDate, days}。
+
+    basis:
+      - None / "calendar": 年化按实际自然日 365.25，波动率与夏普按 sqrt(252)（默认，通用口径）
+      - "trade250": 与 gv_nav 源站看板口径一致——年化按 250 交易日 (last/first)^(250/n)-1，
+        波动率与夏普按 sqrt(250)，卡玛=年化/|最大回撤|。均为真实净值派生，不编造。
+    """
     ds, ns = clean_series(dates, values)
     if len(ns) < 2:
         return {}
     first, last = ns[0], ns[-1]
     end_dt = _parse_date(ds[-1])
     start_dt = _parse_date(ds[0])
+    trade_basis = basis == "trade250"
+    ann_factor = 250.0 if trade_basis else 252.0
 
     def ret_since(cutoff):
         base = None
@@ -102,10 +110,13 @@ def derive_from_series(dates, values):
         return round((last / base - 1.0) * 100.0, 4)
 
     ytd_cut = datetime(end_dt.year - 1, 12, 31).date()
-    # 年化收益（几何年化，按实际自然日跨度；跨度 < 30 天不推算）
+    # 年化收益（几何年化；trade250 按交易日数，其余按实际自然日；样本 < 30 不推算）
     days = (end_dt - start_dt).days if start_dt and end_dt else None
     annual = None
-    if days and days >= 30 and first > 0 and last > 0:
+    if trade_basis:
+        if len(ns) >= 30 and first > 0 and last > 0:
+            annual = round(((last / first) ** (250.0 / len(ns)) - 1.0) * 100.0, 4)
+    elif days and days >= 30 and first > 0 and last > 0:
         annual = round(((last / first) ** (365.25 / days) - 1.0) * 100.0, 4)
 
     # 最大回撤（相对历史峰值的最大跌幅，负值 %）
@@ -119,7 +130,7 @@ def derive_from_series(dates, values):
             mdd = dd
     max_dd = round(mdd, 4)
 
-    # 年化波动率 / 夏普（日收益样本标准差 * sqrt(252)，样本 < 30 返回 None）
+    # 年化波动率 / 夏普（日收益样本标准差 * sqrt(年化因子)，样本 < 30 返回 None）
     vol = None
     sharpe = None
     if len(ns) >= 30:
@@ -128,9 +139,9 @@ def derive_from_series(dates, values):
             mean = sum(rets) / len(rets)
             var = sum((r - mean) ** 2 for r in rets) / (len(rets) - 1)
             sd = math.sqrt(var)
-            vol = round(sd * math.sqrt(252.0) * 100.0, 4)
+            vol = round(sd * math.sqrt(ann_factor) * 100.0, 4)
             if sd > 0:
-                sharpe = round((mean / sd) * math.sqrt(252.0), 4)
+                sharpe = round((mean / sd) * math.sqrt(ann_factor), 4)
 
     # 卡玛比率（年化收益 / |最大回撤|，无回撤不推算）
     calmar = round(annual / abs(max_dd), 4) if (annual is not None and max_dd < 0) else None
@@ -226,8 +237,8 @@ def recent_rebalances(rebalance, as_of, months=REBALANCE_MONTHS, limit=24):
     return rows[:limit]
 
 
-def _finish(metrics, holding, rebalance, dates, values, cached, cdate, label, as_of=None):
-    drv = derive_from_series(dates, values)
+def _finish(metrics, holding, rebalance, dates, values, cached, cdate, label, as_of=None, basis=None):
+    drv = derive_from_series(dates, values, basis)
     merged = dict(drv)
     merged.pop("startDate", None)
     merged.pop("endDate", None)
@@ -354,7 +365,8 @@ def parse_generic_nav(docs, src, cached, cdate, label):
     meta = docs.get("meta") or {}
     curve = build_curve(dates, values)
     as_of = meta.get("as_of") or nav_doc.get("as_of") or (curve[-1]["date"] if curve else None)
-    res = _finish(m, holding, [], dates, values, cached, cdate, label, as_of)
+    res = _finish(m, holding, [], dates, values, cached, cdate, label, as_of,
+                  basis=src.get("metric_basis"))
     return res
 
 

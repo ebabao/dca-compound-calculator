@@ -89,6 +89,11 @@ class TestAdaptersAndRegistry(unittest.TestCase):
         d2 = adp.derive_from_series(dates[:120], inc)
         self.assertEqual(d2["maxDD"], 0.0)
         self.assertIsNone(d2["calmar"])
+        # trade250 口径：与 gv_nav 源站看板一致（年化按 (last/first)^(250/n)-1，夏普按 sqrt(250)）
+        d3 = adp.derive_from_series(dates, navs, "trade250")
+        self.assertAlmostEqual(d3["annual"], round(((navs[-1] / navs[0]) ** (250.0 / len(navs)) - 1) * 100, 4), places=3)
+        self.assertAlmostEqual(d3["calmar"], round(d3["annual"] / abs(d3["maxDD"]), 4), places=3)
+        self.assertNotEqual(d3["annual"], d["annual"])
 
     def test_generic_nav_multiseries_and_series_path(self):
         dates, main_navs = make_series(days=500, step_pct=0.02)
