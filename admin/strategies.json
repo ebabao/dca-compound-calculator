@@ -131,6 +131,77 @@
         "参考测算资金": "10万",
         "回撤承受范围": "5%"
       }
+    },
+    {
+      "id": "BARBELL-01",
+      "source_strategy_key": "BARBELL-01",
+      "group": "rotation",
+      "source_id": "barbell",
+      "no": "05",
+      "name": "哑铃策略",
+      "fullName": "哑铃策略 · 推荐均衡档",
+      "intro": "债底仓30% × 风险腿目标波动10% × 创业板MA200门控，月频再平衡。",
+      "keywords": [
+        "哑铃策略",
+        "红利低波",
+        "沪金",
+        "创业板MA200"
+      ],
+      "indices": [
+        "红利低波全收益(H20269)",
+        "创业板指(399006)",
+        "沪金主连(AU0)",
+        "中证全债(H11001)",
+        "中证短融(H11014)"
+      ],
+      "status": "active",
+      "visible": 1,
+      "sort_order": 5,
+      "url": "https://ebabao.github.io/barbell-nav/",
+      "spec": {
+        "所用策略": "哑铃策略 · 推荐均衡档",
+        "选股逻辑": "债底仓30% + 风险腿目标波动10%，60日逆波动配权，创业板MA200趋势门控，月频调仓，单边成本0.05%",
+        "适合环境": "左端红利防御、右端成长进攻，追求股债与商品均衡配置的震荡/风格切换市",
+        "参考观察周期": "3年",
+        "参考测算资金": "10万",
+        "回撤承受范围": "10%"
+      }
+    },
+    {
+      "id": "ALLWEATHER-V4-01",
+      "source_strategy_key": "ALLWEATHER-V4-01",
+      "group": "rotation",
+      "source_id": "allweather",
+      "no": "06",
+      "name": "均衡配置v4-MAIN",
+      "fullName": "均衡配置 · v4-MAIN 低回撤突破版",
+      "intro": "国泰海通均衡配置 CI011001.WI 六资产低回撤突破版，严格 T-1 决策 T+1 执行。",
+      "keywords": [
+        "全天候",
+        "均衡配置",
+        "低回撤",
+        "CI011001.WI"
+      ],
+      "indices": [
+        "中债7-10年国开债",
+        "沪深300全收益",
+        "标普500ETF",
+        "黄金",
+        "沪铜",
+        "原油"
+      ],
+      "status": "active",
+      "visible": 1,
+      "sort_order": 6,
+      "url": "https://ebabao.github.io/all-weather-nav/v4-main/",
+      "spec": {
+        "所用策略": "国泰海通均衡配置 CI011001.WI · v4-MAIN 低回撤突破版",
+        "选股逻辑": "混合风险预算底仓 L=1.4 + 三道单资产门控（均线/跌幅/相对波动）+ 组合回撤2.5%降险 + 恢复走20日时钟；六资产收益/信号严格 T-1 收盘决策 T+1 执行",
+        "适合环境": "追求低回撤（目标≤3%）与多资产分散的稳健配置环境",
+        "参考观察周期": "3年",
+        "参考测算资金": "10万",
+        "回撤承受范围": "3%"
+      }
     }
   ],
   "groups": [
@@ -201,6 +272,60 @@
         "signal.json"
       ],
       "source": "RP研究",
+      "enabled": true,
+      "interval_min": 1440,
+      "timeout_sec": 20,
+      "cache_file": "data/strategies_cache.json",
+      "metric_map": {
+        "annual": "metrics.cagr",
+        "maxDD": {
+          "path": "metrics.max_drawdown",
+          "scale": -1
+        },
+        "sharpe": "metrics.sharp",
+        "calmar": "metrics.calmar",
+        "total": "metrics.total_return",
+        "vol": "metrics.vol_ann"
+      }
+    },
+    {
+      "id": "barbell",
+      "name": "哑铃策略",
+      "adapter": "nav_metrics",
+      "base_url": "https://ebabao.github.io/barbell-nav/data/",
+      "endpoints": [
+        "nav.json",
+        "signal.json",
+        "meta.json"
+      ],
+      "source": "Barbell研究",
+      "enabled": true,
+      "interval_min": 1440,
+      "timeout_sec": 20,
+      "cache_file": "data/strategies_cache.json",
+      "metric_map": {
+        "annual": "metrics.cagr",
+        "maxDD": {
+          "path": "metrics.max_drawdown",
+          "scale": -1
+        },
+        "sharpe": "metrics.sharp",
+        "calmar": "metrics.calmar",
+        "total": "metrics.total_return",
+        "vol": "metrics.vol_ann"
+      }
+    },
+    {
+      "id": "allweather",
+      "name": "均衡配置v4-MAIN",
+      "adapter": "nav_metrics",
+      "base_url": "https://ebabao.github.io/all-weather-nav/v4-main/data/",
+      "endpoints": [
+        "nav.json",
+        "signal.json",
+        "meta.json"
+      ],
+      "source": "CI011001 v4-MAIN",
       "enabled": true,
       "interval_min": 1440,
       "timeout_sec": 20,

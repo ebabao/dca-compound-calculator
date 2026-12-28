@@ -277,15 +277,19 @@ def parse_nav_metrics(docs, src, cached, cdate, label):
     mapping = src.get("metric_map") or default_map
     m = _map_metrics(mapping, nav)
     m["r3y"] = None  # 交由派生补齐
-    cur = signal.get("current") or []
+    cur = signal.get("current") or signal.get("holdings") or []
     holding = [{"name": x.get("name"),
                 "weight": ("%.2f%%" % x["weight"]) if x.get("weight") is not None else None,
                 "cumPnl": None} for x in cur]
     # 调仓流水优先用 signal.rebalances（真实历史），回退 decision_date + changed
     if signal.get("rebalances"):
-        rb = [{"date": r.get("date"),
-               "summary": " · ".join(x for x in (r.get("kind"), r.get("names"), r.get("reason")) if x)}
-              for r in signal["rebalances"]]
+        rb = []
+        for r in signal["rebalances"]:
+            parts = [r.get("kind"), r.get("names"), r.get("reason")]
+            if not any(parts) and r.get("holdings"):
+                parts.append("、".join(str(x) for x in r["holdings"]))
+            rb.append({"date": r.get("date"),
+                       "summary": " · ".join(str(x) for x in parts if x)})
     else:
         rb = [{"date": signal.get("decision_date"), "summary": str(c)}
               for c in (signal.get("changed") or [])]
