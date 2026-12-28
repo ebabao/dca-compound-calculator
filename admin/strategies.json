@@ -99,6 +99,38 @@
         "参考测算资金": "10万",
         "回撤承受范围": "25%"
       }
+    },
+    {
+      "id": "RP-DIVLV-01",
+      "source_strategy_key": "RP-DIVLV-01",
+      "group": "rotation",
+      "source_id": "rp_divlv",
+      "no": "04",
+      "name": "股债风险平价",
+      "fullName": "股债风险平价 · 红利低波 / 中证全债",
+      "intro": "逆波动60日风险平价，月频再平衡。",
+      "keywords": [
+        "股债风险平价",
+        "红利低波",
+        "中证全债",
+        "低波动"
+      ],
+      "indices": [
+        "红利低波全收益(H20269)",
+        "中证全债(H11001)"
+      ],
+      "status": "active",
+      "visible": 1,
+      "sort_order": 4,
+      "url": "https://ebabao.github.io/rp-divlv-nav/",
+      "spec": {
+        "所用策略": "股债风险平价",
+        "选股逻辑": "红利低波全收益(H20269)与中证全债(H11001)按过去60交易日逆波动率配权，月频再平衡，单边成本0.05%，无杠杆",
+        "适合环境": "追求低波动与稳健回撤控制，股债相关性不稳定的震荡市",
+        "参考观察周期": "3年",
+        "参考测算资金": "10万",
+        "回撤承受范围": "5%"
+      }
     }
   ],
   "groups": [
@@ -158,6 +190,32 @@
       "source": "开源研究院",
       "series_path": "blend",
       "metric_basis": "trade250"
+    },
+    {
+      "id": "rp_divlv",
+      "name": "股债风险平价",
+      "adapter": "nav_metrics",
+      "base_url": "https://ebabao.github.io/rp-divlv-nav/data/",
+      "endpoints": [
+        "nav.json",
+        "signal.json"
+      ],
+      "source": "RP研究",
+      "enabled": true,
+      "interval_min": 1440,
+      "timeout_sec": 20,
+      "cache_file": "data/strategies_cache.json",
+      "metric_map": {
+        "annual": "metrics.cagr",
+        "maxDD": {
+          "path": "metrics.max_drawdown",
+          "scale": -1
+        },
+        "sharpe": "metrics.sharp",
+        "calmar": "metrics.calmar",
+        "total": "metrics.total_return",
+        "vol": "metrics.vol_ann"
+      }
     }
   ],
   "ui": {
@@ -199,5 +257,5 @@
   "updated_at": "2026-12-26T22:00:56.835451+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 25
+  "version": 26
 }
