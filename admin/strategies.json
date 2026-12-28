@@ -156,7 +156,8 @@
       ],
       "enabled": true,
       "source": "开源研究院",
-      "series_path": "blend"
+      "series_path": "blend",
+      "metric_basis": "trade250"
     }
   ],
   "ui": {
