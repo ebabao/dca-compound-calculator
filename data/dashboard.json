@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2026-12-28T18:53:55.922296+00:00",
+  "ts": "2026-12-29T02:19:02.134348+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -9,13 +9,13 @@
       "index": {
         "name": "纳斯达克100",
         "ticker": "QQQM / NDX",
-        "close": 27865.0390625,
-        "changePct": -0.49
+        "close": 27924.634765625,
+        "changePct": -0.28
       },
       "meta": {
         "ust10y": 5.04,
-        "fgi": 52.34,
-        "breadth": 58.42
+        "fgi": 52.29,
+        "breadth": 56.44
       },
       "f1": {
         "key": "f1",
@@ -65,10 +65,10 @@
         "label": "DD 历史高点回撤",
         "tag": "趋势回顾",
         "weight": 20,
-        "value": -10.76,
-        "display": "-10.76%",
-        "score": 68.53,
-        "note": "收盘 27,865.04 vs 52周高点 31,224.47",
+        "value": -10.57,
+        "display": "-10.57%",
+        "score": 67.9,
+        "note": "收盘 27,924.63 vs 52周高点 31,224.47",
         "bands": [
           {
             "range": "0 ~ -5%",
@@ -108,9 +108,9 @@
         "label": "VXN 恐慌指数",
         "tag": "波动率",
         "weight": 15,
-        "value": 21.42,
-        "display": "21.42",
-        "score": 37.11,
+        "value": 21.02,
+        "display": "21.02",
+        "score": 35.67,
         "note": "",
         "bands": [
           {
@@ -157,9 +157,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 52.34,
-        "display": "52.34",
-        "score": 48.01,
+        "value": 52.29,
+        "display": "52.29",
+        "score": 48.07,
         "note": "",
         "bands": [
           {
@@ -200,9 +200,9 @@
         "label": "MB 市场宽度",
         "tag": "市场广度",
         "weight": 15,
-        "value": 58.42,
-        "display": "58.42%",
-        "score": 52.58,
+        "value": 56.44,
+        "display": "56.44%",
+        "score": 54.56,
         "note": "成分股站上200日均线比例：监控指数内部结构性强弱（指标 $$NDTH）",
         "bands": [
           {
@@ -238,7 +238,7 @@
         ],
         "active": 2
       },
-      "composite": 57.48,
+      "composite": 57.45,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
@@ -246,7 +246,7 @@
       },
       "streak": 6,
       "confidence": "已连续 6 个交易日维持「积极加仓区」",
-      "maNote": "建仓 27,865.04 vs 200D SMA 28,315.34 (-1.59%)",
+      "maNote": "建仓 27,924.63 vs 200D SMA 28,315.64 (-1.38%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
       "multiplier": 1.35,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
@@ -296,13 +296,13 @@
       "index": {
         "name": "标普500",
         "ticker": "VOO / SPX",
-        "close": 7414.7998046875,
-        "changePct": -0.22
+        "close": 7418.97021484375,
+        "changePct": -0.16
       },
       "meta": {
         "ust10y": 5.04,
-        "fgi": 52.34,
-        "breadth": 57.26
+        "fgi": 52.29,
+        "breadth": 57.85
       },
       "f1": {
         "key": "f1",
@@ -352,10 +352,10 @@
         "label": "DD 历史高点回撤",
         "tag": "趋势回顾",
         "weight": 20,
-        "value": -5.17,
-        "display": "-5.17%",
-        "score": 51.28,
-        "note": "收盘 7,414.80 vs 52周高点 7,818.93",
+        "value": -5.12,
+        "display": "-5.12%",
+        "score": 51.02,
+        "note": "收盘 7,418.97 vs 52周高点 7,818.93",
         "bands": [
           {
             "range": "0 ~ -3%",
@@ -395,9 +395,9 @@
         "label": "VIX 恐慌指数",
         "tag": "波动率",
         "weight": 15,
-        "value": 15.67,
-        "display": "15.67",
-        "score": 26.35,
+        "value": 15.43,
+        "display": "15.43",
+        "score": 25.33,
         "note": "",
         "bands": [
           {
@@ -444,9 +444,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 52.34,
-        "display": "52.34",
-        "score": 48.01,
+        "value": 52.29,
+        "display": "52.29",
+        "score": 48.07,
         "note": "",
         "bands": [
           {
@@ -487,9 +487,9 @@
         "label": "MB 市场宽度",
         "tag": "市场广度",
         "weight": 15,
-        "value": 57.26,
-        "display": "57.26%",
-        "score": 53.74,
+        "value": 57.85,
+        "display": "57.85%",
+        "score": 53.15,
         "note": "成分股站上200日均线比例：监控指数内部结构性强弱（指标 $$S5TH）",
         "bands": [
           {
@@ -525,7 +525,7 @@
         ],
         "active": 2
       },
-      "composite": 49.74,
+      "composite": 49.46,
       "band": {
         "name": "中性均衡区",
         "color": "#C8A45C",
@@ -533,7 +533,7 @@
       },
       "streak": 2,
       "confidence": "已连续 2 个交易日维持「中性均衡区」",
-      "maNote": "建仓 7,414.80 vs 200D SMA 7,395.04 (+0.27%)",
+      "maNote": "建仓 7,418.97 vs 200D SMA 7,395.06 (+0.32%)",
       "maClamp": "均线距离：站上200D SMA且综合分<35时，信号下限锁定0.8x",
       "multiplier": 1.19,
       "formula": "综合评分 = 估值利率锚(35%) + 趋势回顾DD(20%) + 情绪指数(15%) + 恐惧指数FGI(15%) + 市场广度MB(15%)",
