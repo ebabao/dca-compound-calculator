@@ -94,3 +94,5 @@
 {"ts": "2026-12-29T10:34:24.298274+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v30"}}
 {"ts": "2026-12-29T10:34:27.361318+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
 {"ts": "2026-12-29T10:34:38.844793+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
+{"ts": "2026-12-29T10:35:11.196367+00:00", "actor": "admin", "action": "heal", "entity": "self_heal_report.json", "entity_id": "", "detail": {"healthy": true, "healed": false, "issues": 0, "check_only": false}}
+{"ts": "2026-12-29T10:35:24.242270+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
