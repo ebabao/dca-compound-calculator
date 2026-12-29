@@ -106,7 +106,7 @@
       "group": "rotation",
       "source_id": "rp_divlv",
       "no": "04",
-      "name": "股债风险平价",
+      "name": "股债平衡策略",
       "fullName": "股债风险平价 · 红利低波 / 中证全债",
       "intro": "逆波动60日风险平价，月频再平衡。",
       "keywords": [
@@ -122,7 +122,7 @@
       "status": "active",
       "visible": 1,
       "sort_order": 4,
-      "url": "https://ebabao.github.io/rp-divlv-nav/",
+      "url": "",
       "spec": {
         "所用策略": "股债风险平价",
         "选股逻辑": "红利低波全收益(H20269)与中证全债(H11001)按过去60交易日逆波动率配权，月频再平衡，单边成本0.05%，无杠杆",
@@ -139,7 +139,7 @@
       "source_id": "barbell",
       "no": "05",
       "name": "哑铃策略",
-      "fullName": "哑铃策略 · 推荐均衡档",
+      "fullName": "哑铃策略",
       "intro": "债底仓30% × 风险腿目标波动10% × 创业板MA200门控，月频再平衡。",
       "keywords": [
         "哑铃策略",
@@ -157,7 +157,7 @@
       "status": "active",
       "visible": 1,
       "sort_order": 5,
-      "url": "https://ebabao.github.io/barbell-nav/",
+      "url": "",
       "spec": {
         "所用策略": "哑铃策略 · 推荐均衡档",
         "选股逻辑": "债底仓30% + 风险腿目标波动10%，60日逆波动配权，创业板MA200趋势门控，月频调仓，单边成本0.05%",
@@ -173,8 +173,8 @@
       "group": "rotation",
       "source_id": "allweather",
       "no": "06",
-      "name": "均衡配置v4-MAIN",
-      "fullName": "均衡配置 · v4-MAIN 低回撤突破版",
+      "name": "全天候策略",
+      "fullName": "均衡配置 · 全天候v4-MAIN ",
       "intro": "国泰海通均衡配置 CI011001.WI 六资产低回撤突破版，严格 T-1 决策 T+1 执行。",
       "keywords": [
         "全天候",
@@ -195,7 +195,7 @@
       "sort_order": 6,
       "url": "https://ebabao.github.io/all-weather-nav/v4-main/",
       "spec": {
-        "所用策略": "国泰海通均衡配置 CI011001.WI · v4-MAIN 低回撤突破版",
+        "所用策略": "均衡配置 CI011001.WI · v4-MAIN 低回撤版",
         "选股逻辑": "混合风险预算底仓 L=1.4 + 三道单资产门控（均线/跌幅/相对波动）+ 组合回撤2.5%降险 + 恢复走20日时钟；六资产收益/信号严格 T-1 收盘决策 T+1 执行",
         "适合环境": "追求低回撤（目标≤3%）与多资产分散的稳健配置环境",
         "参考观察周期": "3年",
@@ -227,7 +227,10 @@
       "interval_min": 1440,
       "timeout_sec": 20,
       "cache_file": "data/strategies_cache.json",
-      "adapter": "nav_metrics"
+      "adapter": "nav_metrics",
+      "series_path": "",
+      "dates_path": "",
+      "metric_basis": ""
     },
     {
       "id": "srnav",
@@ -244,12 +247,15 @@
       "interval_min": 1440,
       "timeout_sec": 20,
       "cache_file": "data/strategies_cache.json",
-      "adapter": "nav_segments"
+      "adapter": "nav_segments",
+      "series_path": "",
+      "dates_path": "",
+      "metric_basis": ""
     },
     {
       "id": "gv_nav",
       "name": "行业轮动B",
-      "adapter": "gv_rotation",
+      "adapter": "nav_metrics",
       "base_url": "https://ebabao.github.io/gv_nav/data/",
       "endpoints": [
         "nav.json",
@@ -260,7 +266,8 @@
       "enabled": true,
       "source": "开源研究院",
       "series_path": "blend",
-      "metric_basis": "trade250"
+      "metric_basis": "trade250",
+      "dates_path": ""
     },
     {
       "id": "rp_divlv",
@@ -286,7 +293,10 @@
         "calmar": "metrics.calmar",
         "total": "metrics.total_return",
         "vol": "metrics.vol_ann"
-      }
+      },
+      "series_path": "",
+      "dates_path": "",
+      "metric_basis": ""
     },
     {
       "id": "barbell",
@@ -313,7 +323,10 @@
         "calmar": "metrics.calmar",
         "total": "metrics.total_return",
         "vol": "metrics.vol_ann"
-      }
+      },
+      "series_path": "",
+      "dates_path": "",
+      "metric_basis": ""
     },
     {
       "id": "allweather",
@@ -340,7 +353,10 @@
         "calmar": "metrics.calmar",
         "total": "metrics.total_return",
         "vol": "metrics.vol_ann"
-      }
+      },
+      "series_path": "",
+      "dates_path": "",
+      "metric_basis": ""
     }
   ],
   "ui": {
@@ -379,8 +395,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-26T22:00:56.835451+00:00",
+  "updated_at": "2026-12-29T10:32:43.078013+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 26
+  "version": 27
 }

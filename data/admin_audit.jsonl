@@ -79,3 +79,6 @@
 {"ts": "2026-12-28T05:52:52.953222+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "sync-auto-push"}}
 {"ts": "2026-12-28T16:16:45.097675+00:00", "actor": "admin", "action": "sync", "entity": "fetch_strategies.py", "entity_id": "", "detail": {"rc": 0}}
 {"ts": "2026-12-28T16:16:45.097865+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "sync-auto-push"}}
+{"ts": "2026-12-29T10:32:43.078446+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "27", "detail": {"strategy_count": 6}}
+{"ts": "2026-12-29T10:32:43.169418+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": true, "strategy_count": 6}}
+{"ts": "2026-12-29T10:32:43.170026+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v27"}}
