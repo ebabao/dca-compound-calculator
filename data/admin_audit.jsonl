@@ -86,3 +86,11 @@
 {"ts": "2026-12-29T10:34:03.474156+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "28", "detail": {"strategy_count": 6}}
 {"ts": "2026-12-29T10:34:03.532609+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": true, "strategy_count": 6}}
 {"ts": "2026-12-29T10:34:03.533245+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v28"}}
+{"ts": "2026-12-29T10:34:16.018534+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "29", "detail": {"strategy_count": 6}}
+{"ts": "2026-12-29T10:34:16.032347+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 6}}
+{"ts": "2026-12-29T10:34:16.032887+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v29"}}
+{"ts": "2026-12-29T10:34:24.284555+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "30", "detail": {"strategy_count": 6}}
+{"ts": "2026-12-29T10:34:24.297786+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 6}}
+{"ts": "2026-12-29T10:34:24.298274+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v30"}}
+{"ts": "2026-12-29T10:34:27.361318+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
+{"ts": "2026-12-29T10:34:38.844793+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
