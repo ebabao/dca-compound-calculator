@@ -103,3 +103,7 @@
 {"ts": "2026-12-30T00:18:51.552326+00:00", "actor": "admin", "action": "sync", "entity": "fetch_strategies.py", "entity_id": "", "detail": {"rc": 0}}
 {"ts": "2026-12-30T00:18:51.552478+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "sync-auto-push"}}
 {"ts": "2026-12-30T00:19:03.735654+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "manual-push"}}
+{"ts": "2026-12-30T17:17:08.878791+00:00", "actor": "admin", "action": "heal", "entity": "self_heal_report.json", "entity_id": "", "detail": {"healthy": true, "healed": false, "issues": 0, "check_only": false}}
+{"ts": "2026-12-30T17:17:54.244124+00:00", "actor": "admin", "action": "update_truth", "entity": "strategies.json", "entity_id": "31", "detail": {"strategy_count": 6}}
+{"ts": "2026-12-30T17:17:54.256682+00:00", "actor": "admin", "action": "publish", "entity": "strategies.json", "entity_id": "", "detail": {"changed": false, "strategy_count": 6}}
+{"ts": "2026-12-30T17:17:54.257396+00:00", "actor": "admin", "action": "push", "entity": "origin/main", "entity_id": "", "detail": {"note": "truth v31"}}
