@@ -255,7 +255,7 @@
     {
       "id": "gv_nav",
       "name": "行业轮动B",
-      "adapter": "nav_metrics",
+      "adapter": "gv_rotation",
       "base_url": "https://ebabao.github.io/gv_nav/data/",
       "endpoints": [
         "nav.json",
@@ -266,8 +266,7 @@
       "enabled": true,
       "source": "开源研究院",
       "series_path": "blend",
-      "metric_basis": "trade250",
-      "dates_path": ""
+      "metric_basis": "trade250"
     },
     {
       "id": "rp_divlv",
@@ -395,8 +394,8 @@
       ]
     }
   },
-  "updated_at": "2026-12-30T17:17:54.243273+00:00",
+  "updated_at": "2026-12-30T17:20:37.329751+00:00",
   "note": "策略商城人工元数据真相源（唯一真相源）。仅人工维护展示/治理字段；绩效/持仓/曲线/日期由 scripts/fetch_strategies.py 每日同步，不覆盖本文件。",
   "version_lock": true,
-  "version": 31
+  "version": 32
 }
