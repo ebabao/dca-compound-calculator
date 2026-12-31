@@ -62,6 +62,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# 策略商城全站禁爬：全响应 X-Robots-Tag + 爬虫 UA 403 + /robots.txt
+from backend.no_crawler import install_no_crawler, router as no_crawler_router  # noqa: E402
+install_no_crawler(app)
+app.include_router(no_crawler_router)
+
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"}
 CACHE_TTL = 15 * 60          # 15 分钟缓存（与"延迟约15分钟"口径一致）
