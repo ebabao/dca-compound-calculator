@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>页面跳转中</title>
+<script>
+(function () {
+  if (location.hostname === "99fuli.eu.cc" &&
+      /^\/dca-compound-calculator\/?$/.test(location.pathname)) {
+    location.replace("https://99fuli.eu.cc/" + location.search + location.hash);
+  }
+}());
+</script>
+</head>
+<body>
+<p>页面不存在。</p>
+</body>
+</html>
