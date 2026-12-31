@@ -2512,9 +2512,9 @@ function renderStratHolding(){
     el.innerHTML = stratLockTpl("holding");
     return;
   }
-  if(!MEMBER_DATA && !MEMBER_LOADING){
+  if(!MEMBER_DATA){
     el.innerHTML = '<div class="st-todo">正在安全加载会员持仓数据…</div>';
-    fetchMemberData();
+    if(!MEMBER_LOADING) fetchMemberData();
     return;
   }
   if(!STRAT_DATA || !STRAT_DATA.strategies.length){ el.innerHTML = '<div class="st-todo">策略数据待连接</div>'; return; }
@@ -2723,9 +2723,9 @@ var meState = {
 var PUBLIC_API_BASE = "https://a3344aee837297b36.app.workbuddy.host";
 var PUBLIC_SHARE_CODE = "FTJP5IGRJE";
 function isStaticHost(){
-  // GitHub Pages 等静态站无后端 POST 能力，自动回退公网动态服务；
+  // GitHub Pages 及其自定义域名（99fuli.eu.cc）等静态站无后端 API 能力，自动回退公网动态服务；
   // file:// 本地场景保持原配置方式（?api= 或「我的」页设置），避免离线时产生外部请求。
-  return /\.github\.io$/i.test(location.hostname);
+  return /\.github\.io$/i.test(location.hostname) || /(^|\.)99fuli\.eu\.cc$/i.test(location.hostname);
 }
 function userApiBase(){
   try{
@@ -2784,8 +2784,8 @@ function userApi(path, opt, auth){
         return j;
       });
     }).catch(function(e){
-      // 静态托管或误填的静态地址不支持 POST（405），自动回退一次到公网动态服务
-      if(e && e.status === 405 && allowFallback && b !== PUBLIC_API_BASE){
+      // 静态托管或误填的静态地址没有 API 路由（404/405），自动回退一次到公网动态服务
+      if(e && (e.status === 405 || e.status === 404) && allowFallback && b !== PUBLIC_API_BASE){
         return call(PUBLIC_API_BASE, false);
       }
       if(e && e.status) throw e;
@@ -2908,6 +2908,7 @@ function submitAuth(){
       btn.disabled = false;
       applyAuthUser(r.user);
       closeAuth();
+      if(r.user && r.user.isWhitelisted) fetchMemberData();
       if(r.user && !r.user.isWhitelisted && stratTab !== "list" && stratTab !== "perf"){ /* 留在当前 Tab 展示会员引导 */ }
     })
     .catch(function(e){
