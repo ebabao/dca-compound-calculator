@@ -2478,6 +2478,18 @@ function stratLockTpl(kind){
     '<div class="vip-chips"><span>当前持仓</span><span>调仓信号</span><span>明细解锁</span></div>' +
     btn + '</div>';
 }
+function applyMemberPrivate(){
+  /* 将会员专享持仓/调仓回填到当前 STRAT_DATA（幂等）。
+     策略数据可能晚于会员接口返回，渲染前统一回填，避免竞态导致持仓被覆盖为空。 */
+  if(!MEMBER_DATA || !Array.isArray(MEMBER_DATA.items)) return;
+  if(!STRAT_DATA || !Array.isArray(STRAT_DATA.strategies)) return;
+  var map = {};
+  for(var i=0;i<MEMBER_DATA.items.length;i++) map[MEMBER_DATA.items[i].id] = MEMBER_DATA.items[i];
+  for(var j=0;j<STRAT_DATA.strategies.length;j++){
+    var s = STRAT_DATA.strategies[j], it = map[s.id];
+    if(it){ s.holding = it.holding || []; s.rebalance = it.rebalance || []; if(it.asOf) s.asOf = it.asOf; }
+  }
+}
 function fetchMemberData(cb){
   if(!isVipUser()){ MEMBER_DATA = null; return; }
   if(MEMBER_LOADING) return;
@@ -2485,15 +2497,8 @@ function fetchMemberData(cb){
   userApi("/api/member/strategies", {method:"GET"}, true).then(function(res){
     MEMBER_LOADING = false;
     if(res && res.ok && Array.isArray(res.items)){
-      var map = {};
-      for(var i=0;i<res.items.length;i++) map[res.items[i].id] = res.items[i];
-      if(STRAT_DATA && STRAT_DATA.strategies){
-        for(var j=0;j<STRAT_DATA.strategies.length;j++){
-          var s = STRAT_DATA.strategies[j], it = map[s.id];
-          if(it){ s.holding = it.holding || []; s.rebalance = it.rebalance || []; if(it.asOf) s.asOf = it.asOf; }
-        }
-      }
       MEMBER_DATA = res;
+      applyMemberPrivate();
     }
     renderStrategy();
     var sheetEl = document.getElementById("stSheet");
@@ -2508,6 +2513,7 @@ function fetchMemberData(cb){
   });
 }
 function renderStratHolding(){
+  applyMemberPrivate();
   var el = document.getElementById("stPane-holding");
   if(!isVipUser()){
     el.innerHTML = stratLockTpl("holding");
@@ -2534,6 +2540,7 @@ function renderStratHolding(){
   el.innerHTML = html || '<div class="st-empty">暂无持仓数据。</div>';
 }
 function renderStrategy(){
+  applyMemberPrivate();
   var bar = document.getElementById("stHbar");
   var cnt = document.getElementById("stCount");
   if(!STRAT_DATA || !STRAT_DATA.strategies.length){
