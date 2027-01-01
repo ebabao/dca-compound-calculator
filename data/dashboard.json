@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2027-01-01T00:17:57.396857+00:00",
+  "ts": "2027-01-01T08:03:58.570224+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
@@ -9,12 +9,12 @@
       "index": {
         "name": "纳斯达克100",
         "ticker": "QQQM / NDX",
-        "close": 27264.361328125,
+        "close": 27264.359375,
         "changePct": -1.06
       },
       "meta": {
         "ust10y": 5.2,
-        "fgi": 40.77,
+        "fgi": 40.69,
         "breadth": 50.5
       },
       "f1": {
@@ -157,9 +157,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 40.77,
-        "display": "40.77",
-        "score": 61.13,
+        "value": 40.69,
+        "display": "40.69",
+        "score": 61.22,
         "note": "",
         "bands": [
           {
@@ -238,7 +238,7 @@
         ],
         "active": 2
       },
-      "composite": 63.1,
+      "composite": 63.11,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
@@ -313,7 +313,7 @@
       },
       "meta": {
         "ust10y": 5.2,
-        "fgi": 40.77,
+        "fgi": 40.69,
         "breadth": 49.9
       },
       "f1": {
@@ -456,9 +456,9 @@
         "label": "FGI 恐惧贪婪指数",
         "tag": "市场情绪",
         "weight": 15,
-        "value": 40.77,
-        "display": "40.77",
-        "score": 61.13,
+        "value": 40.69,
+        "display": "40.69",
+        "score": 61.22,
         "note": "",
         "bands": [
           {
@@ -537,7 +537,7 @@
         ],
         "active": 1
       },
-      "composite": 56.12,
+      "composite": 56.13,
       "band": {
         "name": "积极加仓区",
         "color": "#D9A54C",
