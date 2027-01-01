@@ -27,7 +27,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-from backend import publish as pub  # noqa: E402
+from backend import auto_sync, publish as pub  # noqa: E402
 
 REPORT = os.path.join(ROOT, "data", "self_heal_report.json")
 REQUIRED = ["id", "group", "no", "name", "intro", "metrics", "holding", "rebalance",
@@ -120,6 +120,12 @@ def diagnose(truth, sync_map, payload, issues):
 
 
 def run(check_only=False):
+    # 与自动同步互斥，避免抓取写产物与自愈重建并发
+    with auto_sync.DATA_LOCK:
+        return _run_locked(check_only)
+
+
+def _run_locked(check_only=False):
     truth = pub.load_json(pub.TRUTH)
     sync_map = pub.load_json(pub.SYNC, {}) or {}
     payload = pub.load_json(pub.OUT)

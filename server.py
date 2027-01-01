@@ -67,6 +67,9 @@ from backend.no_crawler import install_no_crawler, router as no_crawler_router  
 install_no_crawler(app)
 app.include_router(no_crawler_router)
 
+# 策略数据自动同步守护（启动后延迟首次同步，之后定时刷新本地数据）
+from backend import auto_sync as _auto_sync  # noqa: E402
+
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
 UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36"}
 CACHE_TTL = 15 * 60          # 15 分钟缓存（与"延迟约15分钟"口径一致）
@@ -198,6 +201,7 @@ def health():
         "cacheAgeSec": age,
         "cacheValid": bool(_cache["data"] and age is not None and age < CACHE_TTL),
         "lastError": _cache.get("error"),
+        "autoSync": _auto_sync.status(),
     }
 
 
@@ -740,6 +744,8 @@ app.include_router(member_router)
 app.include_router(admin_users_router)
 # 启动后台常驻自动修复守护（受控、只修数据层、每 5 分钟巡检；STRAT_HEAL_INTERVAL=0 可关闭）
 _self_heal.start_daemon()
+# 启动策略数据自动同步守护（部署时延迟 10 秒同步源站，之后每 6 小时刷新本地数据）
+_auto_sync.start_daemon()
 
 # 公网单端口路由：/ 与 /admin 直达管理后台登录页；/app 为定投小程序（会员登录/持仓查看）；/data/*.json 仅公开白名单
 _WEB_ROOT = os.path.dirname(os.path.abspath(__file__))

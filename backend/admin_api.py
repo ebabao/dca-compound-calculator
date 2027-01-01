@@ -31,6 +31,7 @@ from backend import publish as pub  # noqa: E402
 from backend import admin_auth as auth  # noqa: E402
 from backend import git_sync  # noqa: E402
 from backend import self_heal  # noqa: E402
+from backend import auto_sync  # noqa: E402
 from backend import registry as reg  # noqa: E402
 from backend import adapters as adp  # noqa: E402
 from backend import actions as act  # noqa: E402
@@ -239,8 +240,9 @@ def sync_now(x_admin_token: str = Header(default="")):
     require_auth(x_admin_token)
     import subprocess
     actor = auth.actor_of(x_admin_token)
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_strategies.py")],
-                       cwd=ROOT, capture_output=True, text=True, timeout=300)
+    with auto_sync.DATA_LOCK:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_strategies.py")],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
     audit(actor, "sync", "fetch_strategies.py", "", {"rc": r.returncode})
     if r.returncode != 0:
         raise HTTPException(502, "同步失败: %s" % (r.stderr.strip() or r.stdout.strip())[:400])
@@ -319,8 +321,9 @@ def get_audit(limit: int = 100):
 
 def _run_sync(body, actor):
     import subprocess
-    r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_strategies.py")],
-                       cwd=ROOT, capture_output=True, text=True, timeout=300)
+    with auto_sync.DATA_LOCK:
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "fetch_strategies.py")],
+                           cwd=ROOT, capture_output=True, text=True, timeout=300)
     if r.returncode != 0:
         raise HTTPException(502, "同步失败: %s" % (r.stderr.strip() or r.stdout.strip())[:400])
     lines = (r.stdout.strip() or "").splitlines()
