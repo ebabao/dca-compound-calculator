@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "ts": "2027-01-01T17:16:10.808931+00:00",
+  "ts": "2027-01-01T23:28:47.887230+00:00",
   "source": "GitHub Actions 定时抓取 · Yahoo Finance / CNN / Finviz（PE 用 Wind MCP 校准锚点）",
   "peNote": "PE(TTM) 为 Wind MCP 校准锚点（2026-12-17），慢变量",
   "data": {
