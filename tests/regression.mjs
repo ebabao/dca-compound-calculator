@@ -10,7 +10,18 @@ import path from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 const require = createRequire(import.meta.url);
-const { chromium } = require('/root/.codebuddy/skills/skill_2109853040499675136/node_modules/playwright');
+let chromium;
+for (const mod of [process.env.PLAYWRIGHT_MODULE,
+  '/root/.codebuddy/skills/skill_2109853040499675136/node_modules/playwright']) {
+  if (!mod) continue;
+  try { ({ chromium } = require(mod)); break; } catch (e) {}
+}
+if (!chromium) {
+  try { ({ chromium } = require('playwright')); } catch (e) {
+    const g = require('child_process').execSync('npm root -g', { encoding: 'utf8' }).trim();
+    ({ chromium } = require(path.join(g, 'playwright')));
+  }
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
